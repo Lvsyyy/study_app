@@ -1,311 +1,1043 @@
-"""Reference information: subjects → topics → sections, plus one long document.
+"""Reference information: an outline rail beside one continuous document.
 
-The page is read-only. It shows exactly the text stored in the `infos` table, so
-the study material and the questions never drift apart.
+The page keeps a single document and a single rail instead of a stack of
+wizard views. The rail is the table of contents a PDF reader shows (subject →
+topic → section) and can be dragged down to a strip of section numbers; the
+document renders the stored text as a list hanging off a vertical spine.
+
+Nothing here touches the `infos` table: the layout is derived from the body
+text, so the study material stays the only source of truth.
 """
-from PySide6.QtCore import Qt
+from __future__ import annotations
+
+import re
+
+from PySide6.QtCore import QEvent, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import (
-    QGridLayout,
+    QAbstractItemView,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QListWidget,
-    QListWidgetItem,
+    QProgressBar,
+    QPushButton,
     QScrollArea,
     QSizePolicy,
+    QSplitter,
     QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from core.i18n import tr
-from ui.widgets import (
-    action_button,
-    card,
-    clear_layout,
-    muted_label,
-    section_title,
-    title_label,
-)
+from core.statement_rules import sequence_marks
+from core.theme_manager import ThemeManager
+from ui.widgets import clear_layout, muted_label
 
-SUBJECT_COLUMNS = 3
+RAIL_WIDTH_DEFAULT = 280
+RAIL_WIDTH_MIN = 220
+RAIL_WIDTH_MAX = 380
+RAIL_COLLAPSED = 52
+RAIL_SNAP = 140
+
+# Left column of one section: the number, the spine and the node dot.
+GUTTER = 56
+SPINE_X = 43
+
+COLUMN_WIDTH = 760
+
+KIND_ROLE = int(Qt.ItemDataRole.UserRole) + 1
+ACTIVE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
+COUNT_ROLE = int(Qt.ItemDataRole.UserRole) + 3
+
+_BULLET = re.compile(r"^[•\-\*]\s+")
+_NUMBERED = re.compile(r"^\d+[.)]\s+")
+_DEFINITION = re.compile(r"^(.{2,48}?)\s=\s(.+)$")
 
 
-class InfoPage(QWidget):
-    def __init__(self, infos):
-        super().__init__()
-        self.infos = infos
-        self._all_back = self.show_subjects
-        self._anchors = {}
+# -- body rendering ---------------------------------------------------------
+def _wrapping_row(layout):
+    """A row whose height follows the wrapped text inside it."""
+    row = QWidget()
+    row.setLayout(layout)
+    policy = row.sizePolicy()
+    policy.setHeightForWidth(True)
+    row.setSizePolicy(policy)
+    return row
 
-        root = QVBoxLayout(self)
-        root.setContentsMargins(34, 30, 34, 30)
-        root.setSpacing(0)
 
-        self.stack = QStackedWidget()
-        root.addWidget(self.stack)
-        self.subjects_view = self._build_subjects_view()
-        self.topics_view = self._build_topics_view()
-        self.topic_view = self._build_topic_view()
-        self.all_view = self._build_all_view()
-        for view in (self.subjects_view, self.topics_view, self.topic_view, self.all_view):
-            self.stack.addWidget(view)
-        self.show_subjects()
+def _text_label(text, muted=False, role="body"):
+    label = QLabel(text)
+    label.setWordWrap(True)
+    label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+    label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+    if muted:
+        label.setProperty("muted", True)
+    if role:
+        label.setProperty("role", role)
+    return label
 
-    # ---------------------------------------------------------------- subjects
-    def _build_subjects_view(self):
-        view = QWidget()
-        layout = QVBoxLayout(view)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(16)
 
-        header = QHBoxLayout()
-        titles = QVBoxLayout()
-        titles.addWidget(title_label("Information"))
-        titles.addWidget(muted_label("Pick a subject to read"))
-        header.addLayout(titles)
-        header.addStretch()
-        show_all = action_button("Show all information", primary=True)
-        show_all.clicked.connect(lambda: self.show_all())
-        header.addWidget(show_all)
-        layout.addLayout(header)
+def _bullet_row(text):
+    layout = QHBoxLayout()
+    layout.setContentsMargins(0, 2, 0, 0)
+    layout.setSpacing(9)
+    dot = QLabel("•")
+    dot.setProperty("muted", True)
+    dot.setProperty("role", "body")
+    dot.setFixedWidth(10)
+    dot.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+    layout.addWidget(dot, 0)
+    layout.addWidget(_text_label(text), 1)
+    return _wrapping_row(layout)
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        content = QWidget()
-        self.subjects_grid = QGridLayout(content)
-        self.subjects_grid.setContentsMargins(0, 0, 8, 0)
-        self.subjects_grid.setSpacing(14)
-        scroll.setWidget(content)
-        layout.addWidget(scroll, 1)
-        return view
 
-    def show_subjects(self):
-        clear_layout(self.subjects_grid)
-        for index, subject in enumerate(self.infos.list_subjects()):
-            frame, box = card()
-            box.addWidget(section_title(subject["name"]))
-            box.addWidget(
-                muted_label(
-                    tr("{count} section(s)", count=subject["sections"])
-                    if subject["sections"]
-                    else tr("No information for this subject yet.")
+def _step_row(number, text):
+    layout = QHBoxLayout()
+    layout.setContentsMargins(0, 2, 0, 0)
+    layout.setSpacing(9)
+    badge = QLabel(str(number))
+    badge.setProperty("role", "stepNo")
+    badge.setFixedWidth(16)
+    badge.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight)
+    layout.addWidget(badge, 0)
+    layout.addWidget(_text_label(text), 1)
+    return _wrapping_row(layout)
+
+
+def _definition_row(term, value):
+    layout = QHBoxLayout()
+    layout.setContentsMargins(0, 2, 0, 0)
+    layout.setSpacing(10)
+    term_label = QLabel(term)
+    term_label.setProperty("role", "term")
+    term_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+    layout.addWidget(term_label, 0)
+    layout.addWidget(_text_label(value, muted=True), 1)
+    return _wrapping_row(layout)
+
+
+def _label_row(text):
+    layout = QVBoxLayout()
+    layout.setContentsMargins(0, 6, 0, 0)
+    layout.addWidget(_text_label(text, role="eyebrow"))
+    return _wrapping_row(layout)
+
+
+def _gap_widget():
+    gap = QWidget()
+    gap.setFixedHeight(8)
+    return gap
+
+
+def _body_widgets(text):
+    """Turn one stored body into rows: bullets, pairs, steps, paragraphs."""
+    widgets = []
+    step = 0
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            step = 0
+            widgets.append(_gap_widget())
+            continue
+        bullet = _BULLET.match(line)
+        content = _BULLET.sub("", line) if bullet else line
+        # "BIOS = Basic Input/Output System" reads better as a pair, even when
+        # the stored body lists it as a bullet.
+        definition = _DEFINITION.match(content)
+        if definition:
+            step = 0
+            widgets.append(
+                _definition_row(
+                    definition.group(1).strip(), definition.group(2).strip()
                 )
             )
-            open_button = action_button("Open", primary=subject["sections"] > 0)
-            open_button.clicked.connect(
-                lambda _checked=False, name=subject["name"]: self.show_topics(name)
+            continue
+        if bullet:
+            step = 0
+            widgets.append(_bullet_row(content))
+            continue
+        numbered = _NUMBERED.match(line)
+        if numbered or sequence_marks(line):
+            step += 1
+            widgets.append(_step_row(step, _NUMBERED.sub("", line)))
+            continue
+        if line.endswith(":") and len(line.split()) <= 5:
+            step = 0
+            widgets.append(_label_row(line[:-1]))
+            continue
+        step = 0
+        widgets.append(_text_label(line))
+    return widgets
+
+
+class _SectionBlock(QWidget):
+    """One section: number, spine node, title and its rendered body."""
+
+    def __init__(self, page, number, heading):
+        super().__init__()
+        self.page = page
+        self.number = number
+        self._active = False
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(GUTTER, 0, 0, 0)
+        layout.setSpacing(9)
+
+        title = QLabel(heading)
+        title.setProperty("role", "entry")
+        title.setWordWrap(True)
+        title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(title)
+
+        self.body = QWidget()
+        self.body_layout = QVBoxLayout(self.body)
+        self.body_layout.setContentsMargins(0, 0, 0, 0)
+        self.body_layout.setSpacing(7)
+        layout.addWidget(self.body)
+
+    def add_rows(self, widgets):
+        for widget in widgets:
+            self.body_layout.addWidget(widget)
+
+    def set_active(self, active):
+        if self._active != active:
+            self._active = active
+            self.update()
+
+    def paintEvent(self, event):  # noqa: N802 - Qt override
+        painter = QPainter(self)
+        colors = self.page.colors
+
+        line = QColor(colors["border"])
+        line.setAlpha(150)
+        painter.setPen(QPen(line, 1))
+        painter.drawLine(SPINE_X, 0, SPINE_X, self.height())
+
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(
+            QColor(colors["accent"] if self._active else colors["border"])
+        )
+        radius = 4 if self._active else 3
+        painter.drawEllipse(QPoint(SPINE_X, 13), radius, radius)
+
+        font = QFont(self.font())
+        font.setPixelSize(10)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QColor(colors["muted"]))
+        painter.drawText(
+            QRect(0, 5, SPINE_X - 9, 14),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            f"{self.number:02d}",
+        )
+        painter.end()
+
+
+# -- rail -------------------------------------------------------------------
+class _RailDelegate(QStyledItemDelegate):
+    """Draws the outline: indent guides, counts, chevrons, active marker."""
+
+    step = 14
+
+    def __init__(self, page):
+        super().__init__(page)
+        self.page = page
+
+    def sizeHint(self, option, index):  # noqa: N802 - Qt override
+        size = super().sizeHint(option, index)
+        size.setHeight(29 if index.parent().isValid() else 31)
+        return size
+
+    def paint(self, painter, option, index):  # noqa: N802 - Qt override
+        colors = self.page.colors
+        rect = option.rect
+        depth = 0
+        parent = index.parent()
+        while parent.isValid():
+            depth += 1
+            parent = parent.parent()
+
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        active = bool(index.data(ACTIVE_ROLE))
+
+        painter.save()
+        if selected or active:
+            fill = QColor(colors["raised"])
+            if not selected:
+                fill.setAlpha(175)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(fill)
+            painter.drawRoundedRect(rect.adjusted(0, 1, -3, -1), 6, 6)
+
+        painter.setPen(QPen(QColor(colors["border"]), 1))
+        guide = rect.left() - self.step // 2 - 1
+        for _ in range(depth):
+            painter.drawLine(guide, rect.top() + 2, guide, rect.bottom() - 2)
+            guide -= self.step
+
+        if depth == 2:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(
+                QColor(colors["accent"] if active else colors["border"])
             )
-            box.addWidget(open_button)
-            self.subjects_grid.addWidget(
-                frame, index // SUBJECT_COLUMNS, index % SUBJECT_COLUMNS
+            painter.drawEllipse(QPoint(rect.left() - 7, rect.center().y()), 2, 2)
+
+        right = rect.right() - 8
+        count = index.data(COUNT_ROLE)
+        if count:
+            font = QFont(option.font)
+            font.setPixelSize(9)
+            font.setBold(False)
+            painter.setFont(font)
+            painter.setPen(QColor(colors["muted"]))
+            text = str(count)
+            width = painter.fontMetrics().horizontalAdvance(text)
+            painter.drawText(
+                QRect(right - width, rect.top(), width + 1, rect.height()),
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                text,
             )
-        self.subjects_grid.setRowStretch(self.subjects_grid.rowCount(), 1)
-        self.stack.setCurrentWidget(self.subjects_view)
+            right -= width + 10
 
-    # ------------------------------------------------------------------ topics
-    def _build_topics_view(self):
-        view = QWidget()
-        layout = QVBoxLayout(view)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(14)
-
-        back = action_button("←  Back")
-        back.clicked.connect(self.show_subjects)
-        layout.addWidget(back, 0)
-
-        self.topics_title = title_label("Information")
-        layout.addWidget(self.topics_title)
-
-        header = QHBoxLayout()
-        header.addWidget(muted_label("All information in this subject"))
-        header.addStretch()
-        self.subject_all_button = action_button("All info", primary=True)
-        self.subject_all_button.clicked.connect(self._show_subject_all)
-        header.addWidget(self.subject_all_button)
-        layout.addLayout(header)
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        content = QWidget()
-        self.topics_layout = QVBoxLayout(content)
-        self.topics_layout.setContentsMargins(0, 0, 8, 0)
-        self.topics_layout.setSpacing(12)
-        scroll.setWidget(content)
-        layout.addWidget(scroll, 1)
-        return view
-
-    def show_topics(self, subject):
-        self._subject = subject
-        self.topics_title.setText(subject)
-        clear_layout(self.topics_layout)
-        topics = self.infos.list_topics(subject)
-        if not topics:
-            self.topics_layout.addWidget(muted_label("No information for this subject yet."))
-        grid = QGridLayout()
-        grid.setSpacing(10)
-        for index, topic in enumerate(topics):
-            button = action_button(
-                tr("{topic}  ·  {count} section(s)", topic=topic["name"], count=topic["sections"])
-                if topic["sections"]
-                else tr("{topic}  ·  empty", topic=topic["name"])
+        if index.model().hasChildren(index):
+            arrow = "▾" if option.state & QStyle.StateFlag.State_Open else "▸"
+            font = QFont(option.font)
+            font.setPixelSize(9)
+            painter.setFont(font)
+            painter.setPen(QColor(colors["muted"]))
+            painter.drawText(
+                QRect(right - 9, rect.top(), 10, rect.height()),
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                arrow,
             )
-            button.setMinimumHeight(48)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            right -= 14
+
+        font = QFont(option.font)
+        font.setPixelSize(13 if depth == 0 else 12 if depth == 1 else 11)
+        font.setBold(depth == 0)
+        painter.setFont(font)
+        if active and depth == 2:
+            painter.setPen(QColor(colors["accent"]))
+        elif depth == 2:
+            painter.setPen(QColor(colors["muted"]))
+        else:
+            painter.setPen(QColor(colors["text"]))
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        room = max(20, right - rect.left() - 6)
+        elided = painter.fontMetrics().elidedText(
+            text, Qt.TextElideMode.ElideRight, room
+        )
+        painter.drawText(
+            rect.adjusted(3, 0, -(rect.right() - right) - 4, 0),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            elided,
+        )
+        painter.restore()
+
+
+class _NumberStrip(QWidget):
+    """The collapsed rail: two-digit numbers of the open document."""
+
+    def __init__(self, on_pick, on_expand):
+        super().__init__()
+        self.on_pick = on_pick
+        self.on_expand = on_expand
+        self.buttons = []
+
+        self.layout = QVBoxLayout(self)
+        self.layout.setContentsMargins(0, 0, 0, 0)
+        self.layout.setSpacing(4)
+        self.layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self._clear()
+
+    def _clear(self):
+        while self.layout.count():
+            item = self.layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)
+                widget.deleteLater()
+        self.buttons = []
+
+    def _build(self):
+        self._clear()
+        expand = QToolButton()
+        expand.setText("›")
+        expand.setProperty("crumb", True)
+        expand.setToolTip(tr("Expand contents"))
+        expand.setCursor(Qt.CursorShape.PointingHandCursor)
+        expand.clicked.connect(lambda: self.on_expand())
+        self.layout.addWidget(expand, 0, Qt.AlignmentFlag.AlignHCenter)
+
+    def set_entries(self, labels):
+        self._build()
+        for index, label in enumerate(labels):
+            button = QPushButton(f"{index + 1:02d}")
+            button.setProperty("strip", True)
+            button.setCheckable(True)
+            button.setFixedSize(36, 24)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setToolTip(label)
             button.clicked.connect(
-                lambda _checked=False, name=topic["name"], subject=subject:
-                    self.show_topic(subject, name)
+                lambda _checked=False, position=index: self.on_pick(position)
             )
-            grid.addWidget(button, index // 2, index % 2)
-        for column in range(2):
-            grid.setColumnStretch(column, 1)
-        self.topics_layout.addLayout(grid)
-        self.topics_layout.addStretch()
-        self.stack.setCurrentWidget(self.topics_view)
+            self.layout.addWidget(button, 0, Qt.AlignmentFlag.AlignHCenter)
+            self.buttons.append(button)
 
-    def _show_subject_all(self):
-        self.show_all(self._subject, return_to=lambda: self.show_topics(self._subject))
+    def set_active(self, index):
+        for position, button in enumerate(self.buttons):
+            button.setChecked(position == index)
 
-    # ------------------------------------------------------------------- topic
-    def _build_topic_view(self):
-        view = QWidget()
-        layout = QVBoxLayout(view)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
 
-        self.topic_back = action_button("←  Back")
-        self.topic_back.clicked.connect(self._leave_topic)
-        layout.addWidget(self.topic_back, 0)
+# -- page -------------------------------------------------------------------
+class InfoPage(QWidget):
+    def __init__(self, infos, settings=None):
+        super().__init__()
+        self.infos = infos
+        self.settings = settings
+        self.colors = ThemeManager.palette(
+            settings.theme if settings is not None else "Rose Pine"
+        )
 
-        self.topic_title = title_label("Information")
-        layout.addWidget(self.topic_title)
-        self.topic_subtitle = muted_label()
-        layout.addWidget(self.topic_subtitle)
+        self._mode = None
+        self._spy = []
+        self._active_index = -1
+        self._active_item = None
+        self._crumb_leaf = None
+        self._scroll_memory = {}
+        self._pending_scroll = 0
+        self._pending_anchor = None
+        self._collapsed = False
+        self._rail_width = (
+            settings.info_rail_width if settings is not None else RAIL_WIDTH_DEFAULT
+        )
+        self._started = False
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        content = QWidget()
-        self.topic_layout = QVBoxLayout(content)
-        self.topic_layout.setContentsMargins(0, 0, 8, 0)
-        self.topic_layout.setSpacing(12)
-        scroll.setWidget(content)
-        layout.addWidget(scroll, 1)
-        return view
+        self._save_timer = QTimer(self)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(400)
+        self._save_timer.timeout.connect(self._persist_width)
 
-    def _leave_topic(self):
-        self.show_topics(self._topic_subject)
+        self._load()
+        self._build_ui()
+        self._build_rail()
+        self._apply_rail_state(
+            bool(settings is not None and settings.info_rail_collapsed)
+        )
+        self.show_subjects()
 
-    def show_topic(self, subject, topic):
-        self._topic_subject = subject
-        self.topic_title.setText(topic)
-        self.topic_subtitle.setText(subject)
-        clear_layout(self.topic_layout)
-        sections = self.infos.topic_sections(subject, topic)
-        if not sections:
-            self.topic_layout.addWidget(muted_label("No information for this topic yet."))
-        for row in sections:
-            frame, box = card()
-            box.addWidget(section_title(row["heading"]))
-            box.addWidget(self._body_label(row["body"]))
-            self.topic_layout.addWidget(frame)
-        self.topic_layout.addStretch()
-        self.stack.setCurrentWidget(self.topic_view)
+    # -- data ---------------------------------------------------------------
+    def _load(self):
+        self._subjects = [dict(row) for row in self.infos.list_subjects()]
+        self._sections_by_topic = {}
+        for row in self.infos.all_sections():
+            self._sections_by_topic.setdefault(
+                (row["subject"], row["topic"]), []
+            ).append(dict(row))
+        self._topics_by_subject = {}
+        for subject, topic in self._sections_by_topic:
+            self._topics_by_subject.setdefault(subject, []).append(topic)
 
-    # -------------------------------------------------------------- all sections
-    def _build_all_view(self):
-        view = QWidget()
-        layout = QVBoxLayout(view)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
+    # -- construction -------------------------------------------------------
+    def _build_ui(self):
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
 
-        self.all_back = action_button("←  Back")
-        self.all_back.clicked.connect(self._leave_all)
-        layout.addWidget(self.all_back, 0)
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter.setHandleWidth(6)
+        self.splitter.setChildrenCollapsible(False)
+        self.splitter.splitterMoved.connect(self._on_splitter_moved)
+        root.addWidget(self.splitter)
 
-        self.all_title = title_label("All info")
-        layout.addWidget(self.all_title)
-        layout.addWidget(muted_label("Every subject and topic in one document"))
+        self.rail = QWidget()
+        self.rail.setObjectName("InfoRail")
+        self.rail.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.rail.setMinimumWidth(RAIL_COLLAPSED)
+        self.rail.setMaximumWidth(RAIL_WIDTH_MAX)
+        rail_layout = QVBoxLayout(self.rail)
+        rail_layout.setContentsMargins(12, 14, 10, 12)
+        rail_layout.setSpacing(8)
 
-        body = QHBoxLayout()
-        body.setSpacing(16)
+        self.rail_stack = QStackedWidget()
+        rail_layout.addWidget(self.rail_stack, 1)
 
-        self.all_scroll = QScrollArea()
-        self.all_scroll.setWidgetResizable(True)
-        self.all_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        self.all_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        content = QWidget()
-        self.all_content = QVBoxLayout(content)
-        self.all_content.setContentsMargins(0, 0, 8, 0)
-        self.all_content.setSpacing(10)
-        self.all_scroll.setWidget(content)
-        body.addWidget(self.all_scroll, 1)
+        tree_page = QWidget()
+        tree_layout = QVBoxLayout(tree_page)
+        tree_layout.setContentsMargins(0, 0, 0, 0)
+        tree_layout.setSpacing(4)
+        header = QHBoxLayout()
+        header.setSpacing(2)
+        caption = QLabel(tr("Contents").upper())
+        caption.setProperty("role", "eyebrow")
+        header.addWidget(caption, 0)
+        header.addStretch(1)
+        collapse = QToolButton()
+        collapse.setText("‹")
+        collapse.setProperty("crumb", True)
+        collapse.setToolTip(tr("Collapse contents"))
+        collapse.setCursor(Qt.CursorShape.PointingHandCursor)
+        collapse.clicked.connect(lambda: self._apply_rail_state(True))
+        header.addWidget(collapse, 0)
+        tree_layout.addLayout(header)
 
-        nav_column = QVBoxLayout()
-        nav_column.setSpacing(6)
-        nav_column.addWidget(muted_label("Contents"))
-        self.all_nav = QListWidget()
-        self.all_nav.setFixedWidth(250)
-        self.all_nav.setWordWrap(True)
-        self.all_nav.currentItemChanged.connect(self._jump_to_section)
-        nav_column.addWidget(self.all_nav, 1)
-        body.addLayout(nav_column)
+        self.tree = QTreeWidget()
+        self.tree.setProperty("role", "rail")
+        self.tree.setHeaderHidden(True)
+        self.tree.setIndentation(14)
+        self.tree.setRootIsDecorated(False)
+        self.tree.setUniformRowHeights(True)
+        self.tree.setExpandsOnDoubleClick(False)
+        self.tree.setFrameShape(QFrame.Shape.NoFrame)
+        self.tree.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.tree.setSelectionMode(
+            QAbstractItemView.SelectionMode.NoSelection
+        )
+        self.tree.setItemDelegate(_RailDelegate(self))
+        self.tree.itemClicked.connect(self._on_rail_click)
+        self.tree.viewport().setAutoFillBackground(False)
+        tree_layout.addWidget(self.tree, 1)
+        self.rail_stack.addWidget(tree_page)
 
-        layout.addLayout(body, 1)
-        return view
+        strip_page = QWidget()
+        strip_layout = QVBoxLayout(strip_page)
+        strip_layout.setContentsMargins(0, 0, 0, 0)
+        self.strip = _NumberStrip(self._jump_to, lambda: self._apply_rail_state(False))
+        strip_layout.addWidget(self.strip)
+        strip_layout.addStretch(1)
+        self.rail_stack.addWidget(strip_page)
 
-    def _leave_all(self):
-        self._all_back()
+        document = QWidget()
+        document_layout = QVBoxLayout(document)
+        document_layout.setContentsMargins(0, 0, 0, 0)
+        document_layout.setSpacing(0)
 
-    def show_all(self, subject=None, return_to=None):
-        self._all_back = return_to or self.show_subjects
-        self.all_title.setText(subject or tr("All info"))
-        clear_layout(self.all_content)
-        self.all_nav.clear()
-        self._anchors = {}
+        self.progress = QProgressBar()
+        self.progress.setObjectName("ReadingProgress")
+        self.progress.setRange(0, 100)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(3)
+        document_layout.addWidget(self.progress)
 
-        rows = [
-            row for row in self.infos.all_sections()
-            if subject is None or row["subject"] == subject
-        ]
-        if not rows:
-            self.all_content.addWidget(muted_label("No information for this subject yet."))
+        crumb_bar = QWidget()
+        crumb_layout = QHBoxLayout(crumb_bar)
+        crumb_layout.setContentsMargins(28, 12, 28, 6)
+        crumb_layout.setSpacing(6)
+        self.crumb_row = QHBoxLayout()
+        self.crumb_row.setSpacing(4)
+        crumb_layout.addLayout(self.crumb_row, 1)
+        self.counter = QLabel("")
+        self.counter.setProperty("muted", True)
+        crumb_layout.addWidget(self.counter, 0)
+        document_layout.addWidget(crumb_bar)
 
-        current_subject = current_topic = None
-        for row in rows:
-            if row["subject"] != current_subject:
-                current_subject = row["subject"]
-                current_topic = None
-                self.all_content.addWidget(title_label(current_subject))
-            if row["topic"] != current_topic:
-                current_topic = row["topic"]
-                anchor = section_title(current_topic)
-                self.all_content.addWidget(anchor)
-                key = f"{current_subject} · {current_topic}"
-                self.all_nav.addItem(QListWidgetItem(key))
-                self._anchors[key] = anchor
-            frame, box = card()
-            box.addWidget(section_title(row["heading"]))
-            box.addWidget(self._body_label(row["body"]))
-            self.all_content.addWidget(frame)
-        self.all_content.addStretch()
-        self.stack.setCurrentWidget(self.all_view)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        holder = QWidget()
+        holder_layout = QHBoxLayout(holder)
+        holder_layout.setContentsMargins(0, 0, 0, 0)
+        holder_layout.setSpacing(0)
+        holder_layout.addStretch(1)
+        self.column = QWidget()
+        self.column.setMaximumWidth(COLUMN_WIDTH)
+        self.column_layout = QVBoxLayout(self.column)
+        self.column_layout.setContentsMargins(0, 4, 28, 48)
+        self.column_layout.setSpacing(0)
+        holder_layout.addWidget(self.column, 1)
+        holder_layout.addStretch(1)
+        self.scroll.setWidget(holder)
+        document_layout.addWidget(self.scroll, 1)
+        self.scroll.verticalScrollBar().valueChanged.connect(self._on_scroll)
 
-    def _jump_to_section(self, *_):
-        item = self.all_nav.currentItem()
-        if item is None:
+        self.splitter.addWidget(self.rail)
+        self.splitter.addWidget(document)
+        self.splitter.setStretchFactor(0, 0)
+        self.splitter.setStretchFactor(1, 1)
+        self.splitter.setSizes([self._rail_width, 1100])
+
+        self.splitter.handle(1).installEventFilter(self)
+
+    def _build_rail(self):
+        self.tree.clear()
+        self._subject_items = {}
+        self._topic_items = {}
+        self._section_items = {}
+
+        all_item = QTreeWidgetItem([tr("All topics")])
+        all_item.setData(0, KIND_ROLE, ("all",))
+        all_item.setData(0, COUNT_ROLE, len(self._sections_by_topic))
+        self.tree.addTopLevelItem(all_item)
+        self._all_item = all_item
+
+        for subject in self._subjects:
+            name = subject["name"]
+            topics = self._topics_by_subject.get(name, [])
+            item = QTreeWidgetItem([name])
+            item.setData(0, KIND_ROLE, ("subject", name))
+            item.setData(0, COUNT_ROLE, subject["sections"] or None)
+            self.tree.addTopLevelItem(item)
+            self._subject_items[name] = item
+            for topic in topics:
+                sections = self._sections_by_topic[(name, topic)]
+                topic_item = QTreeWidgetItem([topic])
+                topic_item.setData(0, KIND_ROLE, ("topic", name, topic))
+                topic_item.setData(0, COUNT_ROLE, len(sections))
+                item.addChild(topic_item)
+                self._topic_items[(name, topic)] = topic_item
+                for row in sections:
+                    section_item = QTreeWidgetItem([row["heading"]])
+                    section_item.setData(
+                        0, KIND_ROLE, ("section", name, topic, row["heading"])
+                    )
+                    topic_item.addChild(section_item)
+                    self._section_items[
+                        (name, topic, row["heading"])
+                    ] = section_item
+
+    # -- rail behaviour -----------------------------------------------------
+    def _on_rail_click(self, item, _column=0):
+        payload = item.data(0, KIND_ROLE) or ()
+        kind = payload[0] if payload else None
+        if kind == "all":
+            self._show_all()
+        elif kind == "subject":
+            item.setExpanded(not item.isExpanded())
+            if not self._topics_by_subject.get(payload[1]):
+                self._show_empty(payload[1])
+        elif kind == "topic":
+            self._open_topic(payload[1], payload[2])
+        elif kind == "section":
+            self._open_topic(payload[1], payload[2], anchor=payload[3])
+
+    def _reveal(self, item):
+        parent = item.parent()
+        while parent is not None:
+            parent.setExpanded(True)
+            parent = parent.parent()
+        if item.parent() is not None:
+            self.tree.scrollToItem(
+                item, QAbstractItemView.ScrollHint.PositionAtCenter
+            )
+
+    def _mark_active(self, item):
+        if self._active_item is item:
             return
-        anchor = self._anchors.get(item.text())
-        if anchor is not None:
-            self.all_scroll.ensureWidgetVisible(anchor, 0, 12)
+        if self._active_item is not None:
+            self._active_item.setData(0, ACTIVE_ROLE, False)
+        self._active_item = item
+        if item is not None:
+            item.setData(0, ACTIVE_ROLE, True)
+        self.tree.viewport().update()
 
-    @staticmethod
-    def _body_label(text):
-        label = QLabel(text)
-        label.setWordWrap(True)
-        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        return label
+    def _apply_rail_state(self, collapsed):
+        self._collapsed = collapsed
+        if collapsed:
+            self.rail_stack.setCurrentIndex(1)
+            self.rail.setMinimumWidth(RAIL_COLLAPSED)
+            self.rail.setMaximumWidth(RAIL_COLLAPSED)
+            total = self.splitter.width() or 1100
+            self.splitter.setSizes([RAIL_COLLAPSED, max(1, total - RAIL_COLLAPSED)])
+            self._rebuild_strip()
+        else:
+            self.rail_stack.setCurrentIndex(0)
+            self.rail.setMinimumWidth(RAIL_WIDTH_MIN)
+            self.rail.setMaximumWidth(RAIL_WIDTH_MAX)
+            width = max(RAIL_WIDTH_MIN, min(RAIL_WIDTH_MAX, self._rail_width))
+            total = self.splitter.width() or 1100
+            self.splitter.setSizes([width, max(1, total - width)])
+        if self.settings is not None:
+            self.settings.set_info_rail_collapsed(collapsed)
+
+    def _on_splitter_moved(self, _position, _index):
+        width = self.splitter.sizes()[0]
+        if width <= RAIL_SNAP and not self._collapsed:
+            self._apply_rail_state(True)
+            return
+        if not self._collapsed:
+            self._rail_width = width
+            self._save_timer.start()
+
+    def _persist_width(self):
+        if self.settings is not None and not self._collapsed:
+            self.settings.set_info_rail_width(self._rail_width)
+
+    def eventFilter(self, watched, event):  # noqa: N802 - Qt override
+        if (
+            watched is self.splitter.handle(1)
+            and event.type() == QEvent.Type.MouseButtonDblClick
+        ):
+            self._apply_rail_state(not self._collapsed)
+            return True
+        return super().eventFilter(watched, event)
+
+    def _rebuild_strip(self):
+        labels = [entry["label"] for entry in self._spy]
+        self.strip.set_entries(labels)
+        self.strip.set_active(self._active_index)
+
+    # -- document building --------------------------------------------------
+    def _start_document(self):
+        clear_layout(self.column_layout)
+        self._spy = []
+        self._active_index = -1
+        self._mark_active(None)
+        self.progress.setValue(0)
+        self.counter.setText("")
+
+    def _hairline(self):
+        line = QFrame()
+        line.setProperty("role", "hairline")
+        line.setFixedHeight(1)
+        return line
+
+    def _section_block(self, number, row):
+        block = _SectionBlock(self, number, row["heading"])
+        block.add_rows(_body_widgets(row["body"]))
+        return block
+
+    def _topic_header(self, subject, topic, count):
+        header = QWidget()
+        layout = QVBoxLayout(header)
+        layout.setContentsMargins(0, 0, 0, 4)
+        layout.setSpacing(5)
+        eyebrow = QLabel(subject.upper())
+        eyebrow.setProperty("role", "eyebrow")
+        layout.addWidget(eyebrow)
+        title = QLabel(topic)
+        title.setProperty("role", "title")
+        title.setWordWrap(True)
+        layout.addWidget(title)
+        layout.addWidget(muted_label(tr("{count} sections", count=count)))
+        return header
+
+    def _topic_heading(self, topic, count):
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 20, 0, 6)
+        layout.setSpacing(3)
+        title = QLabel(topic)
+        title.setProperty("role", "entry")
+        title.setWordWrap(True)
+        layout.addWidget(title)
+        layout.addWidget(muted_label(tr("{count} sections", count=count)))
+        return box
+
+    def _finish_document(self, scroll=0, anchor=None):
+        self.column_layout.addStretch(1)
+        self._pending_scroll = scroll
+        self._pending_anchor = anchor
+        self._rebuild_strip()
+        QTimer.singleShot(0, self._after_build)
+
+    def _fit_column(self):
+        width = self.scroll.viewport().width()
+        if width <= 0:
+            return
+        target = max(320, min(COLUMN_WIDTH, width - 40))
+        if self.column.width() != target:
+            self.column.setFixedWidth(target)
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        self._fit_column()
+
+    def _scroll_to(self, widget):
+        top = widget.mapTo(self.scroll.widget(), QPoint(0, 0)).y()
+        self.scroll.verticalScrollBar().setValue(max(0, top - 8))
+
+    def _after_build(self):
+        self._fit_column()
+        self.column_layout.activate()
+        # The scroll area updates its widget size in its own layout pass; an
+        # anchor that is scrolled to before that pass would land at zero.
+        self.column.adjustSize()
+        if self._pending_anchor is not None:
+            self._scroll_to(self._pending_anchor)
+        else:
+            self.scroll.verticalScrollBar().setValue(self._pending_scroll)
+        self._pending_scroll = 0
+        self._pending_anchor = None
+        self._on_scroll(self.scroll.verticalScrollBar().value())
+
+    def _remember_scroll(self):
+        if self._mode is not None:
+            self._scroll_memory[self._mode] = (
+                self.scroll.verticalScrollBar().value()
+            )
+
+    # -- views --------------------------------------------------------------
+    def show_subjects(self):
+        """Called whenever the page is shown again; the state just persists."""
+        if self._started:
+            return
+        self._started = True
+        if self.settings is not None:
+            subject, topic = self.settings.info_location
+            if (subject, topic) in self._sections_by_topic:
+                self._open_topic(subject, topic)
+                return
+        self._show_overview()
+
+    def _show_overview(self):
+        self._remember_scroll()
+        self._mode = ("overview",)
+        self._start_document()
+        self._crumbs([("Information", None)])
+
+        intro = QWidget()
+        layout = QVBoxLayout(intro)
+        layout.setContentsMargins(0, 8, 0, 12)
+        layout.setSpacing(6)
+        title = QLabel(tr("Information"))
+        title.setProperty("role", "title")
+        layout.addWidget(title)
+        layout.addWidget(muted_label(tr("Pick a topic on the left")))
+        self.column_layout.addWidget(intro)
+
+        for subject in self._subjects:
+            topics = self._topics_by_subject.get(subject["name"])
+            if not topics:
+                continue
+            button = QPushButton(
+                f"{subject['name']}    ·    "
+                + tr("{count} sections", count=subject["sections"])
+            )
+            button.setProperty("link", True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(
+                lambda _checked=False, name=subject["name"]: self._open_subject(
+                    name
+                )
+            )
+            self.column_layout.addWidget(button)
+            self.column_layout.addWidget(self._hairline())
+        self._finish_document()
+        self._mark_active(None)
+
+    def _open_subject(self, subject):
+        topics = self._topics_by_subject.get(subject) or []
+        if topics:
+            self._open_topic(subject, topics[0])
+        else:
+            self._show_empty(subject)
+
+    def _show_empty(self, subject, topic=None):
+        self._remember_scroll()
+        self._mode = ("empty", subject, topic)
+        self._start_document()
+        self._crumbs(
+            [
+                ("Information", self._show_overview),
+                (subject, lambda: self._open_subject(subject)),
+            ]
+        )
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(6)
+        title = QLabel(topic or subject)
+        title.setProperty("role", "title")
+        layout.addWidget(title)
+        layout.addWidget(
+            muted_label(
+                tr("No information for this topic yet.")
+                if topic
+                else tr("No information for this subject yet.")
+            )
+        )
+        self.column_layout.addWidget(box)
+        self._finish_document()
+        item = self._topic_items.get((subject, topic)) or self._subject_items.get(
+            subject
+        )
+        if item is not None:
+            self._mark_active(item)
+
+    def _open_topic(self, subject, topic, anchor=None):
+        sections = self._sections_by_topic.get((subject, topic))
+        if not sections:
+            self._show_empty(subject, topic)
+            return
+        self._remember_scroll()
+        self._mode = ("topic", subject, topic)
+        self._start_document()
+        self._crumbs(
+            [
+                ("Information", self._show_overview),
+                (subject, lambda: self._open_subject(subject)),
+                (topic, None),
+            ]
+        )
+        self.column_layout.addWidget(
+            self._topic_header(subject, topic, len(sections))
+        )
+
+        target = None
+        for number, row in enumerate(sections, start=1):
+            block = self._section_block(number, row)
+            if row["heading"] == anchor:
+                target = block
+            item = self._section_items.get((subject, topic, row["heading"]))
+            self._spy.append(
+                {
+                    "label": row["heading"],
+                    "widget": block,
+                    "item": item,
+                    "block": block,
+                }
+            )
+            self.column_layout.addWidget(block)
+            if number < len(sections):
+                self.column_layout.addSpacing(22)
+                self.column_layout.addWidget(self._hairline())
+                self.column_layout.addSpacing(22)
+
+        self.column_layout.addSpacing(28)
+        self.column_layout.addLayout(self._section_footer())
+        self._finish_document(
+            scroll=self._scroll_memory.get(self._mode, 0), anchor=target
+        )
+        topic_item = self._topic_items.get((subject, topic))
+        if topic_item is not None:
+            self._reveal(topic_item)
+        if self.settings is not None:
+            self.settings.set_info_location(subject, topic)
+
+    def _show_all(self):
+        self._remember_scroll()
+        self._mode = ("all",)
+        self._start_document()
+        self._crumbs([("Information", self._show_overview), (tr("All topics"), None)])
+        self.column_layout.addWidget(muted_label(tr("Every subject and topic in one document")))
+
+        for subject in self._subjects:
+            topics = self._topics_by_subject.get(subject["name"]) or []
+            if not topics:
+                continue
+            head = QWidget()
+            layout = QVBoxLayout(head)
+            layout.setContentsMargins(0, 28, 0, 8)
+            layout.setSpacing(4)
+            name = QLabel(subject["name"])
+            name.setProperty("role", "subtitle")
+            layout.addWidget(name)
+            self.column_layout.addWidget(head)
+            self.column_layout.addWidget(self._hairline())
+
+            for topic in topics:
+                sections = self._sections_by_topic[(subject["name"], topic)]
+                heading = self._topic_heading(topic, len(sections))
+                item = self._topic_items[(subject["name"], topic)]
+                self._spy.append(
+                    {
+                        "label": f"{subject['name']} · {topic}",
+                        "widget": heading,
+                        "item": item,
+                        "block": None,
+                    }
+                )
+                self.column_layout.addWidget(heading)
+                for number, row in enumerate(sections, start=1):
+                    block = self._section_block(number, row)
+                    self.column_layout.addWidget(block)
+                    if number < len(sections):
+                        self.column_layout.addSpacing(18)
+                        self.column_layout.addWidget(self._hairline())
+                        self.column_layout.addSpacing(18)
+        self._finish_document()
+        self._reveal(self._all_item)
+
+    def _section_footer(self):
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        previous = QPushButton(tr("Previous section"))
+        previous.clicked.connect(lambda: self._jump_to(self._active_index - 1))
+        following = QPushButton(tr("Next section"))
+        following.clicked.connect(lambda: self._jump_to(self._active_index + 1))
+        row.addWidget(previous, 0)
+        row.addStretch(1)
+        row.addWidget(following, 0)
+        return row
+
+    def _crumbs(self, parts):
+        clear_layout(self.crumb_row)
+        self._crumb_leaf = None
+        for position, (text, callback) in enumerate(parts):
+            if position:
+                separator = QLabel("›")
+                separator.setProperty("muted", True)
+                self.crumb_row.addWidget(separator)
+            if callback is None:
+                leaf = QLabel(text)
+                leaf.setProperty("role", "crumbLeaf")
+                self._crumb_leaf = leaf
+                self.crumb_row.addWidget(leaf)
+            else:
+                button = QToolButton()
+                button.setText(text)
+                button.setProperty("crumb", True)
+                button.setCursor(Qt.CursorShape.PointingHandCursor)
+                button.clicked.connect(lambda _checked=False, slot=callback: slot())
+                self.crumb_row.addWidget(button)
+        self.crumb_row.addStretch(1)
+
+    # -- scrolling ----------------------------------------------------------
+    def _jump_to(self, index):
+        if not self._spy:
+            return
+        index = max(0, min(index, len(self._spy) - 1))
+        self._scroll_to(self._spy[index]["widget"])
+
+    def _on_scroll(self, value):
+        if not self._spy:
+            self.progress.setValue(0)
+            return
+        bar = self.scroll.verticalScrollBar()
+        limit = value + 72
+        index = 0
+        for position, entry in enumerate(self._spy):
+            top = entry["widget"].mapTo(self.column, QPoint(0, 0)).y()
+            if top <= limit:
+                index = position
+        self._activate(index)
+        maximum = bar.maximum()
+        self.progress.setValue(int(value / maximum * 100) if maximum else 0)
+
+    def _activate(self, index):
+        if self._active_index == index:
+            return
+        self._active_index = index
+        for position, entry in enumerate(self._spy):
+            block = entry.get("block")
+            if block is not None:
+                block.set_active(position == index)
+        entry = self._spy[index]
+        self._mark_active(entry["item"])
+        if self._crumb_leaf is not None:
+            self._crumb_leaf.setText(entry["label"])
+        self.counter.setText(f"{index + 1:02d} / {len(self._spy):02d}")
+        self.strip.set_active(index)
+
+    # -- theme --------------------------------------------------------------
+    def apply_theme(self, name):
+        self.colors = ThemeManager.palette(name)
+        for entry in self._spy:
+            block = entry.get("block")
+            if block is not None:
+                block.update()
+        self.tree.viewport().update()
+        self.update()

@@ -56,6 +56,37 @@ class SettingsStore:
     def set_window_geometry(self, value):
         self._settings.setValue("window/geometry", value)
 
+    @property
+    def info_rail_width(self):
+        try:
+            width = int(self._settings.value("ui/info_rail_width", 280))
+        except (TypeError, ValueError):
+            return 280
+        return max(220, min(380, width))
+
+    @property
+    def info_rail_collapsed(self):
+        value = self._settings.value("ui/info_rail_collapsed", False)
+        if isinstance(value, str):
+            return value.strip().lower() in ("true", "1")
+        return bool(value)
+
+    @property
+    def info_location(self):
+        subject = str(self._settings.value("ui/info_subject", "") or "")
+        topic = str(self._settings.value("ui/info_topic", "") or "")
+        return subject, topic
+
+    def set_info_rail_width(self, value):
+        self._settings.setValue("ui/info_rail_width", int(value))
+
+    def set_info_rail_collapsed(self, value):
+        self._settings.setValue("ui/info_rail_collapsed", bool(value))
+
+    def set_info_location(self, subject, topic):
+        self._settings.setValue("ui/info_subject", subject)
+        self._settings.setValue("ui/info_topic", topic)
+
     def sync(self):
         """Write pending changes to disk immediately.
 

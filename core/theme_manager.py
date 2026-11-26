@@ -122,5 +122,27 @@ class ThemeManager:
             QScrollBar::sub-page:horizontal {{
                 background: transparent;
             }}
+            QWidget#InfoRail {{ background: {p['panel']}; }}
+            QSplitter::handle {{ background: transparent; }}
+            QSplitter::handle:hover {{ background: {p['border']}; }}
+            QTreeWidget[role="rail"] {{ background: transparent; border: none; }}
+            QTreeWidget[role="rail"]::item {{ border: none; padding: 0; background: transparent; }}
+            QToolButton[crumb="true"] {{ background: transparent; border: none; padding: 3px 6px; font-weight: 600; color: {p['muted']}; }}
+            QToolButton[crumb="true"]:hover {{ color: {p['text']}; }}
+            QPushButton[strip="true"] {{ background: transparent; border: none; border-radius: 6px; color: {p['muted']}; font-weight: 700; padding: 0; }}
+            QPushButton[strip="true"]:hover {{ background: {p['card']}; color: {p['text']}; }}
+            QPushButton[strip="true"]:checked {{ background: {p['raised']}; color: {p['accent']}; }}
+            QPushButton[link="true"] {{ background: transparent; border: none; text-align: left; padding: 9px 4px; font-size: 14px; font-weight: 600; color: {p['text']}; }}
+            QPushButton[link="true"]:hover {{ color: {p['accent']}; }}
+            QFrame[role="hairline"] {{ background: {p['border']}; border: none; }}
+            QLabel[role="eyebrow"] {{ font-size: 10px; font-weight: 800; color: {p['muted']}; }}
+            QLabel[role="subtitle"] {{ font-size: 22px; font-weight: 800; }}
+            QLabel[role="entry"] {{ font-size: 19px; font-weight: 700; }}
+            QLabel[role="body"] {{ font-size: 14px; }}
+            QLabel[role="term"] {{ font-size: 14px; font-weight: 700; }}
+            QLabel[role="stepNo"] {{ font-size: 11px; font-weight: 700; color: {p['muted']}; }}
+            QLabel[role="crumbLeaf"] {{ color: {p['text']}; font-weight: 600; }}
+            QProgressBar#ReadingProgress {{ background: transparent; border: none; border-radius: 0; max-height: 3px; }}
+            QProgressBar#ReadingProgress::chunk {{ background: {p['accent']}; border-radius: 0; }}
             QToolTip {{ background: {p['panel']}; color: {p['text']}; border: 1px solid {p['border']}; padding: 5px; }}
         """)

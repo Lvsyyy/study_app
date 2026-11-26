@@ -181,6 +181,13 @@ GERMAN = {
         "Alle Fächer und Themen in einem Dokument"
     ),
     "Contents": "Inhalt",
+    "All topics": "Alle Themen",
+    "Pick a topic on the left": "Wähle links ein Thema",
+    "Collapse contents": "Inhalt einklappen",
+    "Expand contents": "Inhalt ausklappen",
+    "Previous section": "Vorheriger Abschnitt",
+    "Next section": "Nächster Abschnitt",
+    "{count} sections": "{count} Abschnitte",
     "Open": "Öffnen",
     "No information for this subject yet.": (
         "Noch keine Informationen für dieses Fach."

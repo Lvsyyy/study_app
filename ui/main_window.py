@@ -108,7 +108,7 @@ class MainWindow(QMainWindow):
             self.statistics_repository, self.attempt_repository
         )
         self.saved_page = SavedPage(self.statement_repository, self.question_repository)
-        self.info_page = InfoPage(self.info_repository)
+        self.info_page = InfoPage(self.info_repository, self.settings)
         self.question_page = QuestionPage(
             self.question_repository, self.attempt_repository
         )
@@ -149,6 +149,7 @@ class MainWindow(QMainWindow):
         self.theme_changed.connect(self.dashboard.apply_theme)
         self.theme_changed.connect(self.question_page.apply_theme)
         self.theme_changed.connect(self.statement_page.apply_theme)
+        self.theme_changed.connect(self.info_page.apply_theme)
         self.question_page.apply_theme(settings.theme)
         self.statement_page.apply_theme(settings.theme)
 
@@ -396,6 +397,7 @@ class MainWindow(QMainWindow):
         self.sidebar.set_icon_pack(self.settings.icon_pack)
         self.dashboard.apply_theme(self.settings.theme)
         self.question_page.apply_theme(self.settings.theme)
+        self.info_page.apply_theme(self.settings.theme)
 
     def _relaunch_for_language(self):
         """Restart straight into the new language instead of asking for it."""
