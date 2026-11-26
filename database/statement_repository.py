@@ -77,7 +77,8 @@ class StatementRepository:
             topic = tree.setdefault(
                 row["topic"], {"topic": row["topic"], "subtopics": []}
             )
-            if row["subtopic"] is None:
+            # A subtopic whose units all left the bank is not offered any more.
+            if row["subtopic"] is None or row["units"] == 0:
                 continue
             topic["subtopics"].append(
                 {

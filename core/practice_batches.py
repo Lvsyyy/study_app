@@ -9,8 +9,12 @@ from __future__ import annotations
 
 EXAM_BATCHES: dict[str, dict] = {
     "BS": {
-        "topics": ("Bootvorgang", "Dateisysteme", "Virtualisierung"),
-        "subtopics": ("Konten und Gruppen",),
+        "topics": (
+            "Bootvorgang",
+            "Dateisysteme",
+            "Virtualisierung",
+            "Benutzerkonten und Benutzergruppen",
+        ),
     },
 }
 

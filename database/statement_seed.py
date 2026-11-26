@@ -166,6 +166,35 @@ def seed_statements(connection):
                     (subtopic_id, *unit_names),
                 )
 
+        # A unit that is no longer in the bank must stop being practised.
+        # Replacing a subject wholesale leaves its old units behind otherwise.
+        keep = {
+            (topic["name"], subtopic["name"], raw["name"])
+            for topic in topics
+            for subtopic in topic["subtopics"]
+            for raw in subtopic["units"]
+        }
+        rows = connection.execute(
+            """SELECT u.id AS id, u.name AS unit,
+                      st.name AS subtopic, t.name AS topic
+               FROM units u
+               JOIN subtopics st ON st.id = u.subtopic_id
+               JOIN topics t ON t.id = st.topic_id
+               WHERE t.subject_id = ?""",
+            (subject_id,),
+        ).fetchall()
+        stale = [
+            row["id"]
+            for row in rows
+            if (row["topic"], row["subtopic"], row["unit"]) not in keep
+        ]
+        if stale:
+            connection.execute(
+                f"UPDATE units SET retired = 1 WHERE id IN "
+                f"({','.join('?' for _ in stale)})",
+                tuple(stale),
+            )
+
     _retire_superseded_questions(connection)
 
 
