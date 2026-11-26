@@ -4,11 +4,9 @@ from pathlib import Path
 
 from core.paths import default_database_path
 
-from .bs_bank import seed_bs_questions
 from .info_bank import seed_infos
-from .nt_bank import seed_nt_questions
-from .pug_bank import seed_pug_questions
 from .schema import DEFAULT_SUBJECTS, MIGRATIONS, SCHEMA, SCHEMA_VERSION
+from .statement_seed import seed_statements
 
 
 def utc_now() -> str:
@@ -68,9 +66,7 @@ class Database:
                 raise
 
         with self.connection:
-            seed_nt_questions(self.connection)
-            seed_pug_questions(self.connection)
-            seed_bs_questions(self.connection)
+            seed_statements(self.connection)
             seed_infos(self.connection)
 
     def execute(self, sql, params=()):

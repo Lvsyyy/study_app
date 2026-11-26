@@ -1,6 +1,8 @@
+"""Saved units (and the remaining exercise questions) as one review page."""
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from core.i18n import tr
 from ui.widgets import (
     action_button,
     card,
@@ -12,18 +14,20 @@ from ui.widgets import (
 
 
 class SavedPage(QWidget):
-    practice_requested = Signal(list)  # list of question ids
+    unit_practice_requested = Signal(list)  # unit ids
+    question_practice_requested = Signal(list)  # exercise question ids
 
-    def __init__(self, question_repository):
+    def __init__(self, statement_repository, question_repository):
         super().__init__()
+        self.units = statement_repository
         self.questions = question_repository
         outer = QVBoxLayout(self)
         outer.setContentsMargins(34, 30, 34, 0)
         outer.setSpacing(14)
         header = QHBoxLayout()
         titles = QVBoxLayout()
-        titles.addWidget(title_label("Saved questions"))
-        titles.addWidget(muted_label("Questions you starred while practising"))
+        titles.addWidget(title_label("Saved units"))
+        titles.addWidget(muted_label("Units you starred while practising"))
         header.addLayout(titles)
         header.addStretch()
         self.practice_all = action_button("Practice all saved", primary=True)
@@ -39,7 +43,8 @@ class SavedPage(QWidget):
         self.list_layout = QVBoxLayout(content)
         self.list_layout.setContentsMargins(0, 0, 0, 20)
         self.list_layout.setSpacing(10)
-        self.ids = []
+        self.unit_ids = []
+        self.question_ids = []
         self.refresh()
 
     def showEvent(self, event):
@@ -48,35 +53,71 @@ class SavedPage(QWidget):
 
     def refresh(self):
         clear_layout(self.list_layout)
-        saved = self.questions.list_saved()
-        self.ids = [row["id"] for row in saved]
-        self.practice_all.setEnabled(bool(saved))
-        if not saved:
+        units = self.units.list_saved_units()
+        questions = self.questions.list_saved()
+        self.unit_ids = [unit.id for unit in units]
+        self.question_ids = [row["id"] for row in questions]
+        self.practice_all.setEnabled(bool(units))
+        self.practice_all.setVisible(bool(units))
+
+        if not units:
             frame, box = card()
-            box.addWidget(muted_label("Nothing saved yet. Press “☆ Save” on a question to keep it here."))
+            box.addWidget(
+                muted_label(
+                    "Nothing saved yet. Press “☆ Save” on an item to keep its unit here."
+                )
+            )
             self.list_layout.addWidget(frame)
-        for row in saved:
+
+        for unit in units:
             frame, box = card()
-            box.addWidget(section_title(f"{row['subject_name']} · {row['topic_name']}"))
-            text = QLabel(row["question_text"])
-            text.setWordWrap(True)
-            box.addWidget(text)
+            box.addWidget(
+                section_title(f"{unit.topic} · {unit.subtopic} · {unit.name}")
+            )
+            for statement in unit.statements[:4]:
+                text = QLabel(statement.text)
+                text.setWordWrap(True)
+                box.addWidget(text)
             buttons = QHBoxLayout()
             practice = action_button("Practice")
-            practice.clicked.connect(lambda _=False, i=row["id"]: self.practice_requested.emit([i]))
+            practice.clicked.connect(
+                lambda _=False, ids=[unit.id]: self.unit_practice_requested.emit(ids)
+            )
             remove = action_button("Remove")
-            remove.clicked.connect(lambda _=False, i=row["id"]: self._remove(i))
+            remove.clicked.connect(
+                lambda _=False, unit_id=unit.id: self._remove_unit(unit_id)
+            )
             buttons.addStretch()
             buttons.addWidget(practice)
             buttons.addWidget(remove)
             box.addLayout(buttons)
             self.list_layout.addWidget(frame)
+
+        if questions:
+            frame, box = card()
+            box.addWidget(section_title(tr("Saved exercises")))
+            box.addWidget(
+                muted_label(tr("Code, flowcharts and calculations keep their own storage."))
+            )
+            practice = action_button("Practice all exercises")
+            practice.clicked.connect(
+                lambda _=False: self.question_practice_requested.emit(
+                    list(self.question_ids)
+                )
+            )
+            box.addWidget(practice)
+            for row in questions:
+                text = QLabel(f"{row['subject_name']} · {row['topic_name']}\n{row['question_text']}")
+                text.setWordWrap(True)
+                box.addWidget(text)
+            self.list_layout.addWidget(frame)
+
         self.list_layout.addStretch()
 
-    def _remove(self, question_id):
-        self.questions.set_saved(question_id, False)
+    def _remove_unit(self, unit_id):
+        self.units.set_saved_unit(unit_id, False)
         self.refresh()
 
     def _practice_all(self):
-        if self.ids:
-            self.practice_requested.emit(list(self.ids))
+        if self.unit_ids:
+            self.unit_practice_requested.emit(list(self.unit_ids))

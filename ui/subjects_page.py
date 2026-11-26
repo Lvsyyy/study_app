@@ -48,8 +48,8 @@ class SubjectsPage(QWidget):
                 tr("Random questions generated as you practise")
                 if subject["name"] == "Math"
                 else tr(
-                    "{questions} question(s)  ·  {attempts} attempt(s)",
-                    questions=subject["questions"],
+                    "{units} unit(s)  ·  {attempts} attempt(s)",
+                    units=subject["units"],
                     attempts=attempts,
                 )
             )
@@ -61,7 +61,7 @@ class SubjectsPage(QWidget):
             )
             box.addWidget(progress_bar(accuracy or 0))
             button = action_button("Practice", primary=True)
-            button.setEnabled(subject["questions"] > 0 or subject["name"] == "Math")
+            button.setEnabled(subject["units"] > 0 or subject["name"] == "Math")
             button.clicked.connect(lambda _=False, n=subject["name"]: self.subject_requested.emit(n))
             box.addWidget(button)
             self.grid.addWidget(frame, index // COLUMNS, index % COLUMNS)

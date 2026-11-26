@@ -86,15 +86,37 @@ class StatisticsRepository:
         )
 
     def subject_stats(self):
+        """Counts per subject, from both statement units and exercises."""
         return self.db.fetch_all(
             """SELECT s.name AS name,
-                      COUNT(DISTINCT q.id) AS questions,
-                      COUNT(a.id) AS attempts,
-                      COALESCE(SUM(a.is_correct), 0) AS correct
+                      (SELECT COUNT(*) FROM units u
+                       JOIN subtopics st ON st.id = u.subtopic_id
+                       JOIN topics t2 ON t2.id = st.topic_id
+                       WHERE t2.subject_id = s.id AND u.retired = 0) AS units,
+                      (SELECT COUNT(*) FROM statements stm
+                       JOIN units u ON u.id = stm.unit_id
+                       JOIN subtopics st ON st.id = u.subtopic_id
+                       JOIN topics t2 ON t2.id = st.topic_id
+                       WHERE t2.subject_id = s.id AND stm.retired = 0) AS statements,
+                      (SELECT COUNT(*) FROM questions q2
+                       JOIN topics t3 ON t3.id = q2.topic_id
+                       WHERE t3.subject_id = s.id) AS questions,
+                      (SELECT COUNT(*) FROM attempts a
+                       LEFT JOIN questions q ON q.id = a.question_id
+                       LEFT JOIN topics tq ON tq.id = q.topic_id
+                       LEFT JOIN units u2 ON u2.id = a.unit_id
+                       LEFT JOIN subtopics st2 ON st2.id = u2.subtopic_id
+                       LEFT JOIN topics tu ON tu.id = st2.topic_id
+                       WHERE COALESCE(tq.subject_id, tu.subject_id) = s.id)
+                          AS attempts,
+                      (SELECT COUNT(*) FROM attempts a
+                       LEFT JOIN questions q ON q.id = a.question_id
+                       LEFT JOIN topics tq ON tq.id = q.topic_id
+                       LEFT JOIN units u2 ON u2.id = a.unit_id
+                       LEFT JOIN subtopics st2 ON st2.id = u2.subtopic_id
+                       LEFT JOIN topics tu ON tu.id = st2.topic_id
+                       WHERE COALESCE(tq.subject_id, tu.subject_id) = s.id
+                         AND a.is_correct = 1) AS correct
                FROM subjects s
-               LEFT JOIN topics t ON t.subject_id = s.id
-               LEFT JOIN questions q ON q.topic_id = t.id
-               LEFT JOIN attempts a ON a.question_id = q.id
-               GROUP BY s.id
                ORDER BY s.name"""
         )

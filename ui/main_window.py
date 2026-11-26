@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from core.csharp_question_generator import CSharpQuestionGenerator
 from core.i18n import tr
 from core.math_question_generator import MathQuestionGenerator
+from core.question_engine import build_round
 from core.relaunch import relaunch
 from core.session_tracker import SessionTracker
 from core.settings_store import SettingsStore
@@ -21,6 +22,7 @@ from database.database import Database
 from database.info_repository import InfoRepository
 from database.question_repository import QuestionRepository
 from database.session_repository import SessionRepository
+from database.statement_repository import StatementRepository
 from database.statistics_repository import StatisticsRepository
 from ui.dashboard import Dashboard
 from ui.info_page import InfoPage
@@ -29,12 +31,14 @@ from ui.question_page import QuestionPage
 from ui.saved_page import SavedPage
 from ui.settings_dialog import SettingsDialog
 from ui.sidebar import NAV_ITEMS, Sidebar
+from ui.statement_page import StatementPage
 from ui.statistics_page import StatisticsPage
 from ui.subject_menu_page import SubjectMenuPage
 from ui.subjects_page import SubjectsPage
 from ui.subnetting_page import SubnettingPage
 
 # Practice topics that generate a fresh AE exercise instead of a fixed queue.
+# They are exercises, not statements, so they keep their own page.
 AE_PRACTICE_TOPICS = (
     "Ausgabe",
     "Eingabe",
@@ -44,58 +48,6 @@ AE_PRACTICE_TOPICS = (
     "Bedingungen",
     "Verzweigte Bedingungen",
 )
-
-AE_GROUPS = {
-    "OOP": {
-        "Praxis": list(AE_PRACTICE_TOPICS),
-        "Theorie": ["Alles in einen Programm", "PAP"],
-    },
-    "DB / WEB": {
-        "Themen": ["HTML", "CSS"],
-    },
-}
-
-# Topics seeded once per subject so a fresh install is not empty.
-SUBJECT_TOPIC_SEEDS = {
-    "PuG": ("Arbeitsvertrag", "Arbeitszeitgesetz"),
-    "BS": (
-        "Bootvorgang",
-        "BIOS und UEFI",
-        "BIOS-Update",
-        "Dateisysteme",
-        "NTFS-Struktur",
-        "Festplatten",
-        "Partitionierung",
-        "Virtualisierung",
-        "Benutzerkonten und Benutzergruppen",
-        "Benutzerprofile",
-        "Batch",
-    ),
-    "CS": (
-        "IT-Systeme",
-        "Komponenten",
-        "Anschlüsse und Schnittstellen",
-        "Neumann Architektur",
-        "Bussystem",
-    ),
-    "CS_P": (
-        "Strom- Spannungs- Wiederstandsmessung",
-        "Elektrische Grundbasis",
-        "Ohmsches Gesetz",
-        "Reihenschaltung",
-        "Parallelschaltung",
-        "Mischschaltung",
-    ),
-    "NT": (
-        "Grundbasis",
-        "Ausdehnungen",
-        "Topologien",
-        "Architekturen",
-        "Kommunikationsteilnehmer",
-        "Adressbereiche",
-        "Subnetting",
-    ),
-}
 
 
 class MainWindow(QMainWindow):
@@ -109,7 +61,7 @@ class MainWindow(QMainWindow):
         self._owns_db = db is None
 
         self.question_repository = QuestionRepository(self.db)
-        self._initialized_topic_subjects = set()
+        self.statement_repository = StatementRepository(self.db)
         self.math_question_generator = MathQuestionGenerator(self.question_repository)
         self.csharp_question_generator = CSharpQuestionGenerator(self.question_repository)
         self.attempt_repository = AttemptRepository(self.db)
@@ -154,11 +106,12 @@ class MainWindow(QMainWindow):
         self.statistics_page = StatisticsPage(
             self.statistics_repository, self.attempt_repository
         )
-        self.saved_page = SavedPage(self.question_repository)
+        self.saved_page = SavedPage(self.statement_repository, self.question_repository)
         self.info_page = InfoPage(self.info_repository)
         self.question_page = QuestionPage(
             self.question_repository, self.attempt_repository
         )
+        self.statement_page = StatementPage(self.statement_repository)
         self.math_menu_page = MathMenuPage()
         self.subject_menu_page = SubjectMenuPage()
         self.subnetting_page = SubnettingPage()
@@ -169,6 +122,7 @@ class MainWindow(QMainWindow):
             "Information": self.info_page,
             "Saved": self.saved_page,
             "Question": self.question_page,
+            "StatementPractice": self.statement_page,
             "MathMenu": self.math_menu_page,
             "SubjectMenu": self.subject_menu_page,
             "Subnetting": self.subnetting_page,
@@ -180,15 +134,22 @@ class MainWindow(QMainWindow):
         self.math_menu_page.back_requested.connect(lambda: self.show_page("Subjects"))
         self.math_menu_page.question_type_requested.connect(self.start_math_practice)
         self.subject_menu_page.back_requested.connect(lambda: self.show_page("Subjects"))
-        self.subject_menu_page.topic_requested.connect(self.start_subject_practice)
+        self.subject_menu_page.subtopic_requested.connect(self.start_subtopic_practice)
+        self.subject_menu_page.topic_requested.connect(self.start_topic_practice)
+        self.subject_menu_page.exercise_requested.connect(self.start_subject_practice)
         self.subject_menu_page.exam_practice_requested.connect(self.start_exam_practice)
         self.subnetting_page.back_requested.connect(lambda: self.show_page("SubjectMenu"))
-        self.saved_page.practice_requested.connect(self.practice_saved)
+        self.saved_page.unit_practice_requested.connect(self.practice_saved_units)
+        self.saved_page.question_practice_requested.connect(self.practice_saved_questions)
         self.question_page.back_requested.connect(lambda: self.show_page(self._return_page))
+        self.statement_page.back_requested.connect(lambda: self.show_page(self._return_page))
         self.question_page.answered.connect(lambda _correct: self.session.record_question())
+        self.statement_page.answered.connect(lambda _correct: self.session.record_question())
         self.theme_changed.connect(self.dashboard.apply_theme)
         self.theme_changed.connect(self.question_page.apply_theme)
+        self.theme_changed.connect(self.statement_page.apply_theme)
         self.question_page.apply_theme(settings.theme)
+        self.statement_page.apply_theme(settings.theme)
 
         self.session.start()
         self.show_page("Home")
@@ -236,27 +197,32 @@ class MainWindow(QMainWindow):
     def show_subject_menu(self, subject):
         self._return_page = "Subjects"
         self._active_subject = subject
-        groups = AE_GROUPS if subject == "AE" else None
-        if subject not in self._initialized_topic_subjects:
-            seeds = list(SUBJECT_TOPIC_SEEDS.get(subject, ()))
-            if groups:
-                seeds.extend(
-                    topic_name
-                    for group in groups.values()
-                    for subgroup_topics in group.values()
-                    for topic_name in subgroup_topics
-                )
-            if seeds:
-                self.question_repository.add_topics(subject, seeds)
-            self._initialized_topic_subjects.add(subject)
-
-        topics = self.question_repository.list_topics(subject)
         self.subject_menu_page.set_subject(
-            subject, topics, groups=groups,
+            subject,
+            self.statement_repository.subject_tree(subject),
+            exercises=self._exercises_for(subject),
             exam_available=subject in self._subjects_with_upcoming_exams(),
         )
         self.stack.setCurrentWidget(self.subject_menu_page)
         self.sidebar.set_active(subject)
+
+    def _exercises_for(self, subject):
+        """Exercises that are not statements (code, flowcharts, Batch, subnetting)."""
+        entries = []
+        if subject == "AE":
+            entries.extend(
+                {"label": f"C# · {topic}", "topic": topic}
+                for topic in AE_PRACTICE_TOPICS
+            )
+        if subject == "NT":
+            entries.append({"label": tr("Subnetting"), "topic": "Subnetting"})
+        known = {entry["topic"] for entry in entries}
+        entries.extend(
+            {"label": row["name"], "topic": row["name"]}
+            for row in self.question_repository.list_practice_topics(subject)
+            if row["name"] not in known
+        )
+        return entries
 
     @staticmethod
     def _exam_subject_code(exam):
@@ -291,6 +257,41 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(page or self.question_page)
         self.sidebar.set_active(subject)
 
+    def _statement_round(self, subject, topic=None, subtopic=None, units=()):
+        targets, pool = self.statement_repository.practice_set(
+            subject, topic, subtopic, units
+        )
+        return build_round(
+            targets,
+            pool,
+            confusions=self.statement_repository.confusion_pairs(subject),
+        )
+
+    def start_statement_practice(
+        self, subject, topic=None, subtopic=None, units=(), label=None
+    ):
+        activities = self._statement_round(subject, topic, subtopic, units)
+        if label:
+            heading = label
+        elif subtopic:
+            heading = f"{subject} · {subtopic}"
+        elif topic:
+            heading = f"{subject} · {topic}"
+        else:
+            heading = f"{subject} · {tr('Mixed practice')}"
+        self.statement_page.set_round(
+            heading,
+            activities,
+            rebuild=lambda: self._statement_round(subject, topic, subtopic, units),
+        )
+        self._enter_practice(subject, page=self.statement_page)
+
+    def start_subtopic_practice(self, subject, subtopic):
+        self.start_statement_practice(subject, subtopic=subtopic)
+
+    def start_topic_practice(self, subject, topic):
+        self.start_statement_practice(subject, topic=topic)
+
     def start_exam_practice(self, subject_or_code):
         code = self._exam_subject_code({
             "subject_short": subject_or_code,
@@ -299,15 +300,19 @@ class MainWindow(QMainWindow):
         if code not in {"NT", "BS", "CS", "CS_P"}:
             return
 
-        if code == "NT":
-            # Exclude questions assigned to the exact "Topologien" topic.
-            def rebuild():
-                return self.question_repository.get_study_queue_excluding_topic(
-                    code, "Topologien"
-                )
-        else:
-            def rebuild():
-                return self.question_repository.get_study_queue(code)
+        has_units = any(
+            row["name"] == code and row["units"]
+            for row in self.statement_repository.list_subjects()
+        )
+        if has_units:
+            self.start_statement_practice(
+                code, label=f"{code} · {tr('Exam practice')}"
+            )
+            return
+
+        # Subjects without statements fall back to their remaining exercises.
+        def rebuild():
+            return self.question_repository.get_study_queue(code)
 
         self.question_page.set_queue(
             f"{code} · {tr('Exam practice')}", rebuild(), rebuild=rebuild
@@ -315,6 +320,7 @@ class MainWindow(QMainWindow):
         self._enter_practice(code)
 
     def start_subject_practice(self, subject, topic):
+        """Start a generated or editable exercise, not a statement round."""
         if subject == "AE" and topic in AE_PRACTICE_TOPICS:
             self.question_page.set_generator(
                 f"AE · {topic}",
@@ -327,24 +333,12 @@ class MainWindow(QMainWindow):
             self._enter_practice(subject, page=self.subnetting_page)
             return
 
-        if topic is None:
-            def rebuild():
-                return self.question_repository.get_study_queue(subject)
-            heading = f"{subject} · {tr('Mixed practice')}"
-        elif isinstance(topic, (tuple, list)):
-            selected_topics = tuple(topic)
+        def rebuild():
+            return self.question_repository.get_topic_study_queue(subject, topic)
 
-            def rebuild():
-                return self.question_repository.get_topics_study_queue(
-                    subject, selected_topics
-                )
-            heading = f"{subject} · {tr('Mixed practice')}"
-        else:
-            def rebuild():
-                return self.question_repository.get_topic_study_queue(subject, topic)
-            heading = f"{subject} · {topic}"
-
-        self.question_page.set_queue(heading, rebuild(), rebuild=rebuild)
+        self.question_page.set_queue(
+            f"{subject} · {topic}", rebuild(), rebuild=rebuild
+        )
         self._enter_practice(subject)
 
     def start_math_practice(self, question_type):
@@ -354,8 +348,12 @@ class MainWindow(QMainWindow):
         )
         self._enter_practice("Math", return_page="MathMenu")
 
-    def practice_saved(self, ids):
-        self.question_page.set_queue(tr("Saved questions"), ids)
+    def practice_saved_units(self, ids):
+        self.start_statement_practice(None, units=ids, label=tr("Saved units"))
+        self._return_page = "Saved"
+
+    def practice_saved_questions(self, ids):
+        self.question_page.set_queue(tr("Saved exercises"), ids)
         self._enter_practice("Saved", return_page="Saved")
 
     def open_settings(self):

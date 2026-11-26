@@ -1,13 +1,28 @@
+"""Subject menu: topics, their subtopics, and the remaining exercise pages.
+
+Subtopics are the bundles that get confused, so they are the buttons a learner
+picks from. A topic keeps a mixed button of its own. Exercises that are not
+statements (code, flowcharts, Batch, subnetting) stay in their own card.
+"""
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QGridLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from core.i18n import tr
-from ui.widgets import action_button, card, clear_layout, muted_label, section_title, title_label
+from ui.widgets import (
+    action_button,
+    card,
+    clear_layout,
+    muted_label,
+    section_title,
+    title_label,
+)
 
 
 class SubjectMenuPage(QWidget):
     back_requested = Signal()
-    topic_requested = Signal(str, object)
+    subtopic_requested = Signal(str, str)
+    topic_requested = Signal(str, str)
+    exercise_requested = Signal(str, str)
     exam_practice_requested = Signal(str)
 
     def __init__(self):
@@ -22,7 +37,9 @@ class SubjectMenuPage(QWidget):
 
         self.title = title_label("Subject")
         root.addWidget(self.title)
-        root.addWidget(muted_label("Choose a topic or practise a selection."))
+        root.addWidget(
+            muted_label("Pick a subtopic to practise, or mix a whole topic.")
+        )
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -38,104 +55,114 @@ class SubjectMenuPage(QWidget):
         scroll.setWidget(content_widget)
         root.addWidget(scroll, 1)
 
-    def set_subject(self, subject, topics, groups=None, exam_available=False):
+    def set_subject(self, subject, tree, exercises=(), exam_available=False):
         self.title.setText(subject)
         clear_layout(self.content)
         self.content.addStretch()
+        self._add_mix_card(subject, exam_available)
 
-        self._add_mix_card(
-            subject,
-            tr("Mixed practice"),
-            tr("Questions from every topic in this subject"),
-            None,
-            exam_available=exam_available,
-        )
-
-        grouped_topics = set()
-        if groups:
-            for group_name, subgroups in groups.items():
-                group_frame, group_layout = card(padding=18)
-                group_layout.addWidget(section_title(group_name))
-
-                group_topics = [
-                    topic
-                    for subgroup_topics in subgroups.values()
-                    for topic in subgroup_topics
-                ]
-                grouped_topics.update(group_topics)
-                mix_button = action_button(
-                    tr("Mixed {group} practice", group=group_name), primary=True
+        if not tree:
+            self._insert(muted_label(tr("No statements for this subject yet.")))
+        for topic in tree:
+            frame, box = card(padding=18)
+            box.addWidget(section_title(topic["topic"]))
+            units = sum(subtopic["units"] for subtopic in topic["subtopics"])
+            statements = sum(subtopic["statements"] for subtopic in topic["subtopics"])
+            box.addWidget(
+                muted_label(
+                    tr(
+                        "{units} unit(s) · {statements} statement(s)",
+                        units=units,
+                        statements=statements,
+                    )
                 )
-                mix_button.setMinimumHeight(44)
-                mix_button.clicked.connect(
-                    lambda _checked=False, name=subject, selected=tuple(group_topics):
-                        self.topic_requested.emit(name, selected)
-                )
-                group_layout.addWidget(mix_button)
-
-                for subgroup_name, subgroup_topics in subgroups.items():
-                    group_layout.addWidget(section_title(subgroup_name))
-                    self._add_topic_grid(group_layout, subject, subgroup_topics, columns=2)
-
-                self.content.insertWidget(self.content.count() - 1, group_frame)
-
-        remaining_topics = [topic for topic in topics if topic not in grouped_topics]
-        if remaining_topics:
-            topics_frame, topics_layout = card(padding=18)
-            topics_layout.addWidget(section_title("Topics"))
-            self._add_topic_grid(topics_layout, subject, remaining_topics, columns=2)
-            self.content.insertWidget(self.content.count() - 1, topics_frame)
-        elif not groups:
-            self.content.insertWidget(
-                self.content.count() - 1,
-                muted_label("No topics available yet."),
             )
+            mix = action_button(tr("Mixed practice: {topic}", topic=topic["topic"]), primary=True)
+            mix.setMinimumHeight(44)
+            mix.clicked.connect(
+                lambda _checked=False, name=subject, selected=topic["topic"]:
+                    self.topic_requested.emit(name, selected)
+            )
+            box.addWidget(mix)
+            self._add_subtopic_grid(box, subject, topic["subtopics"])
+            self._insert(frame)
 
-    def _add_mix_card(self, subject, heading, description, selected_topics, exam_available=False):
-        mix_frame, mix_layout = card(padding=18)
-        mix_layout.addWidget(section_title(heading))
-        mix_layout.addWidget(muted_label(description))
-        mix_button = action_button("Start mixed practice", primary=True)
-        mix_button.setMinimumHeight(44)
-        mix_button.clicked.connect(
-            lambda _checked=False, name=subject, selected=selected_topics:
-                self.topic_requested.emit(name, selected)
+        if exercises:
+            frame, box = card(padding=18)
+            box.addWidget(section_title("Exercises"))
+            box.addWidget(muted_label("Generated or editable exercises beside the statements."))
+            grid = QGridLayout()
+            grid.setSpacing(10)
+            for index, exercise in enumerate(exercises):
+                button = action_button(exercise["label"])
+                button.setMinimumHeight(48)
+                button.setSizePolicy(
+                    QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+                )
+                button.clicked.connect(
+                    lambda _checked=False, name=subject, topic=exercise["topic"]:
+                        self.exercise_requested.emit(name, topic)
+                )
+                grid.addWidget(button, index // 2, index % 2)
+            for column in range(2):
+                grid.setColumnStretch(column, 1)
+            box.addLayout(grid)
+            self._insert(frame)
+
+    def _insert(self, widget):
+        self.content.insertWidget(self.content.count() - 1, widget)
+
+    def _add_mix_card(self, subject, exam_available):
+        frame, box = card(padding=18)
+        box.addWidget(section_title(tr("Mixed practice")))
+        box.addWidget(muted_label(tr("Everything this subject carries, one round.")))
+        buttons = QGridLayout()
+        buttons.setSpacing(10)
+        mix = action_button("Start mixed practice", primary=True)
+        mix.setMinimumHeight(44)
+        mix.clicked.connect(
+            lambda _checked=False, name=subject:
+                self.topic_requested.emit(name, None)
         )
+        buttons.addWidget(mix, 0, 0)
         if exam_available:
-            buttons = QGridLayout()
-            buttons.setSpacing(10)
-            buttons.addWidget(mix_button, 0, 0)
-            exam_button = action_button("Study for exam")
-            exam_button.setMinimumHeight(44)
-            exam_button.clicked.connect(
+            exam = action_button("Study for exam")
+            exam.setMinimumHeight(44)
+            exam.clicked.connect(
                 lambda _checked=False, name=subject:
                     self.exam_practice_requested.emit(name)
             )
-            buttons.addWidget(exam_button, 0, 1)
-            buttons.setColumnStretch(0, 1)
-            buttons.setColumnStretch(1, 1)
-            mix_layout.addLayout(buttons)
-        else:
-            mix_layout.addWidget(mix_button)
-        self.content.insertWidget(self.content.count() - 1, mix_frame)
+            buttons.addWidget(exam, 0, 1)
+        buttons.setColumnStretch(0, 1)
+        buttons.setColumnStretch(1, 1)
+        box.addLayout(buttons)
+        self._insert(frame)
 
-    def _add_topic_grid(self, layout, subject, topics, columns=2):
-        if not topics:
-            layout.addWidget(muted_label("No topics available yet."))
+    def _add_subtopic_grid(self, layout, subject, subtopics):
+        if not subtopics:
+            layout.addWidget(muted_label(tr("No subtopics available yet.")))
             return
 
         grid = QGridLayout()
         grid.setSpacing(10)
-        for index, topic in enumerate(topics):
-            button = action_button(topic)
-            button.setMinimumHeight(48)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            button.clicked.connect(
-                lambda _checked=False, name=subject, selected=topic:
-                    self.topic_requested.emit(name, selected)
+        for index, subtopic in enumerate(subtopics):
+            button = action_button(
+                tr(
+                    "{name}  ·  {units} unit(s)",
+                    name=subtopic["name"],
+                    units=subtopic["units"],
+                )
             )
-            grid.addWidget(button, index // columns, index % columns)
+            button.setMinimumHeight(48)
+            button.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            )
+            button.clicked.connect(
+                lambda _checked=False, name=subject, selected=subtopic["name"]:
+                    self.subtopic_requested.emit(name, selected)
+            )
+            grid.addWidget(button, index // 2, index % 2)
 
-        for column in range(columns):
+        for column in range(2):
             grid.setColumnStretch(column, 1)
         layout.addLayout(grid)

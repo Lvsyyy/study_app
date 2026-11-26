@@ -1,10 +1,12 @@
 """Filesystem locations used by the app."""
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QStandardPaths
-
 
 def app_data_dir() -> Path:
+    # Imported lazily so the database and the question engine can run without a
+    # Qt installation (for checks and content tooling).
+    from PySide6.QtCore import QCoreApplication, QStandardPaths
+
     # Qt derives the data folder from these names, so scripts that use the database
     # without starting the app still end up in the same place as the app itself.
     if not QCoreApplication.organizationName():

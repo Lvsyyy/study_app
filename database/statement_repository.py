@@ -1,0 +1,377 @@
+"""Reads and writes the statement architecture.
+
+The repository is the only place that knows the SQL shape of subjects,
+topics, subtopics, units and statements. Everything else works on the plain
+`Unit` and `Statement` objects from `core.question_engine`.
+"""
+from __future__ import annotations
+
+import json
+
+from core.question_engine import Statement, Unit
+from core.statement_rules import coverage, pool_errors, statement_errors, unit_errors
+
+_UNIT_SELECT = """
+    SELECT u.id AS id,
+           u.name AS name,
+           u.abbreviation AS abbreviation,
+           u.spelled_out AS spelled_out,
+           u.accepted_spellings AS accepted_spellings,
+           u.retired AS retired,
+           st.name AS subtopic,
+           st.id AS subtopic_id,
+           t.name AS topic,
+           s.name AS subject,
+           COALESCE(st.pool, t.pool, s.pool, st.id) AS pool
+    FROM units u
+    JOIN subtopics st ON st.id = u.subtopic_id
+    JOIN topics t ON t.id = st.topic_id
+    JOIN subjects s ON s.id = t.subject_id
+"""
+
+
+class StatementRepository:
+    def __init__(self, db):
+        self.db = db
+
+    # -- structure -----------------------------------------------------------
+
+    def list_subjects(self):
+        return self.db.fetch_all(
+            """SELECT s.name AS name,
+                      (SELECT COUNT(*) FROM units u
+                       JOIN subtopics st ON st.id = u.subtopic_id
+                       JOIN topics t ON t.id = st.topic_id
+                       WHERE t.subject_id = s.id AND u.retired = 0) AS units,
+                      (SELECT COUNT(*) FROM statements stm
+                       JOIN units u ON u.id = stm.unit_id
+                       JOIN subtopics st ON st.id = u.subtopic_id
+                       JOIN topics t ON t.id = st.topic_id
+                       WHERE t.subject_id = s.id AND stm.retired = 0) AS statements
+               FROM subjects s
+               ORDER BY s.name"""
+        )
+
+    def subject_tree(self, subject):
+        """Topics with their subtopics and how much each subtopic carries."""
+        rows = self.db.fetch_all(
+            """SELECT t.name AS topic,
+                      t.id AS topic_id,
+                      st.name AS subtopic,
+                      st.id AS subtopic_id,
+                      COUNT(DISTINCT u.id) AS units,
+                      COUNT(stm.id) AS statements
+               FROM topics t
+               JOIN subjects s ON s.id = t.subject_id
+               LEFT JOIN subtopics st ON st.topic_id = t.id
+               LEFT JOIN units u ON u.subtopic_id = st.id AND u.retired = 0
+               LEFT JOIN statements stm ON stm.unit_id = u.id AND stm.retired = 0
+               WHERE s.name = ?
+               GROUP BY t.id, st.id
+               ORDER BY t.name, st.position, st.name""",
+            (subject,),
+        )
+
+        tree: dict[str, dict] = {}
+        for row in rows:
+            topic = tree.setdefault(
+                row["topic"], {"topic": row["topic"], "subtopics": []}
+            )
+            if row["subtopic"] is None:
+                continue
+            topic["subtopics"].append(
+                {
+                    "name": row["subtopic"],
+                    "units": row["units"],
+                    "statements": row["statements"],
+                }
+            )
+        return [topic for topic in tree.values() if topic["subtopics"]]
+
+    def list_units(self, subject=None, topic=None, subtopic=None):
+        conditions, params = ["u.retired = 0"], []
+        if subject:
+            conditions.append("s.name = ?")
+            params.append(subject)
+        if topic:
+            conditions.append("t.name = ?")
+            params.append(topic)
+        if subtopic:
+            conditions.append("st.name = ?")
+            params.append(subtopic)
+        where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+        rows = self.db.fetch_all(
+            f"{_UNIT_SELECT} {where} ORDER BY t.name, st.position, u.position",
+            tuple(params),
+        )
+        return self._units_with_statements(rows)
+
+    # -- practice ------------------------------------------------------------
+
+    def practice_set(self, subject=None, topic=None, subtopic=None, units=()):
+        """Targets the learner selected plus every unit they may mix with.
+
+        Mixing is decided by pool numbers only: a unit is available as an
+        option exactly when it shares a pool number with a selected unit.
+        """
+        targets = self.list_units(subject, topic, subtopic)
+        if units:
+            wanted = {int(unit_id) for unit_id in units}
+            targets = [unit for unit in targets if unit.id in wanted]
+        if not targets:
+            return [], []
+
+        pools = {unit.pool for unit in targets}
+        rows = self.db.fetch_all(
+            f"""{_UNIT_SELECT}
+                WHERE COALESCE(st.pool, t.pool, s.pool, st.id) IN
+                      ({','.join('?' for _ in pools)})
+                  AND u.retired = 0
+                ORDER BY t.name, st.position, u.position""",
+            tuple(pools),
+        )
+        return targets, self._units_with_statements(rows)
+
+    def _units_with_statements(self, rows):
+        if not rows:
+            return []
+        units = {}
+        for row in rows:
+            units[row["id"]] = {
+                "id": row["id"],
+                "name": row["name"],
+                "subtopic": row["subtopic"],
+                "topic": row["topic"],
+                "pool": row["pool"],
+                "abbreviation": row["abbreviation"],
+                "spelled_out": row["spelled_out"],
+                "accepted": _decode_list(row["accepted_spellings"]),
+                "statements": [],
+            }
+
+        ids = list(units)
+        for start in range(0, len(ids), 400):
+            chunk = ids[start:start + 400]
+            placeholders = ",".join("?" for _ in chunk)
+            for row in self.db.fetch_all(
+                f"""SELECT id, unit_id, text, role, gap, sequence_position, property_key
+                    FROM statements
+                    WHERE unit_id IN ({placeholders}) AND retired = 0
+                    ORDER BY unit_id, id""",
+                tuple(chunk),
+            ):
+                units[row["unit_id"]]["statements"].append(
+                    Statement(
+                        id=row["id"],
+                        text=row["text"],
+                        role=row["role"],
+                        gap=row["gap"],
+                        sequence_position=row["sequence_position"],
+                        property_key=row["property_key"],
+                    )
+                )
+
+        return [
+            Unit(
+                id=data["id"],
+                name=data["name"],
+                subtopic=data["subtopic"],
+                topic=data["topic"],
+                pool=data["pool"],
+                abbreviation=data["abbreviation"],
+                spelled_out=data["spelled_out"],
+                accepted_spellings=data["accepted"],
+                statements=tuple(data["statements"]),
+            )
+            for data in units.values()
+        ]
+
+    # -- attempts ------------------------------------------------------------
+
+    def record(self, unit_id, statement_id, user_answer, is_correct, time_taken=None):
+        elapsed = None if time_taken is None else max(0.0, float(time_taken))
+        with self.db.connection:
+            cursor = self.db.execute(
+                """INSERT INTO attempts
+                       (question_id, statement_id, unit_id, user_answer,
+                        is_correct, time_taken)
+                   VALUES (NULL, ?, ?, ?, ?, ?)""",
+                (statement_id, unit_id, user_answer, int(bool(is_correct)), elapsed),
+            )
+        return cursor.lastrowid
+
+    def unit_accuracy(self, unit_id):
+        row = self.db.fetch_one(
+            """SELECT COUNT(*) AS attempts,
+                      COALESCE(ROUND(100.0 * SUM(is_correct) / COUNT(*)), 0) AS accuracy
+               FROM attempts WHERE unit_id = ?""",
+            (unit_id,),
+        )
+        return row["attempts"], row["accuracy"]
+
+    def confusion_pairs(self, subject=None, limit=3):
+        """Two units of one subtopic that the learner actually confuses.
+
+        A subtopic is the bundle of things that get confused, so two weak
+        units inside the same subtopic are the honest candidates for the
+        error-triggered comparison.
+        """
+        conditions = ["u.retired = 0"]
+        params: list = []
+        if subject:
+            conditions.append("s.name = ?")
+            params.append(subject)
+        rows = self.db.fetch_all(
+            f"""SELECT u.id AS unit_id, st.id AS subtopic_id
+                FROM attempts a
+                JOIN units u ON u.id = a.unit_id
+                JOIN subtopics st ON st.id = u.subtopic_id
+                JOIN topics t ON t.id = st.topic_id
+                JOIN subjects s ON s.id = t.subject_id
+                WHERE {" AND ".join(conditions)}
+                GROUP BY u.id
+                HAVING COUNT(a.id) >= 2 AND AVG(a.is_correct) < 0.7
+                ORDER BY st.id, AVG(a.is_correct) ASC""",
+            tuple(params),
+        )
+        by_subtopic: dict[int, list[int]] = {}
+        for row in rows:
+            by_subtopic.setdefault(row["subtopic_id"], []).append(row["unit_id"])
+        pairs = [
+            (ids[0], ids[1])
+            for ids in by_subtopic.values()
+            if len(ids) >= 2
+        ]
+        return pairs[:limit]
+
+    # -- saved units ---------------------------------------------------------
+
+    def set_saved_unit(self, unit_id, saved=True):
+        with self.db.connection:
+            if saved:
+                self.db.execute(
+                    "INSERT OR IGNORE INTO saved_units(unit_id) VALUES (?)",
+                    (unit_id,),
+                )
+            else:
+                self.db.execute(
+                    "DELETE FROM saved_units WHERE unit_id = ?", (unit_id,)
+                )
+
+    def is_unit_saved(self, unit_id):
+        return self.db.fetch_one(
+            "SELECT 1 FROM saved_units WHERE unit_id = ?", (unit_id,)
+        ) is not None
+
+    def list_saved_units(self):
+        rows = self.db.fetch_all(
+            f"""{_UNIT_SELECT}
+                JOIN saved_units su ON su.unit_id = u.id
+                WHERE u.retired = 0
+                ORDER BY su.saved_at DESC, u.id DESC"""
+        )
+        return self._units_with_statements(rows)
+
+    # -- authoring -----------------------------------------------------------
+
+    def add_unit(
+        self,
+        subtopic_id,
+        name,
+        abbreviation=None,
+        spelled_out=None,
+        accepted_spellings=(),
+    ):
+        name = (name or "").strip()
+        if not name:
+            raise ValueError("A unit needs a name.")
+        with self.db.connection:
+            cursor = self.db.execute(
+                """INSERT INTO units
+                       (subtopic_id, name, abbreviation, spelled_out, accepted_spellings)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (
+                    subtopic_id,
+                    name,
+                    abbreviation,
+                    spelled_out,
+                    json.dumps(list(accepted_spellings), ensure_ascii=False)
+                    if accepted_spellings else None,
+                ),
+            )
+        return cursor.lastrowid
+
+    def add_statement(
+        self,
+        unit_id,
+        text,
+        role="plain",
+        gap=None,
+        sequence_position=None,
+        property_key=None,
+    ):
+        row = self.db.fetch_one(
+            """SELECT u.name AS name FROM units u WHERE u.id = ?""", (unit_id,)
+        )
+        if row is None:
+            raise ValueError(f"Unknown unit: {unit_id}")
+        errors = statement_errors(text, gap, role, row["name"])
+        if errors:
+            raise ValueError("\n".join(errors))
+        with self.db.connection:
+            cursor = self.db.execute(
+                """INSERT INTO statements
+                       (unit_id, text, role, gap, sequence_position, property_key)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (unit_id, text, role, gap, sequence_position, property_key),
+            )
+        return cursor.lastrowid
+
+    def retire_statement(self, statement_id):
+        with self.db.connection:
+            self.db.execute(
+                "UPDATE statements SET retired = 1 WHERE id = ?", (statement_id,)
+            )
+
+    def retire_unit(self, unit_id):
+        with self.db.connection:
+            self.db.execute("UPDATE units SET retired = 1 WHERE id = ?", (unit_id,))
+
+    # -- coverage ------------------------------------------------------------
+
+    def coverage_report(self, subject=None):
+        """The coverage checklist, answered per subtopic."""
+        units = self.list_units(subject)
+        grouped: dict[tuple[str, str, str], list[Unit]] = {}
+        for unit in units:
+            grouped.setdefault((unit.topic, unit.subtopic, str(unit.pool)), []).append(unit)
+
+        report = []
+        for (topic, subtopic, pool), group in grouped.items():
+            result = coverage(group)
+            report.append(
+                {
+                    "subject": subject,
+                    "topic": topic,
+                    "subtopic": subtopic,
+                    "pool": pool,
+                    "checklist": result["checklist"],
+                    "notes": result["notes"],
+                    "problems": [
+                        message for unit in group for message in unit_errors(unit)
+                    ] + pool_errors(group),
+                }
+            )
+        return report
+
+
+def _decode_list(raw):
+    if not raw:
+        return ()
+    try:
+        value = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return ()
+    if not isinstance(value, list):
+        return ()
+    return tuple(str(item) for item in value)

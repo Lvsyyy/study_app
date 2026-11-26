@@ -346,6 +346,95 @@ GERMAN = {
     ),
     "Later": "Später",
     "Update now": "Jetzt aktualisieren",
+    # Statement practice
+    "Pick a subtopic to practise, or mix a whole topic.": (
+        "Wähle ein Unterthema zum Üben oder mische ein ganzes Thema."
+    ),
+    "No statements for this subject yet.": (
+        "Für dieses Fach gibt es noch keine Aussagen."
+    ),
+    "{units} unit(s) · {statements} statement(s)": (
+        "{units} Einheit(en) · {statements} Aussage(n)"
+    ),
+    "Mixed practice: {topic}": "Gemischte Übung: {topic}",
+    "Exercises": "Aufgaben",
+    "Generated or editable exercises beside the statements.": (
+        "Erzeugte oder bearbeitbare Aufgaben neben den Aussagen."
+    ),
+    "No subtopics available yet.": "Noch keine Unterthemen vorhanden.",
+    "{name}  ·  {units} unit(s)": "{name}  ·  {units} Einheit(en)",
+    "Everything this subject carries, one round.": (
+        "Alles, was dieses Fach enthält, in einer Runde."
+    ),
+    "Choose a topic from the sidebar to start practising.": (
+        "Wähle ein Thema in der Seitenleiste, um zu üben."
+    ),
+    "Not enough content for {heading} yet.": (
+        "Für {heading} gibt es noch nicht genug Inhalt."
+    ),
+    "Item {number} of {total}": "Aufgabe {number} von {total}",
+    "Unit accuracy: {accuracy}% over {attempts} attempts": (
+        "Trefferquote der Einheit: {accuracy}% bei {attempts} Versuchen"
+    ),
+    "No attempts on this unit yet": "Noch keine Versuche zu dieser Einheit",
+    "You answered {answered} item(s): {correct} correct.": (
+        "Du hast {answered} Aufgabe(n) beantwortet: {correct} richtig."
+    ),
+    "Choose an answer first.": "Wähle zuerst eine Antwort.",
+    "Hint {number} of {total}: {hint}": (
+        "Hinweis {number} von {total}: {hint}"
+    ),
+    "{units} unit(s)  ·  {attempts} attempt(s)": (
+        "{units} Einheit(en)  ·  {attempts} Versuch(e)"
+    ),
+    # Generated activity wording
+    "Complete the sentence.": "Ergänze den Satz.",
+    "What does {term} stand for?": "Wofür steht {term}?",
+    "Which statements describe {unit}?": (
+        "Welche Aussagen beschreiben {unit}?"
+    ),
+    "Which term fits this statement?": "Welcher Begriff passt zu dieser Aussage?",
+    "Put these statements in the correct order.": (
+        "Bringe diese Aussagen in die richtige Reihenfolge."
+    ),
+    "Assign each statement to the right concept.": (
+        "Ordne jede Aussage dem richtigen Begriff zu."
+    ),
+    "How do {first} and {second} differ?": (
+        "Wie unterscheiden sich {first} und {second}?"
+    ),
+    "Also accepted: {answer}": "Ebenfalls gültig: {answer}",
+    "Supporting material:": "Ergänzendes Material:",
+    "This claim is a {role} of {unit}.": (
+        "Diese Aussage ist ein {role} von {unit}."
+    ),
+    "The answer has {count} word(s) and starts with “{letter}”.": (
+        "Die Antwort hat {count} Wort(e) und beginnt mit „{letter}“."
+    ),
+    "Related statement: {statement}": "Verwandte Aussage: {statement}",
+    "Think about what {unit} is known for.": (
+        "Überlege, wofür {unit} bekannt ist."
+    ),
+    "definition": "Definition",
+    "merkmal": "Merkmal",
+    "advantage": "Vorteil",
+    "disadvantage": "Nachteil",
+    "example": "Beispiel",
+    "justification": "Begründung",
+    "plain": "Aussage",
+    # Saved page
+    "Saved units": "Gespeicherte Einheiten",
+    "Units you starred while practising": (
+        "Einheiten, die du beim Üben markiert hast"
+    ),
+    "Saved exercises": "Gespeicherte Aufgaben",
+    "Code, flowcharts and calculations keep their own storage.": (
+        "Code, PAP und Berechnungen werden weiterhin getrennt gespeichert."
+    ),
+    "Practice all exercises": "Alle Aufgaben üben",
+    "Nothing saved yet. Press “☆ Save” on an item to keep its unit here.": (
+        "Noch nichts gespeichert. Drücke bei einer Aufgabe „☆ Speichern“."
+    ),
 }
 
 _current = DEFAULT_LANGUAGE

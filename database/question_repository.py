@@ -1,6 +1,19 @@
 
 import json
 
+# Only generated or hand-edited exercises live in the questions table now.
+# Statement content is served by the question engine.
+PRACTICE_QUESTION_TYPES = (
+    "pap",
+    "batch",
+    "csharp_practice",
+    "code",
+    "math_generated",
+    "table",
+)
+
+_PRACTICE_TYPES_SQL = ",".join(f"'{name}'" for name in PRACTICE_QUESTION_TYPES)
+
 
 def _decode_alternatives(row):
     raw = row["alt_answers"] if row and "alt_answers" in row.keys() else None
@@ -211,9 +224,22 @@ class QuestionRepository:
     def alternatives(question) -> list[str]:
         return _decode_alternatives(question)
 
+    def list_practice_topics(self, subject_name):
+        """Topics that still hold generated or editable exercises."""
+        return self.db.fetch_all(
+            f"""SELECT t.name AS name, COUNT(q.id) AS questions
+                FROM questions q
+                JOIN topics t ON t.id = q.topic_id
+                JOIN subjects s ON s.id = t.subject_id
+                WHERE s.name = ? AND q.question_type IN ({_PRACTICE_TYPES_SQL})
+                GROUP BY t.id
+                ORDER BY t.name""",
+            (subject_name,),
+        )
+
     def _question_ids(self, subject_name, topic_names=None, excluded_topic=None):
         """Ids of matching questions in a fresh random order."""
-        conditions = ["s.name = ?"]
+        conditions = ["s.name = ?", f"q.question_type IN ({_PRACTICE_TYPES_SQL})"]
         params = [subject_name]
         if topic_names:
             placeholders = ",".join("?" for _ in topic_names)

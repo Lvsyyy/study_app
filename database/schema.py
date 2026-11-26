@@ -1,9 +1,87 @@
-SCHEMA_VERSION = 27
+SCHEMA_VERSION = 28
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    28: """
+    -- The question architecture: statements instead of hand-written
+    -- questions. Subjects, topics and subtopics carry the pool number that
+    -- decides what may be mixed; units and statements hold the content.
+    ALTER TABLE subjects ADD COLUMN pool INTEGER;
+    ALTER TABLE topics ADD COLUMN pool INTEGER;
+
+    CREATE TABLE IF NOT EXISTS subtopics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        pool INTEGER,
+        position INTEGER NOT NULL DEFAULT 0,
+        UNIQUE(topic_id, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS units (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subtopic_id INTEGER NOT NULL REFERENCES subtopics(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        abbreviation TEXT,
+        spelled_out TEXT,
+        accepted_spellings TEXT,
+        position INTEGER NOT NULL DEFAULT 0,
+        retired INTEGER NOT NULL DEFAULT 0 CHECK(retired IN (0, 1)),
+        UNIQUE(subtopic_id, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS statements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+        text TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'plain',
+        gap TEXT,
+        sequence_position INTEGER,
+        property_key TEXT,
+        retired INTEGER NOT NULL DEFAULT 0 CHECK(retired IN (0, 1)),
+        UNIQUE(unit_id, text)
+    );
+
+    CREATE TABLE IF NOT EXISTS saved_units (
+        unit_id INTEGER PRIMARY KEY REFERENCES units(id) ON DELETE CASCADE,
+        saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_subtopics_topic ON subtopics(topic_id);
+    CREATE INDEX IF NOT EXISTS idx_units_subtopic ON units(subtopic_id);
+    CREATE INDEX IF NOT EXISTS idx_statements_unit ON statements(unit_id);
+
+    -- Attempts now reference a statement and a unit; the question reference
+    -- stays for the generated exercise types (code, PAP, Batch, calculations).
+    CREATE TABLE attempts_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question_id INTEGER REFERENCES questions(id) ON DELETE CASCADE,
+        statement_id INTEGER REFERENCES statements(id) ON DELETE CASCADE,
+        unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL,
+        user_answer TEXT NOT NULL,
+        is_correct INTEGER NOT NULL CHECK(is_correct IN (0, 1)),
+        time_taken REAL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CHECK(question_id IS NOT NULL OR statement_id IS NOT NULL OR unit_id IS NOT NULL)
+    );
+
+    INSERT INTO attempts_new
+        (id, question_id, statement_id, unit_id, user_answer, is_correct,
+         time_taken, created_at)
+    SELECT id, question_id, NULL, NULL, user_answer, is_correct,
+           time_taken, created_at
+    FROM attempts;
+
+    DROP TABLE attempts;
+    ALTER TABLE attempts_new RENAME TO attempts;
+
+    CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);
+    CREATE INDEX IF NOT EXISTS idx_attempts_unit ON attempts(unit_id);
+    CREATE INDEX IF NOT EXISTS idx_attempts_created ON attempts(created_at);
+    """,
+
     27: """
     -- The BS question bank moved into database/bs_bank.py. Its topics are
     -- created here so the questions below can be seeded before the subject

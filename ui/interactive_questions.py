@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QLabel,
     QListWidget,
+    QRadioButton,
     QVBoxLayout,
     QWidget,
 )
@@ -190,6 +191,25 @@ class InteractiveQuestion(QWidget):
                 background: {p['accent']};
                 border-color: {p['accent']};
             }}
+            QRadioButton {{
+                background: {p['card']};
+                color: {p['text']};
+                border: 1px solid {p['border']};
+                border-radius: 8px;
+                padding: 11px 12px;
+                spacing: 10px;
+            }}
+            QRadioButton:hover {{ border-color: {p['accent']}; }}
+            QRadioButton::indicator {{
+                width: 18px; height: 18px;
+                border: 1px solid {p['muted']};
+                border-radius: 9px;
+                background: {p['panel']};
+            }}
+            QRadioButton::indicator:checked {{
+                background: {p['accent']};
+                border-color: {p['accent']};
+            }}
             QListWidget {{
                 background: {p['panel']};
                 alternate-background-color: {p['card']};
@@ -260,6 +280,12 @@ class InteractiveQuestion(QWidget):
                 control = QCheckBox(str(option))
                 self.controls.append(control)
                 self.multi_select_indices.append(original_index)
+                self.layout.addWidget(control)
+        elif kind == "single_best":
+            for index, option in enumerate(self.data.get("options", [])):
+                control = QRadioButton(str(option))
+                self.controls.append(control)
+                self.multi_select_indices.append(index)
                 self.layout.addWidget(control)
         elif kind == "ordering":
             self.layout.addWidget(QLabel(tr("Drag the items into the correct order:")))
@@ -353,6 +379,10 @@ class InteractiveQuestion(QWidget):
     def get_answer(self):
         if self.kind == "multi_select":
             return json.dumps([self.multi_select_indices[i] for i, control in enumerate(self.controls) if control.isChecked()])
+        if self.kind == "single_best":
+            return json.dumps(
+                [index for index, control in enumerate(self.controls) if control.isChecked()]
+            )
         if self.kind == "ordering" and self.order_list:
             return json.dumps([self.order_list.item(i).text() for i in range(self.order_list.count())], ensure_ascii=False)
         if self.kind == "matching":
@@ -370,7 +400,7 @@ class InteractiveQuestion(QWidget):
             entered = json.loads(self.get_answer())
         except json.JSONDecodeError:
             return False
-        if self.kind == "multi_select":
+        if self.kind in ("multi_select", "single_best"):
             return sorted(entered) == sorted(self.data.get("correct", []))
         if self.kind == "ordering":
             return entered == self.data.get("items", [])
@@ -381,7 +411,7 @@ class InteractiveQuestion(QWidget):
         return False
 
     def reveal_solution(self):
-        if self.kind == "multi_select":
+        if self.kind in ("multi_select", "single_best"):
             correct = set(self.data.get("correct", []))
             for control, original_index in zip(
                 self.controls, self.multi_select_indices, strict=True

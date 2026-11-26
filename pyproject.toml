@@ -7,3 +7,5 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "core/theme_manager.py" = ["E501"]
+# The statement bank is content: one German sentence per line stays readable.
+"database/statement_bank.py" = ["E501"]
