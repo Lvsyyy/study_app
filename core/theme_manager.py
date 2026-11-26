@@ -129,6 +129,8 @@ class ThemeManager:
             QTreeWidget[role="rail"]::item {{ border: none; padding: 0; background: transparent; }}
             QToolButton[crumb="true"] {{ background: transparent; border: none; padding: 3px 6px; font-weight: 600; color: {p['muted']}; }}
             QToolButton[crumb="true"]:hover {{ color: {p['text']}; }}
+            QToolButton[railToggle="true"] {{ background: {p['card']}; border: 1px solid {p['border']}; border-radius: 6px; color: {p['muted']}; font-weight: 700; padding: 0; }}
+            QToolButton[railToggle="true"]:hover {{ background: {p['raised']}; border-color: {p['accent']}; color: {p['text']}; }}
             QPushButton[strip="true"] {{ background: transparent; border: none; border-radius: 6px; color: {p['muted']}; font-weight: 700; padding: 0; }}
             QPushButton[strip="true"]:hover {{ background: {p['card']}; color: {p['text']}; }}
             QPushButton[strip="true"]:checked {{ background: {p['raised']}; color: {p['accent']}; }}

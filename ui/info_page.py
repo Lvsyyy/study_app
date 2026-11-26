@@ -44,6 +44,11 @@ RAIL_WIDTH_MIN = 220
 RAIL_WIDTH_MAX = 380
 RAIL_COLLAPSED = 52
 RAIL_SNAP = 140
+# The open rail may be dragged narrower than RAIL_WIDTH_MIN so that the drag
+# can cross RAIL_SNAP and collapse; it springs back to RAIL_WIDTH_MIN.
+RAIL_DRAG_FLOOR = 120
+RAIL_MARGINS_OPEN = (12, 14, 10, 12)
+RAIL_MARGINS_CLOSED = (4, 8, 4, 8)
 
 # Left column of one section: the number, the spine and the node dot.
 GUTTER = 56
@@ -371,7 +376,8 @@ class _NumberStrip(QWidget):
         self._clear()
         expand = QToolButton()
         expand.setText("›")
-        expand.setProperty("crumb", True)
+        expand.setProperty("railToggle", True)
+        expand.setFixedSize(38, 26)
         expand.setToolTip(tr("Expand contents"))
         expand.setCursor(Qt.CursorShape.PointingHandCursor)
         expand.clicked.connect(lambda: self.on_expand())
@@ -383,7 +389,7 @@ class _NumberStrip(QWidget):
             button = QPushButton(f"{index + 1:02d}")
             button.setProperty("strip", True)
             button.setCheckable(True)
-            button.setFixedSize(36, 24)
+            button.setFixedSize(38, 26)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setToolTip(label)
             button.clicked.connect(
@@ -464,8 +470,9 @@ class InfoPage(QWidget):
         self.rail.setMinimumWidth(RAIL_COLLAPSED)
         self.rail.setMaximumWidth(RAIL_WIDTH_MAX)
         rail_layout = QVBoxLayout(self.rail)
-        rail_layout.setContentsMargins(12, 14, 10, 12)
+        rail_layout.setContentsMargins(*RAIL_MARGINS_OPEN)
         rail_layout.setSpacing(8)
+        self.rail_layout = rail_layout
 
         self.rail_stack = QStackedWidget()
         rail_layout.addWidget(self.rail_stack, 1)
@@ -482,7 +489,8 @@ class InfoPage(QWidget):
         header.addStretch(1)
         collapse = QToolButton()
         collapse.setText("‹")
-        collapse.setProperty("crumb", True)
+        collapse.setProperty("railToggle", True)
+        collapse.setFixedSize(22, 22)
         collapse.setToolTip(tr("Collapse contents"))
         collapse.setCursor(Qt.CursorShape.PointingHandCursor)
         collapse.clicked.connect(lambda: self._apply_rail_state(True))
@@ -646,6 +654,8 @@ class InfoPage(QWidget):
     def _apply_rail_state(self, collapsed):
         self._collapsed = collapsed
         if collapsed:
+            self.rail_layout.setContentsMargins(*RAIL_MARGINS_CLOSED)
+            self.rail_layout.setSpacing(6)
             self.rail_stack.setCurrentIndex(1)
             self.rail.setMinimumWidth(RAIL_COLLAPSED)
             self.rail.setMaximumWidth(RAIL_COLLAPSED)
@@ -653,8 +663,10 @@ class InfoPage(QWidget):
             self.splitter.setSizes([RAIL_COLLAPSED, max(1, total - RAIL_COLLAPSED)])
             self._rebuild_strip()
         else:
+            self.rail_layout.setContentsMargins(*RAIL_MARGINS_OPEN)
+            self.rail_layout.setSpacing(8)
             self.rail_stack.setCurrentIndex(0)
-            self.rail.setMinimumWidth(RAIL_WIDTH_MIN)
+            self.rail.setMinimumWidth(RAIL_DRAG_FLOOR)
             self.rail.setMaximumWidth(RAIL_WIDTH_MAX)
             width = max(RAIL_WIDTH_MIN, min(RAIL_WIDTH_MAX, self._rail_width))
             total = self.splitter.width() or 1100
@@ -663,12 +675,26 @@ class InfoPage(QWidget):
             self.settings.set_info_rail_collapsed(collapsed)
 
     def _on_splitter_moved(self, _position, _index):
+        if self._collapsed:
+            return
         width = self.splitter.sizes()[0]
-        if width <= RAIL_SNAP and not self._collapsed:
+        if width <= RAIL_SNAP:
             self._apply_rail_state(True)
             return
-        if not self._collapsed:
-            self._rail_width = width
+        if width >= RAIL_WIDTH_MIN:
+            self._rail_width = min(RAIL_WIDTH_MAX, width)
+            self._save_timer.start()
+
+    def _settle_rail_width(self):
+        """After a drag, spring a too-narrow rail back to its smallest width."""
+        if self._collapsed:
+            return
+        if self.splitter.sizes()[0] < RAIL_WIDTH_MIN:
+            total = self.splitter.width() or 1100
+            self.splitter.setSizes(
+                [RAIL_WIDTH_MIN, max(1, total - RAIL_WIDTH_MIN)]
+            )
+            self._rail_width = RAIL_WIDTH_MIN
             self._save_timer.start()
 
     def _persist_width(self):
@@ -676,18 +702,28 @@ class InfoPage(QWidget):
             self.settings.set_info_rail_width(self._rail_width)
 
     def eventFilter(self, watched, event):  # noqa: N802 - Qt override
-        if (
-            watched is self.splitter.handle(1)
-            and event.type() == QEvent.Type.MouseButtonDblClick
-        ):
-            self._apply_rail_state(not self._collapsed)
-            return True
+        if watched is self.splitter.handle(1):
+            if event.type() == QEvent.Type.MouseButtonDblClick:
+                self._apply_rail_state(not self._collapsed)
+                return True
+            if event.type() == QEvent.Type.MouseButtonRelease:
+                QTimer.singleShot(0, self._settle_rail_width)
         return super().eventFilter(watched, event)
 
+    def _subject_names(self):
+        return [
+            subject["name"]
+            for subject in self._subjects
+            if self._topics_by_subject.get(subject["name"])
+        ]
+
     def _rebuild_strip(self):
-        labels = [entry["label"] for entry in self._spy]
-        self.strip.set_entries(labels)
-        self.strip.set_active(self._active_index)
+        if self._spy:
+            self.strip.set_entries([entry["label"] for entry in self._spy])
+            self.strip.set_active(self._active_index)
+        else:
+            self.strip.set_entries(self._subject_names())
+            self.strip.set_active(-1)
 
     # -- document building --------------------------------------------------
     def _start_document(self):
@@ -998,6 +1034,9 @@ class InfoPage(QWidget):
     # -- scrolling ----------------------------------------------------------
     def _jump_to(self, index):
         if not self._spy:
+            names = self._subject_names()
+            if 0 <= index < len(names):
+                self._open_subject(names[index])
             return
         index = max(0, min(index, len(self._spy) - 1))
         self._scroll_to(self._spy[index]["widget"])
