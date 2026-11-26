@@ -39,7 +39,9 @@ class Sidebar(QWidget):
         self.subject_buttons = {}
         for subject in subjects:
             button = self._nav_button(lambda _=False, target=subject: on_navigate(target))
-            button.setText(subject)
+            # The button keeps the subject name as its target, only the label
+            # is translated, so navigation never depends on the language.
+            button.setText(tr(subject))
             layout.addWidget(button)
             self.buttons[subject] = button
             self.subject_buttons[subject] = button
@@ -66,7 +68,7 @@ class Sidebar(QWidget):
         for key, (button, label) in self._icon_buttons.items():
             button.setText(f"{icon(key, pack)}   {tr(label)}")
         for subject, button in self.subject_buttons.items():
-            button.setText(subject)
+            button.setText(tr(subject))
 
     def set_active(self, name):
         for key, button in self.buttons.items():

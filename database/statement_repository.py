@@ -108,13 +108,22 @@ class StatementRepository:
 
     # -- practice ------------------------------------------------------------
 
-    def practice_set(self, subject=None, topic=None, subtopic=None, units=()):
+    def practice_set(
+        self, subject=None, topic=None, subtopic=None, units=(), subtopics=()
+    ):
         """Targets the learner selected plus every unit they may mix with.
 
         Mixing is decided by pool numbers only: a unit is available as an
         option exactly when it shares a pool number with a selected unit.
+        `subtopics` selects several subtopics at once, which is what an exam
+        batch needs.
         """
         targets = self.list_units(subject, topic, subtopic)
+        if subtopics:
+            wanted_subtopics = {str(name) for name in subtopics}
+            targets = [
+                unit for unit in targets if unit.subtopic in wanted_subtopics
+            ]
         if units:
             wanted = {int(unit_id) for unit_id in units}
             targets = [unit for unit in targets if unit.id in wanted]

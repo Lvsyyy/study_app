@@ -250,7 +250,10 @@ class PapEditor(QWidget):
         root.setSpacing(6)
         tools = QHBoxLayout()
         self.type_box = QComboBox()
-        self.type_box.addItems(self.TYPES)
+        # The shown label is translated, the stored kind stays the English key,
+        # so saved flowcharts keep their shape in both languages.
+        for kind in self.TYPES:
+            self.type_box.addItem(tr(kind), kind)
         self.add_button = None
         self.delete_button = None
         tools.addWidget(self.type_box)
@@ -432,7 +435,7 @@ class PapEditor(QWidget):
             return
         center = self.view.mapToScene(self.view.viewport().rect().center())
         self.nodes.append({
-            "id": self._next_id, "type": self.type_box.currentText(),
+            "id": self._next_id, "type": self.type_box.currentData(),
             "text": text.strip(),
             "x": round(center.x() / self.GRID) * self.GRID,
             "y": round(center.y() / self.GRID) * self.GRID,

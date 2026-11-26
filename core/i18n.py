@@ -112,6 +112,36 @@ GERMAN = {
     "Topics": "Themen",
     "No topics available yet.": "Noch keine Themen vorhanden.",
     "Exam practice": "Prüfungsübung",
+    "Exam batches": "Prüfungssätze",
+    "One round across the parts this exam covers.": (
+        "Eine Runde über alle Teile, die diese Prüfung abdeckt."
+    ),
+    "Boot, file systems, VMs and accounts": (
+        "Bootvorgang, Dateisysteme, VMs und Konten"
+    ),
+    # Subject names that are words rather than codes
+    "Math": "Mathematik",
+    "English": "Englisch",
+    # Math practice types
+    "Binary → Octal": "Binär → Oktal",
+    "Binary → Decimal": "Binär → Dezimal",
+    "Binary → Hexadecimal": "Binär → Hexadezimal",
+    "Octal → Binary": "Oktal → Binär",
+    "Octal → Decimal": "Oktal → Dezimal",
+    "Octal → Hexadecimal": "Oktal → Hexadezimal",
+    "Decimal → Binary": "Dezimal → Binär",
+    "Decimal → Octal": "Dezimal → Oktal",
+    "Decimal → Hexadecimal": "Dezimal → Hexadezimal",
+    "Hexadecimal → Binary": "Hexadezimal → Binär",
+    "Hexadecimal → Octal": "Hexadezimal → Oktal",
+    "Hexadecimal → Decimal": "Hexadezimal → Dezimal",
+    "Binary addition": "Binäre Addition",
+    "Binary subtraction": "Binäre Subtraktion",
+    # Flowchart block kinds (DIN 66001 wording in German)
+    "Start/End": "Start/Ende",
+    "Process": "Operation",
+    "Decision": "Entscheidung",
+    "CONSOLE": "Konsole",
     # Statistics page
     "Calculated from your answers and study sessions": (
         "Berechnet aus deinen Antworten und Lernsitzungen"
