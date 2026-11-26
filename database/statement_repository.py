@@ -200,15 +200,6 @@ class StatementRepository:
             )
         return cursor.lastrowid
 
-    def unit_accuracy(self, unit_id):
-        row = self.db.fetch_one(
-            """SELECT COUNT(*) AS attempts,
-                      COALESCE(ROUND(100.0 * SUM(is_correct) / COUNT(*)), 0) AS accuracy
-               FROM attempts WHERE unit_id = ?""",
-            (unit_id,),
-        )
-        return row["attempts"], row["accuracy"]
-
     def confusion_pairs(self, subject=None, limit=3):
         """Two units of one subtopic that the learner actually confuses.
 

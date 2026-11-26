@@ -66,6 +66,30 @@ def words(text: str) -> list[str]:
     return [part for part in (text or "").split() if part]
 
 
+def unit_aliases(unit: Unit) -> tuple[str, ...]:
+    """Every way the content names this unit, in one deduplicated tuple."""
+    values = (
+        unit.name,
+        unit.abbreviation,
+        unit.spelled_out,
+        *unit.accepted_spellings,
+    )
+    seen: list[str] = []
+    for value in values:
+        if value and normalize(value) not in {normalize(item) for item in seen}:
+            seen.append(value)
+    return tuple(seen)
+
+
+def reveals(statement: Statement, unit: Unit) -> bool:
+    """True when a statement gives away which unit it belongs to.
+
+    Such a statement may still be read, but it can never be an option that
+    has to be identified, nor a hint that is supposed to leave work to do.
+    """
+    return any(statement.mentions(alias) for alias in unit_aliases(unit))
+
+
 # -- model ------------------------------------------------------------------
 
 
@@ -86,7 +110,14 @@ class Statement:
         return self.role != ROLE_JUSTIFICATION and bool(self.text.strip())
 
     def mentions(self, name: str) -> bool:
-        return normalize(name) in normalize(self.text)
+        """True when the term appears in the statement in any form.
+
+        Deliberately a substring check: "FAT32" reveals the answer FAT and
+        "Clustergröße" reveals Cluster. A false positive only hides an option,
+        which is far cheaper than handing the answer away.
+        """
+        needle = normalize(name)
+        return bool(needle) and needle in normalize(self.text)
 
     def blanked(self) -> str:
         if not self.gap:
@@ -190,9 +221,19 @@ def typed_recall(unit: Unit) -> list[Activity]:
         if not statement.gap:
             continue
         answer = statement.gap
+        aliases = unit_aliases(unit)
         accepted: tuple[str, ...] = ()
-        if normalize(answer) == normalize(unit.name):
-            accepted = unit.accepted_spellings
+        # A gap on the unit ("des Arbeitsspeichers") must accept the base form
+        # and the other names of the same thing — but never a form the sentence
+        # itself still shows, because that would give the answer away.
+        if any(normalize(alias) in normalize(answer) for alias in aliases):
+            visible = normalize(statement.blanked())
+            accepted = tuple(
+                alias
+                for alias in aliases
+                if normalize(alias) != normalize(answer)
+                and normalize(alias) not in visible
+            )
         activities.append(
             Activity(
                 kind=KIND_TYPED_RECALL,
@@ -233,9 +274,13 @@ def typed_recall(unit: Unit) -> list[Activity]:
 
 
 def _typed_hints(unit: Unit, statement: Statement | None, answer: str) -> tuple[str, ...]:
-    """Three hints on request: role, shape of the answer, related claim."""
+    """Three hints on request: role, shape of the answer, related claim.
+
+    A hint must never contain the answer or a name of the unit it belongs to,
+    otherwise the first click of a ladder hands the item away.
+    """
     role = statement.role if statement else ROLE_DEFINITION
-    hints = [tr("This claim is a {role} of {unit}.", role=tr(role), unit=unit.name)]
+    hints = [tr("This claim is a {role}.", role=tr(role))]
 
     terms = words(answer)
     first = terms[0][0] if terms else "?"
@@ -247,24 +292,41 @@ def _typed_hints(unit: Unit, statement: Statement | None, answer: str) -> tuple[
         )
     )
 
+    blocked = [normalize(alias) for alias in (*unit_aliases(unit), answer)]
     support = next(
         (
             other.text
             for other in unit.askable()
-            if other is not statement and other.text
+            if other is not statement
+            and other.text
+            and not any(alias in normalize(other.text) for alias in blocked if alias)
         ),
         "",
     )
     if support:
         hints.append(tr("Related statement: {statement}", statement=support))
     else:
-        hints.append(tr("Think about what {unit} is known for.", unit=unit.name))
+        # No names here: a subtopic called "Firmware" would spell out the answer.
+        hints.append(
+            tr(
+                "The answer is {count} character(s) long.",
+                count=len(answer.strip()),
+            )
+        )
     return tuple(hints)
 
 
 def mark_all(unit: Unit, pool: tuple[Unit, ...]) -> Activity | None:
-    """'Which statements describe X?' — the count is never stated."""
-    own = [statement for statement in unit.askable()][:4]
+    """'Which statements describe X?' — the count is never stated.
+
+    Every option has to earn its place by content alone. A claim that names
+    the asked unit ticks itself, and a claim that names the unit it belongs to
+    marks itself wrong; either way the learner reads the label instead of
+    knowing the concept, so both stay out. That is why each unit carries at
+    least two claims that avoid its own name — `unit_errors` refuses a bank
+    where it does not.
+    """
+    own = [statement for statement in unit.askable() if not reveals(statement, unit)][:4]
     if len(own) < 2:
         return None
 
@@ -273,10 +335,16 @@ def mark_all(unit: Unit, pool: tuple[Unit, ...]) -> Activity | None:
         return None
 
     decoys: list[Statement] = []
+    seen = {normalize(statement.text) for statement in own}
     for other in others:
-        for statement in other.askable()[:2]:
-            if statement.text not in {item.text for item in own}:
-                decoys.append(statement)
+        for statement in other.askable():
+            if reveals(statement, unit) or reveals(statement, other):
+                continue
+            key = normalize(statement.text)
+            if key in seen:
+                continue
+            decoys.append(statement)
+            seen.add(key)
         if len(decoys) >= 3:
             break
     if len(decoys) < 2:
@@ -309,9 +377,13 @@ def single_best(
     for statement in unit.askable():
         # A statement that names its own unit would give the answer away, and a
         # statement that names another option would make two answers correct.
-        if statement.mentions(unit.name):
+        if reveals(statement, unit):
             continue
-        blocked = {other.id for other in others if statement.mentions(other.name)}
+        blocked = {
+            other.id
+            for other in others
+            if any(statement.mentions(alias) for alias in unit_aliases(other))
+        }
         candidates = [other for other in others if other.id not in blocked]
         if len(candidates) < 3:
             continue
@@ -382,7 +454,8 @@ def comparison(units: tuple[Unit, ...]) -> Activity | None:
     cards = []
     for unit in units:
         for statement in unit.askable():
-            if statement.property_key in shared:
+            # A card that names its own concept would assign itself.
+            if statement.property_key in shared and not reveals(statement, unit):
                 cards.append({"text": statement.text, "category": unit.name})
             if len(cards) >= MAX_COMPARISON_CARDS:
                 break
@@ -415,8 +488,10 @@ def contrast(first: Unit, second: Unit) -> Activity | None:
         own_cards = [
             statement.text
             for statement in unit.askable()
-            if not statement.mentions(unit.name)
+            if not reveals(statement, unit)
         ]
+        if not own_cards:
+            return None
         for text in own_cards[:3]:
             cards.append({"text": text, "category": unit.name})
     if len(cards) < 4:

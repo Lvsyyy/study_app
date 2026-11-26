@@ -85,7 +85,11 @@ BS = (
                     U(
                         "POST",
                         [
-                            S("Der %%POST%% ist ein Selbsttest, den der PC direkt nach dem Einschalten ausführt.",
+                            S("Die Prüfung der Hardware läuft ab, sobald die Stromversorgung eingeschaltet wird.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Fehler in einer geprüften Komponente wird über einen Signalton oder eine Meldung angezeigt.",
+                              role=ROLE_MERKMAL),
+                            S("Der %%POST%% prüft beim Einschalten die Hardware und meldet gefundene Fehler.",
                               role=ROLE_DEFINITION),
                             S("Der Selbsttest prüft die grundlegenden Komponenten des Gerätes auf ihre Funktionsfähigkeit.",
                               role=ROLE_MERKMAL),
@@ -112,6 +116,8 @@ BS = (
                     U(
                         "CMOS-RAM",
                         [
+                            S("Eine kleine Batterie auf der Hauptplatine versorgt die Bausteine auch ohne Netzstrom.",
+                              role=ROLE_MERKMAL),
                             S("Das %%CMOS-RAM%% wird während des Selbsttests auf seine Funktionsfähigkeit geprüft.",
                               role=ROLE_MERKMAL),
                             S("Im CMOS-RAM speichert das BIOS die Grundkonfiguration und die Uhrzeit des Systems.",
@@ -123,6 +129,8 @@ BS = (
                     U(
                         "Arbeitsspeicher",
                         [
+                            S("Gespeicherte Daten gehen beim Ausschalten verloren, weil die Bausteine keinen Strom mehr haben.",
+                              role=ROLE_MERKMAL),
                             S("Die ersten 64 Kilobyte des %%Arbeitsspeichers%% werden während des Selbsttests überprüft.",
                               role=ROLE_MERKMAL),
                             S("Der Arbeitsspeicher hält die Daten und Programme, die gerade verarbeitet werden.",
@@ -150,15 +158,15 @@ BS = (
                     U(
                         "Bootvorgang",
                         [
-                            S("Zuerst wird der PC eingeschaltet, um den Bootvorgang zu starten.",
+                            S("Der eingeschaltete Rechner beginnt mit dem Bootvorgang des Systems.",
                               role=ROLE_EXAMPLE, position=1),
-                            S("Anschließend lädt der Rechner die Firmware aus dem BIOS-Speicher.",
+                            S("Der Rechner lädt die Firmware aus dem BIOS-Speicher in den Arbeitsspeicher.",
                               role=ROLE_EXAMPLE, position=2),
-                            S("Danach führt das BIOS den Selbsttest der Hardware durch.",
+                            S("Das BIOS führt den Selbsttest der angeschlossenen Hardware durch.",
                               role=ROLE_EXAMPLE, position=3),
-                            S("Wenn die Hardware funktionsfähig ist, liest das BIOS das CMOS aus.",
+                            S("Das BIOS liest das CMOS aus, sobald die Hardware funktionsfähig ist.",
                               role=ROLE_EXAMPLE, position=4),
-                            S("Zum Schluss startet das BIOS das vorhandene Betriebssystem.",
+                            S("Das BIOS startet das vorhandene Betriebssystem des Rechners.",
                               role=ROLE_EXAMPLE, position=5),
                         ],
                         accepted=("Startvorgang",),
@@ -166,6 +174,8 @@ BS = (
                     U(
                         "Betriebssystem",
                         [
+                            S("Programme greifen über diese Software auf Festplatte, Netzwerk und Drucker zu.",
+                              role=ROLE_MERKMAL),
                             S("Das %%Betriebssystem%% verwaltet die Hardware und stellt Programmen seine Dienste bereit.",
                               role=ROLE_DEFINITION),
                             S("Ohne vorhandenes Betriebssystem gibt das BIOS eine Fehlermeldung aus.",
@@ -177,6 +187,10 @@ BS = (
                     U(
                         "Bootloader",
                         [
+                            S("Das kleine Programm steht im ersten Sektor des Datenträgers und wird automatisch gestartet.",
+                              role=ROLE_MERKMAL),
+                            S("Nach dem Laden übergibt das Programm die Steuerung an den Kernel und beendet sich.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Bootloader%% lädt den Kernel des Betriebssystems in den Arbeitsspeicher.",
                               role=ROLE_DEFINITION),
                             S("Der Bootloader wird nach dem Selbsttest aus dem Startsektor gelesen.",
@@ -216,7 +230,7 @@ BS = (
                         [
                             S("Das %%UEFI%% ist die moderne Firmware-Schnittstelle, die das BIOS abgelöst hat.",
                               role=ROLE_DEFINITION),
-                            S("Die GUID Partition Table erlaubt deutlich größere Datenträger als der alte Standard.",
+                            S("Die Partitionstabelle erlaubt Datenträger mit mehr als zwei Terabyte.",
                               role=ROLE_MERKMAL, key="Partitionierung"),
                             S("Die grafische Oberfläche lässt sich mit der Maus bedienen und bietet mehr Einstellungen.",
                               role=ROLE_MERKMAL, key="Bedienung"),
@@ -229,6 +243,10 @@ BS = (
                     U(
                         "Firmware",
                         [
+                            S("Ein Update wird als Datei des Herstellers eingespielt und überschreibt den gespeicherten Code.",
+                              role=ROLE_MERKMAL),
+                            S("Der Code liegt in einem Festwertspeicher und bleibt auch ohne Stromversorgung erhalten.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Firmware%% ist eine Software, die fest in einem Baustein des Gerätes gespeichert ist.",
                               role=ROLE_DEFINITION),
                             S("Die Firmware wird beim Start des Rechners vor dem Betriebssystem ausgeführt.",
@@ -240,6 +258,10 @@ BS = (
                     U(
                         "Setup",
                         [
+                            S("Die Oberfläche zeigt die erkannten Laufwerke und die aktuelle Uhrzeit an.",
+                              role=ROLE_MERKMAL),
+                            S("Nach dem Verlassen werden die geänderten Werte dauerhaft gespeichert.",
+                              role=ROLE_MERKMAL),
                             S("Das %%Setup%% ist die Einrichtungsoberfläche, in der Grundeinstellungen geändert werden.",
                               role=ROLE_DEFINITION),
                             S("Im Setup werden die Bootreihenfolge und die Uhrzeit des Systems eingestellt.",
@@ -313,6 +335,8 @@ BS = (
                     U(
                         "FAT",
                         [
+                            S("Die Verwaltungsdaten liegen in zwei Kopien vor, damit ein Defekt erkannt werden kann.",
+                              role=ROLE_MERKMAL),
                             S("FAT ist ein älteres Dateisystem, das auf vielen Wechseldatenträgern verwendet wird.",
                               role=ROLE_DEFINITION),
                             S("Zugriffsrechte und Besitzerinformationen werden von diesem Dateisystem nicht gespeichert.",
@@ -324,9 +348,11 @@ BS = (
                     U(
                         "exFAT",
                         [
+                            S("Die Verwaltungsstruktur kommt ohne Protokoll und ohne Zugriffsrechte aus.",
+                              role=ROLE_MERKMAL),
                             S("%%exFAT%% ist ein Dateisystem für große Wechseldatenträger wie Speicherkarten.",
                               role=ROLE_DEFINITION),
-                            S("Das Dateisystem speichert keine Rechte, erlaubt aber sehr große Dateien.",
+                            S("Das Dateisystem speichert keine Rechte, erlaubt aber Dateien mit mehreren Terabyte.",
                               role=ROLE_MERKMAL, key="Rechte"),
                             S("Speicherkarten mit mehr als 32 Gigabyte werden häufig mit exFAT formatiert.",
                               role=ROLE_EXAMPLE),
@@ -335,6 +361,10 @@ BS = (
                     U(
                         "Dateisystem",
                         [
+                            S("Beim Formatieren wird die Verwaltungsstruktur neu angelegt und der alte Inhalt gelöscht.",
+                              role=ROLE_MERKMAL),
+                            S("Unterschiedliche Systeme erkennen die Struktur nur, wenn sie dasselbe Format unterstützen.",
+                              role=ROLE_MERKMAL),
                             S("Das %%Dateisystem%% legt fest, wie Daten auf einem Datenträger organisiert werden.",
                               role=ROLE_DEFINITION),
                             S("Ein Dateisystem verwaltet Dateien, Ordner und die freien Bereiche eines Datenträgers.",
@@ -349,6 +379,8 @@ BS = (
                     U(
                         "MFT",
                         [
+                            S("Für jede Datei enthält die Tabelle Name, Größe, Zeitstempel und die Lage der Daten.",
+                              role=ROLE_MERKMAL),
                             S("Die %%MFT%% ist eine Tabelle, die alle Dateien und Ordner des Datenträgers beschreibt.",
                               role=ROLE_DEFINITION),
                             S("Jede Datei erhält einen Eintrag in der Master File Table des Dateisystems.",
@@ -362,6 +394,10 @@ BS = (
                     U(
                         "Cluster",
                         [
+                            S("Die Blockgröße wird beim Formatieren festgelegt und lässt sich später nicht ohne Datenverlust ändern.",
+                              role=ROLE_MERKMAL),
+                            S("Bei einer Größe von vier Kilobyte belegt auch eine Datei mit wenigen Bytes diesen Platz.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Cluster%% ist die kleinste Einheit, die ein Dateisystem auf dem Datenträger belegt.",
                               role=ROLE_DEFINITION),
                             S("Die Clustergröße entscheidet, wie viel Platz eine kleine Datei mindestens belegt.",
@@ -373,6 +409,8 @@ BS = (
                     U(
                         "Journal",
                         [
+                            S("Ein Protokoll führt jede Änderung mit einer laufenden Nummer auf.",
+                              role=ROLE_MERKMAL),
                             S("Das %%Journal%% protokolliert Änderungen, damit das Dateisystem nach einem Absturz konsistent bleibt.",
                               role=ROLE_DEFINITION),
                             S("Jede Änderung wird zuerst eingetragen und danach auf den Datenträger geschrieben.",
@@ -389,6 +427,10 @@ BS = (
                     U(
                         "Partition",
                         [
+                            S("Jeder Bereich erhält eine Nummer, und Anfang und Ende stehen in einer Tabelle.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Betriebssystem kann einen Datenträger in mehrere getrennte Bereiche aufteilen.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%Partition%% ist ein abgegrenzter Bereich eines Datenträgers mit eigenem Dateisystem.",
                               role=ROLE_DEFINITION),
                             S("Jede Partition besitzt einen eigenen Anfang und ein eigenes Ende auf dem Datenträger.",
@@ -400,6 +442,10 @@ BS = (
                     U(
                         "Primäre Partition",
                         [
+                            S("Der Partitionsspeicher enthält für jeden Bereich einen Eintrag mit Anfang und Ende.",
+                              role=ROLE_MERKMAL),
+                            S("Ein startfähiger Bereich muss als aktiv markiert sein, damit das BIOS ihn startet.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%primäre Partition%% kann direkt von einem Betriebssystem gestartet werden.",
                               role=ROLE_DEFINITION),
                             S("Auf einem Datenträger mit MBR sind höchstens vier primäre Partitionen möglich.",
@@ -409,6 +455,10 @@ BS = (
                     U(
                         "Erweiterte Partition",
                         [
+                            S("Im Partitionsspeicher bilden weitere Einträge eine Kette, die auf logische Laufwerke verweist.",
+                              role=ROLE_MERKMAL),
+                            S("Erst die Einträge in der Kette erzeugen sichtbare Laufwerksbuchstaben im System.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%erweiterte Partition%% enthält logische Laufwerke als Unterbereiche.",
                               role=ROLE_DEFINITION),
                             S("Die erweiterte Partition umgeht die Begrenzung auf vier Einträge im Partitionsspeicher.",
@@ -428,6 +478,10 @@ BS = (
                     U(
                         "VM",
                         [
+                            S("Prozessorzeit und Speicher werden mit den anderen laufenden Systemen geteilt.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Abbild der Festplatte liegt als einzelne große Datei auf dem Wirtssystem.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%VM%% ist ein Rechner, der als Software auf einem anderen Rechner läuft.",
                               role=ROLE_DEFINITION),
                             S("Die virtuelle Maschine nutzt Prozessor, Speicher und Datenträger des Wirtsrechners.",
@@ -442,9 +496,11 @@ BS = (
                     U(
                         "Hypervisor",
                         [
+                            S("Die Verwaltungsschicht läuft entweder direkt auf der Hardware oder als Programm im Wirtssystem.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Hypervisor%% ist die Software, die virtuelle Maschinen erzeugt und verwaltet.",
                               role=ROLE_DEFINITION),
-                            S("Er verteilt die Ressourcen des Wirtsrechners auf die virtuellen Maschinen.",
+                            S("Die Verwaltungsschicht verteilt die Ressourcen des Wirtsrechners auf die virtuellen Maschinen.",
                               role=ROLE_MERKMAL),
                             S("Ohne Hypervisor kann ein Betriebssystem eine andere Umgebung nicht als Rechner betreiben.",
                               role=ROLE_JUSTIFICATION),
@@ -453,6 +509,10 @@ BS = (
                     U(
                         "Snapshot",
                         [
+                            S("Die Momentaufnahme verweist auf die Datenblöcke und verändert den laufenden Betrieb nicht.",
+                              role=ROLE_MERKMAL),
+                            S("Nach dem Zurücksetzen gehen alle Änderungen seit der Aufnahme verloren.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Snapshot%% ist eine Momentaufnahme des Zustands einer virtuellen Maschine.",
                               role=ROLE_DEFINITION),
                             S("Vor einer Änderung wird ein Snapshot erstellt, um den alten Zustand zu sichern.",
@@ -474,6 +534,8 @@ BS = (
                     U(
                         "Administrator",
                         [
+                            S("Ein Konto mit allen Rechten darf Benutzer anlegen und Rechte vergeben.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Administrator%% ist ein Konto mit allen Rechten auf dem System.",
                               role=ROLE_DEFINITION),
                             S("Ein Administrator darf Software installieren und Systemeinstellungen ändern.",
@@ -485,6 +547,8 @@ BS = (
                     U(
                         "Standardbenutzer",
                         [
+                            S("Eigene Dateien bleiben für andere Konten gesperrt, Verwaltungsaufgaben sind nicht möglich.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Standardbenutzer%% darf Programme starten, aber das System nicht verändern.",
                               role=ROLE_DEFINITION),
                             S("Ein Standardbenutzer kann keine Software für alle Benutzer installieren.",
@@ -523,6 +587,8 @@ BS = (
                     U(
                         "Lokales Profil",
                         [
+                            S("Die Einstellungen und Dateien liegen auf der Festplatte des jeweiligen Rechners.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%lokales Profil%% wird nur auf dem Rechner gespeichert, an dem es verwendet wird.",
                               role=ROLE_DEFINITION),
                             S("Der Benutzer kann seine Einstellungen nur an diesem Gerät wiederfinden.",
@@ -543,7 +609,9 @@ BS = (
                     U(
                         "Temporäres Profil",
                         [
-                            S("Ein %%temporäres Profil%% entsteht, wenn das eigentliche Profil nicht geladen werden kann.",
+                            S("Der Benutzer arbeitet mit Standardwerten, bis das ursprüngliche Profil wieder geladen werden kann.",
+                              role=ROLE_MERKMAL),
+                            S("Ein %%temporäres Profil%% entsteht, wenn die Einstellungen nicht geladen werden können.",
                               role=ROLE_DEFINITION),
                             S("Änderungen in einem temporären Profil werden nach der Abmeldung verworfen.",
                               role=ROLE_DISADVANTAGE),
@@ -569,7 +637,7 @@ NT = (
                               role=ROLE_DEFINITION),
                             S("Alle Geräte hängen an einem zentralen Kabel, das als Bus bezeichnet wird.",
                               role=ROLE_MERKMAL, key="Aufbau"),
-                            S("Diese Topologie wurde in kleinen lokalen Netzen der neunziger Jahre verwendet.",
+                            S("Wird das gemeinsame Kabel an einer Stelle unterbrochen, fällt das gesamte Netz aus.",
                               role=ROLE_MERKMAL, key="Anwendung"),
                             S("Der Aufbau ist passiv, günstig und lässt sich einfach erweitern.",
                               role=ROLE_MERKMAL, key="Vorteil"),
@@ -584,7 +652,7 @@ NT = (
                               role=ROLE_DEFINITION),
                             S("Alle Geräte sind einzeln mit einem zentralen Switch als Verteiler verbunden.",
                               role=ROLE_MERKMAL, key="Aufbau"),
-                            S("Diese Struktur ist in Bürogebäuden und auf einzelnen Etagen am häufigsten.",
+                            S("Fällt ein Gerät aus, arbeiten die übrigen Geräte im Netz ungestört weiter.",
                               role=ROLE_MERKMAL, key="Anwendung"),
                             S("Der Ausfall eines Kabels betrifft nur ein Gerät und nicht das gesamte Netz.",
                               role=ROLE_MERKMAL, key="Vorteil"),
@@ -595,7 +663,7 @@ NT = (
                     U(
                         "Ring-Topologie",
                         [
-                            S("Die %%Ring-Topologie%% verbindet alle Knoten zu einem geschlossenen Ring.",
+                            S("Die %%Ring-Topologie%% verbindet alle Knoten zu einem geschlossenen Kreis.",
                               role=ROLE_DEFINITION),
                             S("Jeder Knoten ist mit genau zwei Nachbarn verbunden und leitet die Daten weiter.",
                               role=ROLE_MERKMAL, key="Aufbau"),
@@ -649,7 +717,7 @@ NT = (
                     U(
                         "Client-Server-Netz",
                         [
-                            S("Ein %%Client-Server-Netz%% stellt seine Dienste über einen zentralen Server bereit.",
+                            S("Ein %%Client-Server-Netz%% stellt seine Dienste über eine zentrale Stelle bereit.",
                               role=ROLE_DEFINITION),
                             S("Ein zentraler Server verwaltet die Benutzer, Freigaben und Rechte des Netzes.",
                               role=ROLE_MERKMAL, key="Verwaltung"),
@@ -740,6 +808,10 @@ NT = (
                     U(
                         "WAN",
                         [
+                            S("Die Verbindung zwischen Filialen in verschiedenen Ländern nutzt meist gemietete Leitungen.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Rechenzentrum in Europa tauscht Daten mit Niederlassungen in Asien und Amerika aus.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%WAN%% umfasst weltweite Netze und verbindet Länder über große Entfernungen.",
                               role=ROLE_DEFINITION),
                             S("Ein WAN reicht über Städte und Länder hinweg.",
@@ -753,6 +825,10 @@ NT = (
                     U(
                         "MAN",
                         [
+                            S("Mehrere Standorte einer Stadt werden über Glasfaser miteinander verbunden.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Stadtnetz verbindet Verwaltung, Schulen und Betriebe innerhalb des Stadtgebiets.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%MAN%% verbindet mehrere Gebäude innerhalb einer Stadt.",
                               role=ROLE_DEFINITION),
                             S("Ein MAN reicht bis zu etwa einhundert Kilometern.",
@@ -766,6 +842,10 @@ NT = (
                     U(
                         "LAN",
                         [
+                            S("Die Geräte teilen sich einen gemeinsamen Übertragungsbereich und erreichen hohe Datenraten.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Switch verteilt die Datenpakete innerhalb des Gebäudes an die angeschlossenen Geräte.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%LAN%% verbindet Geräte innerhalb eines Gebäudes oder einer Etage.",
                               role=ROLE_DEFINITION),
                             S("Ein LAN reicht typischerweise bis zu einhundert Metern.",
@@ -779,6 +859,10 @@ NT = (
                     U(
                         "PAN",
                         [
+                            S("Die Verbindung entsteht automatisch, sobald zwei Geräte in Reichweite kommen.",
+                              role=ROLE_MERKMAL),
+                            S("Der Stromverbrauch ist gering, weil nur kurze Strecken überbrückt werden müssen.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%PAN%% verbindet Geräte in der unmittelbaren Nähe einer Person.",
                               role=ROLE_DEFINITION),
                             S("Ein PAN reicht in der Regel etwa zehn Meter weit.",
@@ -792,6 +876,10 @@ NT = (
                     U(
                         "CAN",
                         [
+                            S("Die Teilnehmer teilen sich ein gemeinsames Kabel und senden nur bei freiem Bus.",
+                              role=ROLE_MERKMAL),
+                            S("Steuergeräte im Fahrzeug tauschen Messwerte mit hoher Priorität aus.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%CAN%% verbindet Steuergeräte in Fahrzeugen und kleinen Anlagen.",
                               role=ROLE_DEFINITION),
                             S("Ein CAN reicht etwa zehn Zentimeter bis zehn Meter weit.",
@@ -805,6 +893,10 @@ NT = (
                     U(
                         "BAN",
                         [
+                            S("Die Sensoren sitzen direkt am Körper und senden ihre Messwerte drahtlos.",
+                              role=ROLE_MERKMAL),
+                            S("Die Reichweite bleibt klein, damit die Daten das Umfeld nicht verlassen.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%BAN%% verbindet Sensoren am Körper einer Person.",
                               role=ROLE_DEFINITION),
                             S("Ein BAN reicht etwa zehn Zentimeter bis einen Meter weit.",
@@ -828,6 +920,8 @@ NT = (
                     U(
                         "Simplex",
                         [
+                            S("Nur der Sender bestimmt den Zeitpunkt der Übertragung, eine Antwort ist nicht vorgesehen.",
+                              role=ROLE_MERKMAL),
                             S("%%Simplex%% bedeutet, dass Daten nur in eine Richtung übertragen werden.",
                               role=ROLE_DEFINITION),
                             S("Ein Rundfunkempfänger empfängt die Daten ohne einen Rückkanal zum Sender.",
@@ -839,6 +933,10 @@ NT = (
                     U(
                         "Half-Duplex",
                         [
+                            S("Beide Seiten können senden, müssen aber aufeinander warten.",
+                              role=ROLE_MERKMAL),
+                            S("Die Umschaltung zwischen Senden und Empfangen kostet kurze Zeit.",
+                              role=ROLE_MERKMAL),
                             S("%%Half-Duplex%% bedeutet, dass beide Seiten abwechselnd senden und empfangen können.",
                               role=ROLE_DEFINITION),
                             S("Im Half-Duplex-Betrieb kann immer nur eine Seite gleichzeitig senden.",
@@ -850,6 +948,10 @@ NT = (
                     U(
                         "Duplex",
                         [
+                            S("Zwei getrennte Adernpaare übertragen die Daten in beide Richtungen zugleich.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Gespräch in beide Richtungen ist ohne Wartezeit möglich.",
+                              role=ROLE_MERKMAL),
                             S("%%Duplex%% bedeutet, dass beide Seiten gleichzeitig senden und empfangen können.",
                               role=ROLE_DEFINITION),
                             S("Im Duplex-Betrieb stehen beide Richtungen gleichzeitig zur Verfügung.",
@@ -866,6 +968,8 @@ NT = (
                     U(
                         "Unicast",
                         [
+                            S("Genau eine Zieladresse steht im Paketkopf, alle anderen Geräte verwerfen das Paket.",
+                              role=ROLE_MERKMAL),
                             S("%%Unicast%% richtet ein Datenpaket an genau einen Empfänger.",
                               role=ROLE_DEFINITION),
                             S("Eine Verbindung zwischen zwei Rechnern verwendet diese Adressierungsart.",
@@ -877,6 +981,8 @@ NT = (
                     U(
                         "Multicast",
                         [
+                            S("Eine besondere Adresse spricht alle Mitglieder einer Gruppe gleichzeitig an.",
+                              role=ROLE_MERKMAL),
                             S("%%Multicast%% richtet ein Datenpaket an eine Gruppe von Empfängern.",
                               role=ROLE_DEFINITION),
                             S("Nur die Mitglieder der Gruppe erhalten die gesendeten Daten.",
@@ -888,6 +994,8 @@ NT = (
                     U(
                         "Anycast",
                         [
+                            S("Mehrere Rechner bieten denselben Dienst an, angesprochen wird der nächstgelegene.",
+                              role=ROLE_MERKMAL),
                             S("%%Anycast%% richtet ein Datenpaket an einen beliebigen Empfänger einer Gruppe.",
                               role=ROLE_DEFINITION),
                             S("Der Empfänger wird dabei nach der kürzesten Route ausgewählt.",
@@ -897,6 +1005,8 @@ NT = (
                     U(
                         "Broadcast",
                         [
+                            S("Die Zieladresse besteht nur aus Einsen, deshalb liest jedes Gerät das Paket mit.",
+                              role=ROLE_MERKMAL),
                             S("%%Broadcast%% richtet ein Datenpaket an alle Teilnehmer eines Netzes.",
                               role=ROLE_DEFINITION),
                             S("Jeder Rechner im lokalen Netz empfängt die gesendeten Daten.",
@@ -913,9 +1023,11 @@ NT = (
                     U(
                         "Router",
                         [
+                            S("Ein Knoten zwischen zwei Netzen besitzt in jedem Netz eine eigene Adresse.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Router%% verbindet verschiedene Netze und leitet Datenpakete weiter.",
                               role=ROLE_DEFINITION),
-                            S("Das Gerät entscheidet anhand der Zieladresse, über welchen Weg ein Paket läuft.",
+                            S("Anhand der Zieladresse entscheidet ein Knoten, über welchen Weg ein Paket läuft.",
                               role=ROLE_MERKMAL),
                             S("Ohne dieses Gerät könnten verschiedene Netze nicht miteinander kommunizieren.",
                               role=ROLE_JUSTIFICATION),
@@ -926,7 +1038,7 @@ NT = (
                         [
                             S("Ein %%Switch%% verbindet Geräte innerhalb eines Netzes und verteilt die Daten gezielt.",
                               role=ROLE_DEFINITION),
-                            S("Das Gerät lernt die MAC-Adressen der angeschlossenen Geräte.",
+                            S("Ein Verteiler lernt die MAC-Adressen der angeschlossenen Geräte und leitet gezielt weiter.",
                               role=ROLE_MERKMAL),
                             S("Jedes Gerät erhält seine eigene Leitung statt eines gemeinsamen Mediums.",
                               role=ROLE_ADVANTAGE),
@@ -946,6 +1058,8 @@ NT = (
                     U(
                         "Firewall",
                         [
+                            S("Eine Liste von Regeln legt fest, welche Ports und Adressen erlaubt sind.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%Firewall%% filtert den Datenverkehr anhand fester Regeln.",
                               role=ROLE_DEFINITION),
                             S("Unzulässige Verbindungen werden blockiert, bevor sie ein Gerät erreichen.",
@@ -979,15 +1093,21 @@ NT = (
                     U(
                         "Bandbreite",
                         [
+                            S("Die Kapazität einer Leitung wird in Bit pro Sekunde gemessen, oft in Mbit/s oder Gbit/s.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Bandbreite%% gibt die Kapazität eines Mediums in Bit pro Sekunde an.",
                               role=ROLE_DEFINITION),
-                            S("Sie beschreibt den theoretisch möglichen Durchsatz einer Verbindung.",
+                            S("Der angegebene Wert beschreibt den theoretisch möglichen Durchsatz einer Verbindung.",
                               role=ROLE_MERKMAL),
                         ],
                     ),
                     U(
                         "Durchsatz",
                         [
+                            S("Gemessen wird die Datenmenge, die innerhalb einer Sekunde übertragen wird.",
+                              role=ROLE_MERKMAL),
+                            S("Wartezeiten und verlorene Pakete verringern die tatsächlich übertragene Datenmenge.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Durchsatz%% ist die Datenmenge, die tatsächlich übertragen wird.",
                               role=ROLE_DEFINITION),
                             S("Der Durchsatz ist nie größer als die Bandbreite der Verbindung.",
@@ -997,6 +1117,10 @@ NT = (
                     U(
                         "Goodput",
                         [
+                            S("Nur die Nutzdaten der Anwendung zählen, nicht die Verwaltungsdaten der Protokolle.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Download von 300 Megabyte in 30 Sekunden ergibt 10 Megabyte pro Sekunde Nutzlast.",
+                              role=ROLE_MERKMAL),
                             S("Der %%Goodput%% ist die Datenmenge, die bei der Anwendung tatsächlich ankommt.",
                               role=ROLE_DEFINITION),
                             S("Wiederholungen und Protokollinformationen verringern den Goodput einer Verbindung.",
@@ -1016,6 +1140,10 @@ NT = (
                     U(
                         "Private Adresse",
                         [
+                            S("Die Adressvergabe erfolgt im eigenen Netz, meist durch einen DHCP-Server.",
+                              role=ROLE_MERKMAL),
+                            S("Ein Router übersetzt die interne Adresse beim Zugriff auf das Internet.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%private Adresse%% wird nur innerhalb eines eigenen Netzes verwendet.",
                               role=ROLE_DEFINITION),
                             S("Die Bereiche 10.0.0.0/8 und 192.168.0.0/16 sind für private Adressen reserviert.",
@@ -1027,6 +1155,8 @@ NT = (
                     U(
                         "Loopback-Adresse",
                         [
+                            S("Ein Programm erreicht über 127.0.0.1 Dienste auf dem eigenen Rechner.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Loopback-Adresse%% verweist immer auf den Rechner selbst.",
                               role=ROLE_DEFINITION),
                             S("Der gesamte Bereich 127.0.0.0/8 ist für Loopback-Adressen reserviert.",
@@ -1038,11 +1168,13 @@ NT = (
                     U(
                         "Link-lokale Adresse",
                         [
+                            S("Nach dem Anstecken an ein Netz prüft das Gerät zuerst, ob die Adresse schon belegt ist.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%link-lokale Adresse%% gilt nur innerhalb eines lokalen Netzes.",
                               role=ROLE_DEFINITION),
                             S("Der Bereich 169.254.0.0/16 wird für link-lokale Adressen verwendet.",
                               role=ROLE_MERKMAL),
-                            S("Ohne DHCP vergibt sich ein Gerät selbst eine solche Adresse.",
+                            S("Ohne DHCP vergibt sich ein Gerät selbst eine Adresse aus dem reservierten Block.",
                               role=ROLE_EXAMPLE),
                         ],
                     ),
@@ -1084,6 +1216,10 @@ PUG = (
                     U(
                         "Probezeit",
                         [
+                            S("Beide Seiten müssen einer Verlängerung der Frist ausdrücklich zustimmen.",
+                              role=ROLE_MERKMAL),
+                            S("Während der ersten Monate kann das Arbeitsverhältnis ohne Angabe von Gründen beendet werden.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Probezeit%% dient dazu, dass beide Seiten die Zusammenarbeit prüfen können.",
                               role=ROLE_DEFINITION),
                             S("Die Probezeit beträgt in der Regel zwischen einem und sechs Monaten.",
@@ -1116,6 +1252,8 @@ PUG = (
                     U(
                         "Arbeitszeit",
                         [
+                            S("Überstunden werden nur vergütet, wenn der Vertrag oder eine Regelung es vorsieht.",
+                              role=ROLE_MERKMAL),
                             S("Die werktägliche %%Arbeitszeit%% darf acht Stunden nicht überschreiten.",
                               role=ROLE_DEFINITION),
                             S("Eine Verlängerung auf zehn Stunden ist nur mit einem Ausgleich innerhalb von sechs Monaten zulässig.",
@@ -1139,6 +1277,10 @@ PUG = (
                     U(
                         "Ruhezeit",
                         [
+                            S("Die elf Stunden können in Ausnahmefällen auf zehn Stunden verkürzt werden.",
+                              role=ROLE_MERKMAL),
+                            S("Eine Unterbrechung durch einen Anruf des Betriebs zählt nicht als Erholung.",
+                              role=ROLE_MERKMAL),
                             S("Nach dem Ende der Arbeit müssen mindestens elf Stunden %%Ruhezeit%% eingehalten werden.",
                               role=ROLE_DEFINITION),
                             S("Die Ruhezeit beginnt nach dem tatsächlichen Arbeitsende und dient der Erholung.",
@@ -1172,6 +1314,10 @@ AE = (
                     U(
                         "Algorithmus",
                         [
+                            S("Die Beschreibung darf keine mehrdeutigen oder widersprüchlichen Schritte enthalten.",
+                              role=ROLE_MERKMAL),
+                            S("Der Ablauf lässt sich als Text, als Pseudocode oder als Zeichnung darstellen.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Algorithmus%% ist eine eindeutige Folge von Schritten zur Lösung eines Problems.",
                               role=ROLE_DEFINITION),
                             S("Ein Algorithmus muss eindeutig sein und nach endlich vielen Schritten enden.",
@@ -1183,6 +1329,10 @@ AE = (
                     U(
                         "Anweisung",
                         [
+                            S("Ein Befehl wird vom Programm Zeile für Zeile abgearbeitet.",
+                              role=ROLE_MERKMAL),
+                            S("Eine Schleife wiederholt mehrere Befehle, bis eine Bedingung erfüllt ist.",
+                              role=ROLE_MERKMAL),
                             S("Eine %%Anweisung%% ist eine einzelne ausführbare Handlung in einem Programm.",
                               role=ROLE_DEFINITION),
                             S("Eine Zuweisung ändert den Wert einer Variablen und ist eine Anweisung.",
@@ -1192,6 +1342,10 @@ AE = (
                     U(
                         "Ausdruck",
                         [
+                            S("Die Berechnung erfolgt nach Vorrangregeln: Punktrechnung vor Strichrechnung.",
+                              role=ROLE_MERKMAL),
+                            S("Das Ergebnis kann als Zahl, Wahrheitswert oder Text vorliegen.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Ausdruck%% ist ein Teil des Programms, der zu einem Wert ausgewertet wird.",
                               role=ROLE_DEFINITION),
                             S("Ein Ausdruck kann Zahlen, Variablen und Operatoren enthalten.",
@@ -1201,6 +1355,10 @@ AE = (
                     U(
                         "Kommentar",
                         [
+                            S("Der Text dient dem Verständnis und wird beim Übersetzen entfernt.",
+                              role=ROLE_MERKMAL),
+                            S("Mehrere Zeilen lassen sich zwischen zwei Schrägstrich-Sternchen einfassen.",
+                              role=ROLE_MERKMAL),
                             S("Ein %%Kommentar%% erklärt den Code und wird vom Programm nicht ausgeführt.",
                               role=ROLE_DEFINITION),
                             S("In C# beginnt ein einzeiliger Kommentar mit zwei Schrägstrichen.",
@@ -1216,20 +1374,22 @@ AE = (
                         "Sprachgenerationen",
                         [
                             S("Die erste Generation besteht aus Maschinensprachen mit direktem Binärcode.",
-                              role=ROLE_EXAMPLE, position=1),
+                              role=ROLE_EXAMPLE),
                             S("Die zweite Generation verwendet Assembler-Sprachen mit mnemonischen Kürzeln.",
-                              role=ROLE_EXAMPLE, position=2),
+                              role=ROLE_EXAMPLE),
                             S("Die dritte Generation umfasst prozedurale Sprachen wie C und Pascal.",
-                              role=ROLE_EXAMPLE, position=3),
+                              role=ROLE_EXAMPLE),
                             S("Die vierte Generation bietet mächtige Werkzeuge für Datenbanken und Berichte.",
-                              role=ROLE_EXAMPLE, position=4),
+                              role=ROLE_EXAMPLE),
                             S("Zur fünften Generation zählen Systeme der künstlichen Intelligenz.",
-                              role=ROLE_EXAMPLE, position=5),
+                              role=ROLE_EXAMPLE),
                         ],
                     ),
                     U(
                         "Maschinensprache",
                         [
+                            S("Jeder Befehl besteht aus einem Operationscode und optionalen Adressen.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Maschinensprache%% besteht aus Befehlen, die der Prozessor direkt ausführen kann.",
                               role=ROLE_DEFINITION),
                             S("Ein Programm in dieser Sprache ist an einen bestimmten Prozessortyp gebunden.",
@@ -1239,6 +1399,8 @@ AE = (
                     U(
                         "Assemblersprache",
                         [
+                            S("Die Kürzel werden eins zu eins in die binären Befehle übertragen.",
+                              role=ROLE_MERKMAL),
                             S("Die %%Assemblersprache%% verwendet Kürzel für die Befehle der Maschinensprache.",
                               role=ROLE_DEFINITION),
                             S("Ein Assembler übersetzt die Kürzel zurück in ausführbare Maschinenbefehle.",
@@ -1248,7 +1410,9 @@ AE = (
                     U(
                         "Prozedurale Sprache",
                         [
-                            S("Eine %%prozedurale Sprache%% beschreibt ein Programm als Folge von Anweisungen und Prozeduren.",
+                            S("Das Programm wird von oben nach unten abgearbeitet und in Teilaufgaben gegliedert.",
+                              role=ROLE_MERKMAL),
+                            S("Eine %%prozedurale Sprache%% beschreibt ein Programm als Folge von Anweisungen und Unterprogrammen.",
                               role=ROLE_DEFINITION),
                             S("C und Pascal sind typische Vertreter dieser Sprachgeneration.",
                               role=ROLE_EXAMPLE),

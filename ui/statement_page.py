@@ -29,6 +29,8 @@ from core.question_engine import (
     KIND_SINGLE_BEST,
     KIND_TYPED_RECALL,
     Activity,
+    normalize,
+    unit_aliases,
 )
 from ui.interactive_questions import InteractiveQuestion
 from ui.question_forms import SolutionPanel
@@ -42,6 +44,41 @@ INTERACTIVE_KINDS = {
     KIND_COMPARISON: "table_sort",
     KIND_CONTRAST: "table_sort",
 }
+
+
+def _mentions_any(text: str, aliases) -> bool:
+    haystack = normalize(text)
+    return any(alias and alias in haystack for alias in aliases)
+
+
+def _safe_heading(heading: str, activities) -> str:
+    """Hide the part of a heading that would spell out a unit of the round.
+
+    The header is site-wide navigation, but during practice it can name the
+    answer: a subtopic called "Firmware" is exactly the term typed recall asks
+    for. Only the leading part (the subject) is always safe to show.
+    """
+    aliases = [
+        normalize(alias) for activity in activities for alias in unit_aliases(activity.unit)
+    ]
+    parts = [part.strip() for part in str(heading).split("·")]
+    kept = parts[:1]
+    for part in parts[1:]:
+        if _mentions_any(part, aliases):
+            break
+        kept.append(part)
+    return " · ".join(part for part in kept if part)
+
+
+def _safe_context(activity) -> str:
+    """Topic and subtopic, minus any part that contains the unit's own name."""
+    aliases = [normalize(alias) for alias in unit_aliases(activity.unit)]
+    parts = [
+        part
+        for part in (activity.unit.topic, activity.unit.subtopic)
+        if part and not _mentions_any(part, aliases)
+    ]
+    return " / ".join(parts)
 
 
 class StatementPage(QWidget):
@@ -162,7 +199,7 @@ class StatementPage(QWidget):
     def set_round(self, heading, activities, rebuild=None):
         self.heading = heading
         self._rebuild = rebuild
-        self.subject_label.setText(heading)
+        self.subject_label.setText(_safe_heading(heading, activities))
         self.queue = list(activities)
         self.index = 0
         self._round_correct = 0
@@ -209,10 +246,10 @@ class StatementPage(QWidget):
             self.interactive.show()
 
         self.hint_button.setEnabled(bool(activity.hints))
-        attempts, accuracy = self.repository.unit_accuracy(activity.unit_id)
-        self.context.setText(
-            f"{activity.unit.topic} / {activity.unit.subtopic} · {activity.unit_name}"
-        )
+        # The unit name never appears here: for typed recall and single-best it
+        # is the answer, and for the other formats it would group items.
+        self.context.setText(_safe_context(activity))
+        self.context.setVisible(bool(self.context.text()))
         self.number_label.setText(
             tr(
                 "Item {number} of {total}",
@@ -222,12 +259,10 @@ class StatementPage(QWidget):
         )
         self.accuracy_label.setText(
             tr(
-                "Unit accuracy: {accuracy}% over {attempts} attempts",
-                accuracy=accuracy,
-                attempts=attempts,
+                "Correct so far: {correct} of {answered}",
+                correct=self._round_correct,
+                answered=self._round_answered,
             )
-            if attempts
-            else tr("No attempts on this unit yet")
         )
         self._set_saved_button(self.repository.is_unit_saved(activity.unit_id))
 
@@ -273,7 +308,8 @@ class StatementPage(QWidget):
 
     def _show_finished(self):
         self._show_empty(tr("Round complete"))
-        self.context.setText(self.heading)
+        self.context.setText(_safe_heading(self.heading, self.queue))
+        self.context.setVisible(bool(self.context.text()))
         self.feedback.setText(
             tr(
                 "You answered {answered} item(s): {correct} correct.",

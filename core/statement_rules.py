@@ -5,17 +5,46 @@ in the coverage report and in any future authoring screen.
 """
 from __future__ import annotations
 
+import re
+
 from core.question_engine import (
     MAX_SEQUENCE,
     MIN_SEQUENCE,
     ROLES,
     Unit,
     normalize,
+    reveals,
     words,
 )
 
 MIN_STATEMENT_WORDS = 8
 MAX_GAP_WORDS = 3
+
+# A statement that carries its own position in the text makes every ordering
+# item trivial: the learner reads the order instead of knowing it.
+SEQUENCE_MARKERS = (
+    "zuerst",
+    "zunächst",
+    "anschließend",
+    "danach",
+    "schließlich",
+    "zum schluss",
+    "als nächstes",
+    "erste",
+    "zweite",
+    "dritte",
+    "vierte",
+    "fünfte",
+)
+
+
+def sequence_marks(text: str) -> list[str]:
+    haystack = normalize(text)
+    return [
+        marker
+        for marker in SEQUENCE_MARKERS
+        if re.search(rf"(?<![\w-]){re.escape(marker)}(?![\w-])", haystack)
+    ]
 
 
 def gap_occurrences(text: str, gap: str | None) -> int:
@@ -75,12 +104,35 @@ def unit_errors(unit: Unit) -> list[str]:
     errors: list[str] = []
     if not unit.statements:
         errors.append(f"Unit {unit.name!r} has no statements")
+
+    # Mark-all shows claims about this unit and claims about others; a claim
+    # that names the asked unit ticks itself, so two claims must describe it
+    # without saying its name. Without them the format cannot be offered.
+    anonymous = [
+        statement for statement in unit.askable() if not reveals(statement, unit)
+    ]
+    if len(anonymous) < 2:
+        errors.append(
+            f"Unit {unit.name!r} has {len(anonymous)} statement(s) that avoid its "
+            "own name; mark-all needs two"
+        )
+
     seen: set[str] = set()
     for statement in unit.statements:
         key = normalize(statement.text)
         if key in seen:
             errors.append(f"Duplicate statement in unit {unit.name!r}: {statement.text!r}")
         seen.add(key)
+
+    for statement in unit.statements:
+        if statement.sequence_position is None:
+            continue
+        marks = sequence_marks(statement.text)
+        if marks:
+            errors.append(
+                f"Sequenced statement reveals its position with {marks[0]!r} "
+                f"in unit {unit.name!r}: {statement.text!r}"
+            )
 
     positions = [
         statement.sequence_position
@@ -126,6 +178,20 @@ def pool_errors(units: list[Unit]) -> list[str]:
             )
         else:
             seen[key] = unit.name
+
+    # The same claim in two units of one pool would be a correct option for
+    # both of them, so an item could never have a single answer.
+    texts: dict[str, str] = {}
+    for unit in units:
+        for statement in unit.statements:
+            key = normalize(statement.text)
+            if key in texts and texts[key] != unit.name:
+                errors.append(
+                    f"Statement {statement.text!r} belongs to units "
+                    f"{texts[key]!r} and {unit.name!r} of one pool"
+                )
+            else:
+                texts.setdefault(key, unit.name)
     return errors
 
 
@@ -170,11 +236,18 @@ def coverage(units: list[Unit]) -> dict:
         > len(unit.statements) / 2
         for unit in active
     )
+    # Statements that name their own unit cannot be mark-all options, because
+    # they would tick themselves. Two others are needed for the format.
+    mark_all_ready = all(
+        len([statement for statement in unit.askable() if not reveals(statement, unit)]) >= 2
+        for unit in active
+    )
 
     checklist = {
         "units": len(active),
         "three_units": len(active) >= 3,
         "two_statements_each": all(len(unit.statements) >= 2 for unit in active),
+        "mark_all_ready": mark_all_ready,
         "typed_recall": has_gap or has_abbreviation,
         "abbreviation": has_abbreviation,
         "comparison": shared_keys >= 2,
@@ -192,5 +265,10 @@ def coverage(units: list[Unit]) -> dict:
         notes.append("No unit has three sequenced statements: no ordering.")
     if not checklist["typed_recall"]:
         notes.append("No gap or abbreviation pair: typed recall is impossible.")
+    if not mark_all_ready:
+        notes.append(
+            "Some units have fewer than two statements that avoid their own "
+            "name: mark-all is skipped for them."
+        )
     return {"checklist": checklist, "notes": notes}
 

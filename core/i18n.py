@@ -373,10 +373,9 @@ GERMAN = {
         "Für {heading} gibt es noch nicht genug Inhalt."
     ),
     "Item {number} of {total}": "Aufgabe {number} von {total}",
-    "Unit accuracy: {accuracy}% over {attempts} attempts": (
-        "Trefferquote der Einheit: {accuracy}% bei {attempts} Versuchen"
+    "Correct so far: {correct} of {answered}": (
+        "Bisher richtig: {correct} von {answered}"
     ),
-    "No attempts on this unit yet": "Noch keine Versuche zu dieser Einheit",
     "You answered {answered} item(s): {correct} correct.": (
         "Du hast {answered} Aufgabe(n) beantwortet: {correct} richtig."
     ),
@@ -405,15 +404,13 @@ GERMAN = {
     ),
     "Also accepted: {answer}": "Ebenfalls gültig: {answer}",
     "Supporting material:": "Ergänzendes Material:",
-    "This claim is a {role} of {unit}.": (
-        "Diese Aussage ist ein {role} von {unit}."
-    ),
+    "This claim is a {role}.": "Diese Aussage ist ein {role}.",
     "The answer has {count} word(s) and starts with “{letter}”.": (
         "Die Antwort hat {count} Wort(e) und beginnt mit „{letter}“."
     ),
     "Related statement: {statement}": "Verwandte Aussage: {statement}",
-    "Think about what {unit} is known for.": (
-        "Überlege, wofür {unit} bekannt ist."
+    "The answer is {count} character(s) long.": (
+        "Die Antwort ist {count} Zeichen lang."
     ),
     "definition": "Definition",
     "merkmal": "Merkmal",
