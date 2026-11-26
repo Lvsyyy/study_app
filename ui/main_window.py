@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
 from core.csharp_question_generator import CSharpQuestionGenerator
 from core.i18n import tr
 from core.math_question_generator import MathQuestionGenerator
-from core.practice_batches import batch_subtopics, batches_for, find_batch
+from core.practice_batches import batch_subtopics, exam_batch
 from core.question_engine import build_round
 from core.relaunch import relaunch
 from core.session_tracker import SessionTracker
@@ -139,7 +139,6 @@ class MainWindow(QMainWindow):
         self.subject_menu_page.topic_requested.connect(self.start_topic_practice)
         self.subject_menu_page.exercise_requested.connect(self.start_subject_practice)
         self.subject_menu_page.exam_practice_requested.connect(self.start_exam_practice)
-        self.subject_menu_page.batch_requested.connect(self.start_batch_practice)
         self.subnetting_page.back_requested.connect(lambda: self.show_page("SubjectMenu"))
         self.saved_page.unit_practice_requested.connect(self.practice_saved_units)
         self.saved_page.question_practice_requested.connect(self.practice_saved_questions)
@@ -204,7 +203,6 @@ class MainWindow(QMainWindow):
             self.statement_repository.subject_tree(subject),
             exercises=self._exercises_for(subject),
             exam_available=subject in self._subjects_with_upcoming_exams(),
-            batches=batches_for(subject),
         )
         self.stack.setCurrentWidget(self.subject_menu_page)
         self.sidebar.set_active(subject)
@@ -307,22 +305,6 @@ class MainWindow(QMainWindow):
     def start_topic_practice(self, subject, topic):
         self.start_statement_practice(subject, topic=topic)
 
-    def start_batch_practice(self, subject, batch_id):
-        """One round over the subtopics a fixed exam batch names."""
-        batch = find_batch(subject, batch_id)
-        if batch is None:
-            return
-        subtopics = batch_subtopics(
-            self.statement_repository.subject_tree(subject), batch
-        )
-        if not subtopics:
-            return
-        self.start_statement_practice(
-            subject,
-            subtopics=subtopics,
-            label=f"{subject} · {tr(batch['label'])}",
-        )
-
     def start_exam_practice(self, subject_or_code):
         code = self._exam_subject_code({
             "subject_short": subject_or_code,
@@ -330,6 +312,20 @@ class MainWindow(QMainWindow):
         })
         if code not in {"NT", "BS", "CS", "CS_P"}:
             return
+
+        # An exam covers the parts of the batch, not the whole subject.
+        batch = exam_batch(code)
+        if batch:
+            subtopics = batch_subtopics(
+                self.statement_repository.subject_tree(code), batch
+            )
+            if subtopics:
+                self.start_statement_practice(
+                    code,
+                    subtopics=subtopics,
+                    label=f"{code} · {tr('Exam practice')}",
+                )
+                return
 
         has_units = any(
             row["name"] == code and row["units"]

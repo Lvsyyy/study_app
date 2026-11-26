@@ -1,33 +1,22 @@
-"""Fixed exam batches: the parts of one subject that a single exam covers.
+"""The parts of a subject that one exam covers.
 
 A batch only names topics and subtopics of the bank; the round it starts is
 still built from statements, so nothing is stored per batch. Names that no
-longer exist are skipped, which shrinks a batch after a rename instead of
-breaking the button.
+longer exist are skipped, which shrinks the batch after a rename instead of
+breaking the exam button.
 """
 from __future__ import annotations
 
-EXAM_BATCHES: dict[str, tuple[dict, ...]] = {
-    "BS": (
-        {
-            "id": "bs-exam",
-            "label": "Boot, file systems, VMs and accounts",
-            "topics": ("Bootvorgang", "Dateisysteme", "Virtualisierung"),
-            "subtopics": ("Konten und Gruppen",),
-        },
-    ),
+EXAM_BATCHES: dict[str, dict] = {
+    "BS": {
+        "topics": ("Bootvorgang", "Dateisysteme", "Virtualisierung"),
+        "subtopics": ("Konten und Gruppen",),
+    },
 }
 
 
-def batches_for(subject: str) -> tuple[dict, ...]:
-    return EXAM_BATCHES.get(subject, ())
-
-
-def find_batch(subject: str, batch_id: str) -> dict | None:
-    return next(
-        (batch for batch in batches_for(subject) if batch["id"] == batch_id),
-        None,
-    )
+def exam_batch(subject: str) -> dict | None:
+    return EXAM_BATCHES.get(subject)
 
 
 def batch_subtopics(tree, batch: dict) -> tuple[str, ...]:

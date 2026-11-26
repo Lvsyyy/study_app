@@ -24,7 +24,6 @@ class SubjectMenuPage(QWidget):
     topic_requested = Signal(str, str)
     exercise_requested = Signal(str, str)
     exam_practice_requested = Signal(str)
-    batch_requested = Signal(str, str)
 
     def __init__(self):
         super().__init__()
@@ -56,15 +55,11 @@ class SubjectMenuPage(QWidget):
         scroll.setWidget(content_widget)
         root.addWidget(scroll, 1)
 
-    def set_subject(
-        self, subject, tree, exercises=(), exam_available=False, batches=()
-    ):
+    def set_subject(self, subject, tree, exercises=(), exam_available=False):
         self.title.setText(subject)
         clear_layout(self.content)
         self.content.addStretch()
         self._add_mix_card(subject, exam_available)
-        if batches:
-            self._add_batch_card(subject, batches)
 
         if not tree:
             self._insert(muted_label(tr("No statements for this subject yet.")))
@@ -141,31 +136,6 @@ class SubjectMenuPage(QWidget):
         buttons.setColumnStretch(0, 1)
         buttons.setColumnStretch(1, 1)
         box.addLayout(buttons)
-        self._insert(frame)
-
-    def _add_batch_card(self, subject, batches):
-        """One round over the parts a single exam covers, instead of per subtopic."""
-        frame, box = card(padding=18)
-        box.addWidget(section_title(tr("Exam batches")))
-        box.addWidget(
-            muted_label(tr("One round across the parts this exam covers."))
-        )
-        grid = QGridLayout()
-        grid.setSpacing(10)
-        for index, batch in enumerate(batches):
-            button = action_button(tr(batch["label"]))
-            button.setMinimumHeight(48)
-            button.setSizePolicy(
-                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
-            )
-            button.clicked.connect(
-                lambda _checked=False, name=subject, batch_id=batch["id"]:
-                    self.batch_requested.emit(name, batch_id)
-            )
-            grid.addWidget(button, index // 2, index % 2)
-        for column in range(2):
-            grid.setColumnStretch(column, 1)
-        box.addLayout(grid)
         self._insert(frame)
 
     def _add_subtopic_grid(self, layout, subject, subtopics):

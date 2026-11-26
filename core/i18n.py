@@ -112,13 +112,6 @@ GERMAN = {
     "Topics": "Themen",
     "No topics available yet.": "Noch keine Themen vorhanden.",
     "Exam practice": "Prüfungsübung",
-    "Exam batches": "Prüfungssätze",
-    "One round across the parts this exam covers.": (
-        "Eine Runde über alle Teile, die diese Prüfung abdeckt."
-    ),
-    "Boot, file systems, VMs and accounts": (
-        "Bootvorgang, Dateisysteme, VMs und Konten"
-    ),
     # Subject names that are words rather than codes
     "Math": "Mathematik",
     "English": "Englisch",
