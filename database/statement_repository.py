@@ -131,14 +131,25 @@ class StatementRepository:
         if not targets:
             return [], []
 
+        # Pool numbers are written per subject, so the same number in two
+        # subjects means two unrelated pools. Mixing therefore stops at the
+        # subjects the learner actually selected.
         pools = {unit.pool for unit in targets}
+        target_ids = tuple(unit.id for unit in targets)
         rows = self.db.fetch_all(
             f"""{_UNIT_SELECT}
                 WHERE COALESCE(st.pool, t.pool, s.pool, st.id) IN
                       ({','.join('?' for _ in pools)})
+                  AND t.subject_id IN (
+                      SELECT t2.subject_id
+                      FROM units u2
+                      JOIN subtopics st2 ON st2.id = u2.subtopic_id
+                      JOIN topics t2 ON t2.id = st2.topic_id
+                      WHERE u2.id IN ({','.join('?' for _ in target_ids)})
+                  )
                   AND u.retired = 0
                 ORDER BY t.name, st.position, u.position""",
-            tuple(pools),
+            (*pools, *target_ids),
         )
         return targets, self._units_with_statements(rows)
 
