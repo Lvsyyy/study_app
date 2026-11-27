@@ -422,6 +422,23 @@ GERMAN = {
     "Which statements describe {unit}?": (
         "Welche Aussagen beschreiben {unit}?"
     ),
+    "Which characteristics describe {unit}?": (
+        "Welche Merkmale beschreiben {unit}?"
+    ),
+    "Which statement does not describe {unit}?": (
+        "Welche Aussage beschreibt {unit} nicht?"
+    ),
+    "Which term is described here?": "Welcher Begriff wird hier beschrieben?",
+    "Which term does this task belong to?": (
+        "Zu welchem Begriff gehört diese Aufgabe?"
+    ),
+    "Which term fills the gap?": "Welcher Begriff gehört in die Lücke?",
+    "Match each term with its definition.": (
+        "Ordne jedem Begriff die passende Definition zu."
+    ),
+    "Match each term with what it does.": (
+        "Ordne jedem Begriff die passende Aufgabe zu."
+    ),
     "Which term fits this statement?": "Welcher Begriff passt zu dieser Aussage?",
     "Put these statements in the correct order.": (
         "Bringe diese Aussagen in die richtige Reihenfolge."
@@ -443,6 +460,7 @@ GERMAN = {
         "Die Antwort ist {count} Zeichen lang."
     ),
     "definition": "Definition",
+    "aufgabe": "Aufgabe",
     "merkmal": "Merkmal",
     "advantage": "Vorteil",
     "disadvantage": "Nachteil",

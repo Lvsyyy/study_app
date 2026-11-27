@@ -25,6 +25,8 @@ from core.question_engine import (
     KIND_COMPARISON,
     KIND_CONTRAST,
     KIND_MARK_ALL,
+    KIND_MATCHING,
+    KIND_ODD_ONE_OUT,
     KIND_ORDERING,
     KIND_SINGLE_BEST,
     KIND_TYPED_RECALL,
@@ -40,9 +42,11 @@ from ui.widgets import action_button, card, muted_label, set_state, title_label
 INTERACTIVE_KINDS = {
     KIND_MARK_ALL: "multi_select",
     KIND_SINGLE_BEST: "single_best",
+    KIND_ODD_ONE_OUT: "single_best",
     KIND_ORDERING: "ordering",
     KIND_COMPARISON: "table_sort",
     KIND_CONTRAST: "table_sort",
+    KIND_MATCHING: "matching",
 }
 
 

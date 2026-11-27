@@ -13,6 +13,7 @@ from core.question_engine import (
     ROLE_JUSTIFICATION,
     ROLE_MERKMAL,
     ROLE_PLAIN,
+    ROLE_TASK,
 )
 
 from .statement_spec import S, ST, T, U
@@ -28,7 +29,7 @@ BS = (
                         "POST",
                         [
                             S("Der %%Power-On Self-Test%% ist ein Selbsttest, der nach dem Einschalten des PCs durchgeführt wird.", ROLE_DEFINITION),
-                            S("Beim Hochfahren wird überprüft, ob die grundlegenden Komponenten des Gerätes funktionsfähig sind.", ROLE_DEFINITION),
+                            S("Beim Hochfahren wird überprüft, ob die grundlegenden Komponenten des Gerätes funktionsfähig sind.", ROLE_TASK),
                             S("Fehler werden häufig durch akustische oder visuelle Signale gemeldet.", ROLE_MERKMAL),
                             S("Ein visuelles Signal kann durch eine Kontrollleuchte am Mainboard angezeigt werden.", ROLE_EXAMPLE),
                         ],

@@ -10,14 +10,17 @@ The module is Qt-free and SQL-free, so the rules can be exercised directly.
 from __future__ import annotations
 
 import random
+import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from core.i18n import tr
 
 # -- vocabulary -------------------------------------------------------------
 
 ROLE_DEFINITION = "definition"
+ROLE_TASK = "aufgabe"
 ROLE_JUSTIFICATION = "justification"
 ROLE_ADVANTAGE = "advantage"
 ROLE_DISADVANTAGE = "disadvantage"
@@ -27,6 +30,7 @@ ROLE_PLAIN = "plain"
 
 ROLES = (
     ROLE_DEFINITION,
+    ROLE_TASK,
     ROLE_JUSTIFICATION,
     ROLE_ADVANTAGE,
     ROLE_DISADVANTAGE,
@@ -41,9 +45,26 @@ KIND_SINGLE_BEST = "single_best"
 KIND_ORDERING = "ordering"
 KIND_COMPARISON = "comparison"
 KIND_CONTRAST = "contrast"
+KIND_ODD_ONE_OUT = "odd_one_out"
+KIND_MATCHING = "matching"
+
+# What a claim does for the unit it belongs to. A definition says what a thing
+# is; a task claim says what it does. Every selection format asks about exactly
+# one facet, so a learner can never tick an option by its shape alone.
+FACET_DEFINITION = "definition"
+FACET_TASK = "task"
+
+ROLE_FACETS = {
+    ROLE_DEFINITION: FACET_DEFINITION,
+    ROLE_TASK: FACET_TASK,
+    ROLE_MERKMAL: FACET_TASK,
+    ROLE_PLAIN: FACET_TASK,
+}
 
 MIN_SEQUENCE = 3
 MAX_SEQUENCE = 5
+MIN_MATCHING_PAIRS = 3
+MAX_MATCHING_PAIRS = 4
 
 BLANK = "_____"
 
@@ -53,7 +74,7 @@ MAX_MARK_ALL_OPTIONS = 7
 MAX_SINGLE_BEST_OPTIONS = 4
 MAX_COMPARISON_CARDS = 8
 MAX_TYPED_PER_UNIT = 3
-MAX_SINGLE_BEST_PER_UNIT = 2
+MAX_SINGLE_BEST_PER_UNIT = 3
 
 
 def normalize(text: str) -> str:
@@ -64,6 +85,22 @@ def normalize(text: str) -> str:
 
 def words(text: str) -> list[str]:
     return [part for part in (text or "").split() if part]
+
+
+@lru_cache(maxsize=8192)
+def _squash(text: str) -> str:
+    """Punctuation-insensitive form, so "Power-On" matches "Power On".
+
+    The bank writes abbreviations with hyphens ("Power-On Self-Test") and
+    expansions without ("Power On Self Test"); only squashing both sides lets
+    the leak check notice that one spells out the other.
+    """
+    return " ".join(re.sub(r"[^0-9a-zäöüß]+", " ", normalize(text)).split())
+
+
+def mentions_text(text: str, name: str) -> bool:
+    needle = _squash(name)
+    return bool(needle) and needle in _squash(text)
 
 
 def unit_aliases(unit: Unit) -> tuple[str, ...]:
@@ -84,10 +121,31 @@ def unit_aliases(unit: Unit) -> tuple[str, ...]:
 def reveals(statement: Statement, unit: Unit) -> bool:
     """True when a statement gives away which unit it belongs to.
 
-    Such a statement may still be read, but it can never be an option that
-    has to be identified, nor a hint that is supposed to leave work to do.
+    A gap counts as hidden text: asking for the term a gap stands for is the
+    whole point of typed recall, so it is the blanked sentence that decides
+    whether the answer is still readable. Such a statement may still be read,
+    but it can never be an option that has to be identified.
     """
-    return any(statement.mentions(alias) for alias in unit_aliases(unit))
+    visible = statement.blanked()
+    return any(mentions_text(visible, alias) for alias in unit_aliases(unit))
+
+
+def facet_of(statement: Statement) -> str | None:
+    """Definition, task, or nothing askable (pros, cons, examples, support)."""
+    return ROLE_FACETS.get(statement.role)
+
+
+def facet_statements(unit: Unit, facet: str) -> tuple[Statement, ...]:
+    return tuple(
+        statement for statement in unit.askable() if facet_of(statement) == facet
+    )
+
+
+def gap_names_unit(statement: Statement, unit: Unit) -> bool:
+    """True when the gap is a name of the unit, so the gap can be asked for."""
+    if not statement.gap:
+        return False
+    return any(mentions_text(statement.gap, alias) for alias in unit_aliases(unit))
 
 
 # -- model ------------------------------------------------------------------
@@ -116,8 +174,7 @@ class Statement:
         "Clustergröße" reveals Cluster. A false positive only hides an option,
         which is far cheaper than handing the answer away.
         """
-        needle = normalize(name)
-        return bool(needle) and needle in normalize(self.text)
+        return mentions_text(self.text, name)
 
     def blanked(self) -> str:
         if not self.gap:
@@ -192,6 +249,11 @@ class Activity:
             for category in self.payload.get("categories", []):
                 lines.append(str(category))
                 lines.extend(f"• {text}" for text in grouped.get(str(category), []))
+        elif self.kind == KIND_MATCHING:
+            lines = [
+                f"{pair.get('left', '')} — {pair.get('right', '')}"
+                for pair in self.payload.get("pairs", [])
+            ]
         elif self.kind == KIND_SINGLE_BEST:
             lines = [str(option) for option in self.correct_texts()]
         else:
@@ -316,86 +378,164 @@ def _typed_hints(unit: Unit, statement: Statement | None, answer: str) -> tuple[
     return tuple(hints)
 
 
-def mark_all(unit: Unit, pool: tuple[Unit, ...]) -> Activity | None:
-    """'Which statements describe X?' — the count is never stated.
+class DecoyPicker:
+    """Hands out wrong options, spread evenly over one round.
 
-    Every option has to earn its place by content alone. A claim that names
-    the asked unit ticks itself, and a claim that names the unit it belongs to
-    marks itself wrong; either way the learner reads the label instead of
-    knowing the concept, so both stay out. That is why each unit carries at
-    least two claims that avoid its own name — `unit_errors` refuses a bank
-    where it does not.
+    Taking "the first three other units" made every item of a subject show the
+    same fake answers. This remembers how often a unit or claim already served
+    as a decoy and prefers the least used one, so a fake answer never follows
+    the same fake answer into the next item.
     """
-    own = [statement for statement in unit.askable() if not reveals(statement, unit)][:4]
+
+    def __init__(self, rng: random.Random | None = None):
+        self.rng = rng or random.Random()
+        self._used: dict[str, int] = {}
+
+    def _rank(self, items, key):
+        return sorted(
+            items,
+            key=lambda item: (self._used.get(key(item), 0), self.rng.random()),
+        )
+
+    def _remember(self, items, key) -> None:
+        for item in items:
+            self._used[key(item)] = self._used.get(key(item), 0) + 1
+
+    def units(self, candidates, count: int) -> list[Unit]:
+        unique: dict[int, Unit] = {}
+        for unit in candidates:
+            unique.setdefault(unit.id, unit)
+        picked = self._rank(
+            list(unique.values()), lambda unit: f"u{unit.id}"
+        )[:count]
+        self._remember(picked, lambda unit: f"u{unit.id}")
+        return picked
+
+    def spool(self, candidates, count: int) -> list[Statement]:
+        """At most one claim per foreign unit, the least used ones first."""
+        by_unit: dict[int, list[tuple[Unit, Statement]]] = {}
+        for unit, statement in candidates:
+            by_unit.setdefault(unit.id, []).append((unit, statement))
+        options = [self.rng.choice(items) for items in by_unit.values()]
+        picked = self._rank(options, lambda pair: f"s{pair[1].id}")[:count]
+        self._remember(picked, lambda pair: f"s{pair[1].id}")
+        return [statement for _unit, statement in picked]
+
+
+def _task_claims(unit: Unit) -> list[Statement]:
+    """Claims that say what the unit does; never what it is.
+
+    A claim with a gap is left out: as an option it would show the blank
+    instead of the word, and the word may be the very name being asked for.
+    """
+    return [
+        statement
+        for statement in facet_statements(unit, FACET_TASK)
+        if not statement.gap and not reveals(statement, unit)
+    ]
+
+
+def _task_decoys(
+    unit: Unit, pool: tuple[Unit, ...], picker: DecoyPicker, count: int
+) -> list[Statement]:
+    candidates = [
+        (other, statement)
+        for other in pool
+        if other.id != unit.id
+        for statement in facet_statements(other, FACET_TASK)
+        if not statement.gap
+        and not reveals(statement, other)
+        and not reveals(statement, unit)
+    ]
+    return picker.spool(candidates, count)
+
+
+def mark_all(
+    unit: Unit, pool: tuple[Unit, ...], picker: DecoyPicker | None = None
+) -> Activity | None:
+    """'Which characteristics describe X?' — one facet, never a mixture.
+
+    Definitions answer a different question (what is it?) and are asked on
+    their own; mixing both in one item let a learner tick options by their
+    shape instead of by the concept. The count is never stated and every
+    option is another real claim about a real unit.
+    """
+    own = _task_claims(unit)[:4]
     if len(own) < 2:
         return None
 
-    others = [other for other in pool if other.id != unit.id and other.askable()]
-    if len(others) < 2:
-        return None
-
-    decoys: list[Statement] = []
-    seen = {normalize(statement.text) for statement in own}
-    for other in others:
-        for statement in other.askable():
-            if reveals(statement, unit) or reveals(statement, other):
-                continue
-            key = normalize(statement.text)
-            if key in seen:
-                continue
-            decoys.append(statement)
-            seen.add(key)
-        if len(decoys) >= 3:
-            break
+    decoys = _task_decoys(unit, pool, picker or DecoyPicker(), 3)
     if len(decoys) < 2:
         return None
 
-    options = [statement.text for statement in own] + [
-        statement.text for statement in decoys[:3]
-    ]
-    correct = list(range(len(own)))
+    options = [statement.text for statement in own]
+    options.extend(statement.text for statement in decoys)
     return Activity(
         kind=KIND_MARK_ALL,
-        prompt=tr("Which statements describe {unit}?", unit=unit.name),
+        prompt=tr("Which characteristics describe {unit}?", unit=unit.name),
         body="",
-        payload={"options": options, "correct": correct},
+        payload={"options": options, "correct": list(range(len(own)))},
         unit=unit,
         statement_id=None,
         support=_justifications(unit),
     )
 
 
+def _askable_claim(statement: Statement, unit: Unit) -> tuple[str, str] | None:
+    """Prompt and body for one claim, or None when it cannot be asked."""
+    if reveals(statement, unit):
+        return None
+    if statement.gap:
+        # A gap is always shown blanked; a gap on anything but the unit itself
+        # cannot be answered with a term, so it stays with typed recall.
+        if not gap_names_unit(statement, unit):
+            return None
+        return tr("Which term fills the gap?"), statement.blanked()
+    if facet_of(statement) == FACET_DEFINITION:
+        return tr("Which term is described here?"), statement.text
+    return tr("Which term does this task belong to?"), statement.text
+
+
 def single_best(
-    unit: Unit, pool: tuple[Unit, ...], rng: random.Random
+    unit: Unit, pool: tuple[Unit, ...], picker: DecoyPicker | None = None
 ) -> list[Activity]:
-    """'Which term fits this statement?' — options are other real units."""
+    """'Which term is this?' — options are other real units.
+
+    A definition and a task claim become two different questions, so the item
+    itself says whether it asks what a thing is or what it does. Options are
+    units the sentence does not already name.
+    """
+    picker = picker or DecoyPicker()
     others = [other for other in pool if other.id != unit.id and other.askable()]
-    if len(others) < 3:
+    if len(others) < MAX_SINGLE_BEST_OPTIONS - 1:
         return []
 
     activities = []
     for statement in unit.askable():
-        # A statement that names its own unit would give the answer away, and a
-        # statement that names another option would make two answers correct.
-        if reveals(statement, unit):
+        asked = _askable_claim(statement, unit)
+        if asked is None:
             continue
+        prompt, body = asked
         blocked = {
             other.id
             for other in others
-            if any(statement.mentions(alias) for alias in unit_aliases(other))
+            if any(mentions_text(body, alias) for alias in unit_aliases(other))
+            # A wrong option that contains the answer ("Half-Duplex" beside
+            # "Duplex") points at the right one without any knowledge.
+            or any(mentions_text(other.name, alias) for alias in unit_aliases(unit))
         }
         candidates = [other for other in others if other.id not in blocked]
-        if len(candidates) < 3:
+        options = picker.units(candidates, MAX_SINGLE_BEST_OPTIONS - 1)
+        if len(options) < MAX_SINGLE_BEST_OPTIONS - 1:
             continue
-
-        options = [unit, *rng.sample(candidates, MAX_SINGLE_BEST_OPTIONS - 1)]
-        rng.shuffle(options)
+        options = [unit, *options]
+        picker.rng.shuffle(options)
         names = [option.name for option in options]
         activities.append(
             Activity(
                 kind=KIND_SINGLE_BEST,
-                prompt=tr("Which term fits this statement?"),
-                body=statement.text,
+                prompt=prompt,
+                body=body,
                 payload={"options": names, "correct": [names.index(unit.name)]},
                 unit=unit,
                 statement_id=statement.id,
@@ -405,6 +545,32 @@ def single_best(
         if len(activities) >= MAX_SINGLE_BEST_PER_UNIT:
             break
     return activities
+
+
+def odd_one_out(
+    unit: Unit, pool: tuple[Unit, ...], picker: DecoyPicker | None = None
+) -> Activity | None:
+    """'Which claim is not about X?' — real claims plus one impostor."""
+    picker = picker or DecoyPicker()
+    own = _task_claims(unit)[:3]
+    if len(own) < 2:
+        return None
+
+    decoys = _task_decoys(unit, pool, picker, 1)
+    if not decoys:
+        return None
+
+    options = [statement.text for statement in own] + [decoys[0].text]
+    picker.rng.shuffle(options)
+    return Activity(
+        kind=KIND_ODD_ONE_OUT,
+        prompt=tr("Which statement does not describe {unit}?", unit=unit.name),
+        body="",
+        payload={"options": options, "correct": [options.index(decoys[0].text)]},
+        unit=unit,
+        statement_id=None,
+        support=_justifications(unit),
+    )
 
 
 def ordering(unit: Unit) -> Activity | None:
@@ -548,6 +714,86 @@ def comparisons_for(pool: tuple[Unit, ...]) -> list[Activity]:
     return activities
 
 
+def matching_for(
+    units: list[Unit], rng: random.Random | None = None
+) -> list[Activity]:
+    """One matching board per topic: terms on the left, claims on the right."""
+    rng = rng or random.Random()
+    groups: dict[str, list[Unit]] = {}
+    for unit in units:
+        groups.setdefault(unit.topic or unit.subtopic, []).append(unit)
+
+    activities = []
+    for group in groups.values():
+        if len(group) < MIN_MATCHING_PAIRS:
+            continue
+        for facet, prompt in (
+            (FACET_DEFINITION, tr("Match each term with its definition.")),
+            (FACET_TASK, tr("Match each term with what it does.")),
+        ):
+            pairs = [
+                (unit, _pair_text(unit, facet), unit_aliases(unit))
+                for unit in group
+            ]
+            pairs = [item for item in pairs if item[1]]
+            if len(pairs) < MIN_MATCHING_PAIRS:
+                continue
+            rng.shuffle(pairs)
+            chosen = pairs[:MAX_MATCHING_PAIRS]
+            usable = []
+            for unit, text, _aliases in chosen:
+                # A card that names another term on the board answers its own
+                # pair by reading, so it is dropped instead of shown.
+                if any(
+                    other.id != unit.id
+                    and mentions_text(text, alias)
+                    for other, _text, aliases in chosen
+                    for alias in aliases
+                ):
+                    continue
+                usable.append((unit, text))
+            if len(usable) < MIN_MATCHING_PAIRS:
+                continue
+            activities.append(
+                Activity(
+                    kind=KIND_MATCHING,
+                    prompt=prompt,
+                    body="",
+                    payload={
+                        "pairs": [
+                            {"left": unit.name, "right": text}
+                            for unit, text in usable
+                        ]
+                    },
+                    unit=usable[0][0],
+                    support=tuple(
+                        line
+                        for unit, _text in usable
+                        for line in _justifications(unit)
+                    ),
+                )
+            )
+            break
+    return activities
+
+
+def _pair_text(unit: Unit, facet: str) -> str:
+    """A claim that can be paired with its term without naming it."""
+    for statement in facet_statements(unit, facet):
+        if (
+            facet == FACET_DEFINITION
+            and statement.gap
+            and not gap_names_unit(statement, unit)
+        ):
+            # The gap is another term, so the sentence would name this one.
+            continue
+        text = statement.blanked()
+        if any(mentions_text(text, alias) for alias in unit_aliases(unit)):
+            continue
+        return text
+    return ""
+
+
 # -- round building ---------------------------------------------------------
 
 
@@ -565,23 +811,26 @@ def build_round(
     """
     rng = rng or random.Random()
     pool = tuple(pool)
+    picker = DecoyPicker(rng)
     by_id = {unit.id: unit for unit in pool}
     buckets: dict[int, list[Activity]] = {}
 
     for unit in targets:
         activities = typed_recall(unit)
-        best = single_best(unit, pool, rng)
-        activities.extend(best)
-        multiple = mark_all(unit, pool)
+        activities.extend(single_best(unit, pool, picker))
+        multiple = mark_all(unit, pool, picker)
         if multiple is not None:
             activities.append(multiple)
+        odd = odd_one_out(unit, pool, picker)
+        if odd is not None:
+            activities.append(odd)
         order = ordering(unit)
         if order is not None:
             activities.append(order)
         rng.shuffle(activities)
         buckets[unit.id] = activities
 
-    extras = comparisons_for(pool)
+    extras = comparisons_for(pool) + matching_for(targets, rng)
     for first_id, second_id in confusions or ():
         first, second = by_id.get(first_id), by_id.get(second_id)
         if first is None or second is None:

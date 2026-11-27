@@ -8,10 +8,12 @@ from __future__ import annotations
 import re
 
 from core.question_engine import (
+    FACET_TASK,
     MAX_SEQUENCE,
     MIN_SEQUENCE,
     ROLES,
     Unit,
+    facet_statements,
     normalize,
     reveals,
     words,
@@ -104,18 +106,6 @@ def unit_errors(unit: Unit) -> list[str]:
     errors: list[str] = []
     if not unit.statements:
         errors.append(f"Unit {unit.name!r} has no statements")
-
-    # Mark-all shows claims about this unit and claims about others; a claim
-    # that names the asked unit ticks itself, so two claims must describe it
-    # without saying its name. Without them the format cannot be offered.
-    anonymous = [
-        statement for statement in unit.askable() if not reveals(statement, unit)
-    ]
-    if len(anonymous) < 2:
-        errors.append(
-            f"Unit {unit.name!r} has {len(anonymous)} statement(s) that avoid its "
-            "own name; mark-all needs two"
-        )
 
     seen: set[str] = set()
     for statement in unit.statements:
@@ -236,10 +226,17 @@ def coverage(units: list[Unit]) -> dict:
         > len(unit.statements) / 2
         for unit in active
     )
-    # Statements that name their own unit cannot be mark-all options, because
-    # they would tick themselves. Two others are needed for the format.
+    # Statements that name their own unit cannot be options of a task item,
+    # because they would tick themselves. Two others are needed for the format.
     mark_all_ready = all(
-        len([statement for statement in unit.askable() if not reveals(statement, unit)]) >= 2
+        len(
+            [
+                statement
+                for statement in facet_statements(unit, FACET_TASK)
+                if not reveals(statement, unit)
+            ]
+        )
+        >= 2
         for unit in active
     )
 
@@ -267,8 +264,8 @@ def coverage(units: list[Unit]) -> dict:
         notes.append("No gap or abbreviation pair: typed recall is impossible.")
     if not mark_all_ready:
         notes.append(
-            "Some units have fewer than two statements that avoid their own "
-            "name: mark-all is skipped for them."
+            "Some units have fewer than two task statements that avoid their "
+            "own name: mark-all is skipped for them."
         )
     return {"checklist": checklist, "notes": notes}
 
