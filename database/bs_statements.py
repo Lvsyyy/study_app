@@ -28,10 +28,10 @@ BS = (
                     U(
                         "POST",
                         [
-                            S("Der %%Power-On Self-Test%% ist ein Selbsttest, der nach dem Einschalten des PCs durchgeführt wird.", ROLE_DEFINITION),
+                            S("Der %%POST%% ist ein Selbsttest, der nach dem Einschalten des PCs durchgeführt wird.", ROLE_DEFINITION),
                             S("Beim Hochfahren wird überprüft, ob die grundlegenden Komponenten des Gerätes funktionsfähig sind.", ROLE_TASK),
-                            S("Fehler werden häufig durch akustische oder visuelle Signale gemeldet.", ROLE_MERKMAL),
-                            S("Ein visuelles Signal kann durch eine Kontrollleuchte am Mainboard angezeigt werden.", ROLE_EXAMPLE),
+                            S("Geprüft werden unter anderem Prozessor, Cache, Arbeitsspeicher und die Grafikausgabe.", ROLE_MERKMAL),
+                            S("Der Test läuft ab, bevor der Bootloader das Betriebssystem lädt.", ROLE_MERKMAL),
                         ],
                         abbreviation="POST",
                         spelled_out="Power On Self Test",
@@ -39,7 +39,6 @@ BS = (
                     U(
                         "CPU",
                         [
-                            S("Die Funktionsfähigkeit der %%CPU%% wird während des POST überprüft.", ROLE_MERKMAL),
                             S("Der Prozessor führt alle Rechenbefehle aus, die ein Programm enthält.", ROLE_DEFINITION),
                             S("Die Recheneinheit und die Steuerung sitzen in einem gemeinsamen Baustein.", ROLE_MERKMAL),
                         ],
@@ -61,13 +60,11 @@ BS = (
                         [
                             S("Ein kleiner, sehr schneller Zwischenspeicher hält häufig benötigte Daten für den Prozessor bereit.", ROLE_DEFINITION),
                             S("Der Zwischenspeicher liegt direkt im Prozessor oder auf der Hauptplatine.", ROLE_MERKMAL),
-                            S("Der CPU-nahe Zwischenspeicher wird während des POST auf seine Funktionsfähigkeit überprüft.", ROLE_MERKMAL),
                         ],
                     ),
                     U(
                         "Arbeitsspeicher",
                         [
-                            S("Die ersten 64 Kilobyte des %%Arbeitsspeichers%% werden während des POST überprüft.", ROLE_MERKMAL),
                             S("Die Bausteine stecken in Steckplätzen auf der Hauptplatine und lassen sich austauschen.", ROLE_MERKMAL),
                             S("Gespeicherte Daten gehen beim Ausschalten verloren, weil die Bausteine keinen Strom mehr haben.", ROLE_MERKMAL),
                         ],
@@ -76,7 +73,6 @@ BS = (
                         "Grafiksystem",
                         [
                             S("Das %%Grafiksystem%% erzeugt die Bildausgabe auf dem Monitor.", ROLE_DEFINITION),
-                            S("Der Grafikspeicher und die Grafik-Ausgabe werden während des POST überprüft.", ROLE_MERKMAL),
                             S("Für die Ausgabe sorgt ein eigener Baustein mit eigenem Speicher.", ROLE_MERKMAL),
                         ],
                     ),
@@ -90,7 +86,7 @@ BS = (
                         [
                             S("Der PC wird eingeschaltet, um den Startvorgang zu beginnen.", ROLE_EXAMPLE, position=1),
                             S("Die Firmware wird geladen und übernimmt die grundlegende Hardwarekonfiguration.", ROLE_EXAMPLE, position=2),
-                            S("Der Selbsttest prüft die grundlegenden Komponenten auf ihre Funktionsfähigkeit.", ROLE_EXAMPLE, position=3),
+                            S("Der Selbsttest wird nach dem Laden der Firmware ausgeführt.", ROLE_EXAMPLE, position=3),
                             S("Die gespeicherte Grundkonfiguration wird aus dem batteriegepufferten Speicher gelesen.", ROLE_EXAMPLE, position=4),
                             S("Der Bootloader lädt das Betriebssystem und übergibt die Steuerung an dieses.", ROLE_EXAMPLE, position=5),
                             S("Der Ablauf endet, sobald das Betriebssystem vollständig geladen ist.", ROLE_PLAIN),
@@ -656,16 +652,14 @@ BS = (
                     U(
                         "VirtualBox",
                         [
-                            S("%%VirtualBox%% ist eine Virtualisierungsplattform zur Erstellung virtueller Maschinen.", ROLE_DEFINITION),
-                            S("Snapshots, Drag-and-drop und gemeinsame Ordner werden dabei unterstützt.", ROLE_MERKMAL),
+                            S("%%VirtualBox%% ist eine Virtualisierungsplattform mit Snapshots, Drag-and-drop und gemeinsamen Ordnern.", ROLE_DEFINITION),
                             S("USB-Geräte lassen sich direkt in virtuelle Maschinen einbinden.", ROLE_MERKMAL),
                         ],
                     ),
                     U(
                         "VMware",
                         [
-                            S("%%VMware%% ist eine Virtualisierungsplattform zur Erstellung virtueller Maschinen.", ROLE_DEFINITION),
-                            S("Die Player-Variante verzichtet im Vergleich zur Pro-Variante auf Snapshots.", ROLE_MERKMAL),
+                            S("%%VMware%% ist eine Virtualisierungsplattform, deren Player-Variante auf Snapshots verzichtet.", ROLE_DEFINITION),
                             S("Das zugehörige virtuelle Festplattenformat trägt die Bezeichnung VMDK.", ROLE_MERKMAL),
                         ],
                     ),
@@ -674,7 +668,7 @@ BS = (
                         [
                             S("%%Hyper-V%% ist eine Virtualisierungsplattform von Microsoft für Windows.", ROLE_DEFINITION),
                             S("Eine dynamische Arbeitsspeicherverwaltung wird für virtuelle Maschinen unterstützt.", ROLE_ADVANTAGE),
-                            S("Der Wechsel des Mauszeigers zwischen Wirt und Gast ist nicht flüssig möglich.", ROLE_DISADVANTAGE),
+                            S("Der Wechsel des Mauszeigers zwischen Host und Guest ist nicht flüssig möglich.", ROLE_DISADVANTAGE),
                         ],
                     ),
                 ),
@@ -693,17 +687,17 @@ BS = (
                     U(
                         "Shared Folders",
                         [
-                            S("%%Shared Folders%% sind gemeinsam genutzte Ordner zwischen Wirt und Gast.", ROLE_DEFINITION),
-                            S("Daten lassen sich darüber zwischen beiden Systemen austauschen.", ROLE_MERKMAL),
-                            S("Der Ordner erscheint in beiden Systemen unter einem gemeinsamen Namen.", ROLE_MERKMAL),
+                            S("%%Shared Folders%% sind Ordner des Host OS, die das Guest OS mitbenutzt.", ROLE_DEFINITION),
+                            S("Daten lassen sich darüber zwischen Host und Guest austauschen.", ROLE_MERKMAL),
+                            S("Der Ordner bleibt dabei auf dem Host OS gespeichert.", ROLE_MERKMAL),
                         ],
                     ),
                     U(
                         "Shared Clipboard",
                         [
-                            S("%%Shared Clipboard%% ist die gemeinsame Zwischenablage von Wirt und Gast.", ROLE_DEFINITION),
+                            S("%%Shared Clipboard%% ist die gemeinsame Zwischenablage von Host und Guest.", ROLE_DEFINITION),
                             S("Kopierte Inhalte stehen in beiden Systemen zur Verfügung.", ROLE_MERKMAL),
-                            S("Text lässt sich damit zwischen Wirt und Gast einfügen.", ROLE_MERKMAL),
+                            S("Text lässt sich damit zwischen Host und Guest einfügen.", ROLE_MERKMAL),
                         ],
                     ),
                 ),
@@ -723,16 +717,15 @@ BS = (
                         "Guest OS",
                         [
                             S("Das %%Guest OS%% läuft innerhalb einer virtuellen Maschine auf emulierter Hardware.", ROLE_DEFINITION),
-                            S("Die Gasterweiterungen werden innerhalb dieses Systems nachträglich nachinstalliert.", ROLE_MERKMAL),
-                            S("Das System greift über die emulierte Hardware auf den Wirt zu.", ROLE_MERKMAL),
+                            S("Die Guest Additions werden innerhalb dieses Systems nachträglich nachinstalliert.", ROLE_MERKMAL),
+                            S("Das System greift über die emulierte Hardware auf den Host zu.", ROLE_MERKMAL),
                         ],
                     ),
                     U(
                         "Gasterweiterungen",
                         [
                             S("%%Gasterweiterungen%% verbessern die Leistung und Integration einer virtuellen Maschine.", ROLE_DEFINITION),
-                            S("Die Zusatzsoftware wird innerhalb des laufenden Gast-Betriebssystems installiert.", ROLE_MERKMAL),
-                            S("Die Zusatzsoftware ermöglicht gemeinsame Ordner und eine gemeinsame Zwischenablage.", ROLE_MERKMAL),
+                            S("Die Zusatzsoftware wird innerhalb des laufenden Guest OS installiert.", ROLE_MERKMAL),
                         ],
                     ),
                 ),
@@ -743,28 +736,51 @@ BS = (
                     U(
                         "VM-Arbeitsspeicher",
                         [
-                            S("Der zugewiesene %%VM-Arbeitsspeicher%% steht dem Wirtssystem während des Betriebs nicht zur Verfügung.", ROLE_DEFINITION),
+                            S("Der zugewiesene %%VM-Arbeitsspeicher%% steht dem Host OS während des Betriebs nicht zur Verfügung.", ROLE_DEFINITION),
                             S("Die Größe wird beim Anlegen der virtuellen Maschine festgelegt.", ROLE_MERKMAL),
-                            S("Der Wert muss kleiner bleiben als der Arbeitsspeicher des Wirtsrechners.", ROLE_MERKMAL),
+                            S("Der Wert muss kleiner bleiben als der Arbeitsspeicher des Host OS.", ROLE_MERKMAL),
                         ],
                     ),
                     U(
-                        "Virtuelle Festplatte",
+                        "Feste virtuelle Festplatte",
                         [
-                            S("Eine feste %%virtuelle Festplatte%% belegt sofort den gesamten festgelegten Speicherplatz.", ROLE_DEFINITION),
-                            S("Eine dynamisch allozierte Variante wächst mit dem tatsächlichen Speicherbedarf.", ROLE_MERKMAL),
+                            S("Eine feste virtuelle Festplatte belegt sofort den gesamten festgelegten Speicherplatz.", ROLE_DEFINITION),
                             S("Die feste Variante ist etwas schneller als die dynamisch wachsende.", ROLE_ADVANTAGE),
+                        ],
+                    ),
+                    U(
+                        "Dynamisch allozierte virtuelle Festplatte",
+                        [
+                            S("Eine dynamisch allozierte virtuelle Festplatte wächst mit dem tatsächlichen Speicherbedarf.", ROLE_DEFINITION),
                             S("Bei geringerem Datenbestand wird die wachsende Variante nicht automatisch kleiner.", ROLE_DISADVANTAGE),
                         ],
                     ),
                     U(
-                        "Virtuelles Festplattenformat",
+                        "Virtual Disk Image",
                         [
                             S("Das %%Virtual Disk Image%% ist das Festplattenformat von VirtualBox.", ROLE_DEFINITION),
                             S("Alle Dateien dieses Formats tragen die Endung .vdi.", ROLE_MERKMAL),
-                            S("Virtual Machine Disk ist das Festplattenformat von VMware mit der Endung .vmdk.", ROLE_MERKMAL),
-                            S("Virtual Hard Disk ist das Festplattenformat von Hyper-V mit der Endung .vhd.", ROLE_MERKMAL),
                         ],
+                        abbreviation="VDI",
+                        spelled_out="Virtual Disk Image",
+                    ),
+                    U(
+                        "Virtual Machine Disk",
+                        [
+                            S("Das %%Virtual Machine Disk%% ist das Festplattenformat von VMware.", ROLE_DEFINITION),
+                            S("Alle Dateien dieses Formats tragen die Endung .vmdk.", ROLE_MERKMAL),
+                        ],
+                        abbreviation="VMDK",
+                        spelled_out="Virtual Machine Disk",
+                    ),
+                    U(
+                        "Virtual Hard Disk",
+                        [
+                            S("Das %%Virtual Hard Disk%% ist das Festplattenformat von Hyper-V.", ROLE_DEFINITION),
+                            S("Alle Dateien dieses Formats tragen die Endung .vhd.", ROLE_MERKMAL),
+                        ],
+                        abbreviation="VHD",
+                        spelled_out="Virtual Hard Disk",
                     ),
                 ),
             ),
@@ -776,7 +792,6 @@ BS = (
                         [
                             S("Die Datei mit der Endung .vbox enthält die Einstellungen der virtuellen Maschine.", ROLE_DEFINITION),
                             S("Die Datei mit der Endung .vbox-prev enthält eine vorherige Version der Konfiguration.", ROLE_DEFINITION),
-                            S("Die Datei mit der Endung .vdi enthält die virtuelle Festplatte des Systems.", ROLE_DEFINITION),
                         ],
                     ),
                 ),

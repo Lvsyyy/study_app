@@ -497,13 +497,18 @@ def _askable_claim(statement: Statement, unit: Unit) -> tuple[str, str] | None:
 
 
 def single_best(
-    unit: Unit, pool: tuple[Unit, ...], picker: DecoyPicker | None = None
+    unit: Unit,
+    pool: tuple[Unit, ...],
+    picker: DecoyPicker | None = None,
+    asked: set[tuple[int, int]] | None = None,
 ) -> list[Activity]:
     """'Which term is this?' — options are other real units.
 
     A definition and a task claim become two different questions, so the item
     itself says whether it asks what a thing is or what it does. Options are
-    units the sentence does not already name.
+    units the sentence does not already name. Claims already asked elsewhere
+    in the round (`asked`) are skipped, so one sentence never becomes both a
+    typed gap and the same gap with options.
     """
     picker = picker or DecoyPicker()
     others = [other for other in pool if other.id != unit.id and other.askable()]
@@ -512,10 +517,12 @@ def single_best(
 
     activities = []
     for statement in unit.askable():
-        asked = _askable_claim(statement, unit)
-        if asked is None:
+        if asked is not None and (unit.id, statement.id) in asked:
             continue
-        prompt, body = asked
+        question = _askable_claim(statement, unit)
+        if question is None:
+            continue
+        prompt, body = question
         blocked = {
             other.id
             for other in others
@@ -752,6 +759,17 @@ def matching_for(
                 ):
                     continue
                 usable.append((unit, text))
+            # Two terms with the same claim make a card with two right answers:
+            # identical texts keep only the first one.
+            unique: list[tuple[Unit, str]] = []
+            seen_texts: set[str] = set()
+            for unit, text in usable:
+                key = normalize(text)
+                if key in seen_texts:
+                    continue
+                seen_texts.add(key)
+                unique.append((unit, text))
+            usable = unique
             if len(usable) < MIN_MATCHING_PAIRS:
                 continue
             activities.append(
@@ -780,14 +798,11 @@ def matching_for(
 def _pair_text(unit: Unit, facet: str) -> str:
     """A claim that can be paired with its term without naming it."""
     for statement in facet_statements(unit, facet):
-        if (
-            facet == FACET_DEFINITION
-            and statement.gap
-            and not gap_names_unit(statement, unit)
-        ):
-            # The gap is another term, so the sentence would name this one.
+        # A gap is asked as typed recall; as a card it would be the same
+        # sentence with a blank and turn matching into a second gap item.
+        if statement.gap:
             continue
-        text = statement.blanked()
+        text = statement.text
         if any(mentions_text(text, alias) for alias in unit_aliases(unit)):
             continue
         return text
@@ -815,9 +830,17 @@ def build_round(
     by_id = {unit.id: unit for unit in pool}
     buckets: dict[int, list[Activity]] = {}
 
+    asked: set[tuple[int, int]] = set()
     for unit in targets:
         activities = typed_recall(unit)
-        activities.extend(single_best(unit, pool, picker))
+        # Typed gaps are the harder form of the same sentence; whatever they
+        # asked is not asked again with options in the same round.
+        asked.update(
+            (unit.id, activity.statement_id)
+            for activity in activities
+            if activity.statement_id is not None
+        )
+        activities.extend(single_best(unit, pool, picker, asked))
         multiple = mark_all(unit, pool, picker)
         if multiple is not None:
             activities.append(multiple)
@@ -830,8 +853,13 @@ def build_round(
         rng.shuffle(activities)
         buckets[unit.id] = activities
 
-    extras = comparisons_for(pool) + matching_for(targets, rng)
+    # A table only compares units of this round: the whole subject pool would
+    # repeat the same unrelated comparisons in every subtopic practice.
+    extras = comparisons_for(tuple(targets)) + matching_for(targets, rng)
+    target_ids = {unit.id for unit in targets}
     for first_id, second_id in confusions or ():
+        if first_id not in target_ids or second_id not in target_ids:
+            continue
         first, second = by_id.get(first_id), by_id.get(second_id)
         if first is None or second is None:
             continue

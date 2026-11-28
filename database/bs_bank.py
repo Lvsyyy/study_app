@@ -340,9 +340,9 @@ BS_INFOS = (
     ))),
     ("BS", VIRTUALISATION, "VirtualBox-Funktionen", _bullets((
         "VirtualBox unterstützt das Erstellen und Wiederherstellen von Snapshots virtueller Maschinen.",
-        "VirtualBox unterstützt Drag-and-drop zwischen Host und Gast.",
-        "VirtualBox unterstützt eine gemeinsame Zwischenablage zwischen Host und Gast.",
-        "VirtualBox unterstützt gemeinsam genutzte Ordner zwischen Host und Gast.",
+        "VirtualBox unterstützt Drag-and-drop zwischen Host und Guest.",
+        "VirtualBox unterstützt eine gemeinsame Zwischenablage zwischen Host und Guest.",
+        "VirtualBox unterstützt gemeinsam genutzte Ordner zwischen Host und Guest.",
         "VirtualBox unterstützt das Einbinden von USB-Geräten in virtuelle Maschinen.",
         "Ein Snapshot speichert den aktuellen Zustand einer virtuellen Maschine, sodass dieser Zustand später "
         "wiederhergestellt werden kann.",
@@ -387,7 +387,7 @@ BS_INFOS = (
         "Virtual Machine Disk (VMDK) ist ein virtuelles Festplattenformat von VMware.",
         "Virtual Hard Disk (VHD) ist ein virtuelles Festplattenformat von Microsoft Hyper-V.",
         "Die Datei mit der Endung .vbox enthält die Einstellungen des virtuellen PCs beziehungsweise des "
-        "Gast-Systems.",
+        "Guest OS.",
         "Die Datei mit der Endung .vbox-prev enthält eine vorherige Version der zugehörigen .vbox-Datei.",
         "Die Datei mit der Endung .vdi enthält die virtuelle Festplatte des virtuellen PCs.",
     ))),
