@@ -44,6 +44,9 @@ from ui.widgets import action_button, card, muted_label, set_state, title_label
 class QuestionPage(QWidget):
     back_requested = Signal()
     answered = Signal(bool)
+    # Emitted whenever the visible question changes, so a "Continue"
+    # affordance elsewhere can tell whether a round is still open.
+    state_changed = Signal()
 
     def __init__(self, question_repository, attempt_repository):
         super().__init__()
@@ -171,6 +174,22 @@ class QuestionPage(QWidget):
     def apply_theme(self, theme):
         self.interactive_question.apply_theme(theme)
 
+    def has_live_item(self) -> bool:
+        """True while a round is open and has a question on screen."""
+        return self.current is not None and not self._finished
+
+    def resume_detail(self) -> str:
+        """Where the round stands, for the resume button."""
+        if not self.has_live_item():
+            return ""
+        if self._generator is not None:
+            return tr("Question {number}", number=self.index + 1)
+        return tr(
+            "Question {number} of {total}",
+            number=self.index + 1,
+            total=len(self.queue),
+        )
+
     # -- rounds ------------------------------------------------------------
 
     def set_generator(self, heading, generator):
@@ -265,6 +284,7 @@ class QuestionPage(QWidget):
             if question["topic_attempts"] else tr("No attempts in this topic yet")
         )
         self._load_image(question["question_image"])
+        self.state_changed.emit()
 
     def _apply_view(self, question, question_type, template, data):
         """Show only the answer view that belongs to this question type."""
@@ -402,6 +422,7 @@ class QuestionPage(QWidget):
         self._controls_enabled(False)
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
+        self.state_changed.emit()
 
     def _show_finished(self):
         self._show_empty(tr("Round complete"))
@@ -417,6 +438,7 @@ class QuestionPage(QWidget):
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Practice again"))
         self._finished = True
+        self.state_changed.emit()
 
     # -- answers -----------------------------------------------------------
 

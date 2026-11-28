@@ -1,8 +1,9 @@
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
     QMessageBox,
+    QPushButton,
     QStackedWidget,
     QWidget,
 )
@@ -96,6 +97,16 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.sidebar)
         layout.addWidget(self.stack, 1)
 
+        # A floating resume pill over the page area: it follows the user onto
+        # every tab and returns to the round they left, at the same item.
+        self._practice_page = None
+        self._practice_subject = None
+        self.continue_button = QPushButton(self.stack)
+        self.continue_button.setProperty("primary", True)
+        self.continue_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.continue_button.clicked.connect(self.resume_practice)
+        self.continue_button.hide()
+
         self.dashboard = Dashboard(
             self.statistics_repository, self.attempt_repository, settings.theme
         )
@@ -146,6 +157,8 @@ class MainWindow(QMainWindow):
         self.statement_page.back_requested.connect(lambda: self.show_page(self._return_page))
         self.question_page.answered.connect(lambda _correct: self.session.record_question())
         self.statement_page.answered.connect(lambda _correct: self.session.record_question())
+        self.question_page.state_changed.connect(self._update_continue)
+        self.statement_page.state_changed.connect(self._update_continue)
         self.theme_changed.connect(self.dashboard.apply_theme)
         self.theme_changed.connect(self.question_page.apply_theme)
         self.theme_changed.connect(self.statement_page.apply_theme)
@@ -164,15 +177,59 @@ class MainWindow(QMainWindow):
         elif name == "SubjectMenu":
             self.stack.setCurrentWidget(self.subject_menu_page)
             self.sidebar.set_active(self._active_subject)
+            self._update_continue()
         elif name in NAV_ITEMS:
             self._return_page = name
             self.stack.setCurrentWidget(self.pages[name])
             self.sidebar.set_active(name)
             self._refresh_page(name)
+            self._update_continue()
         elif name in self.subject_names:
             self.show_subject_menu(name)
         else:
             self.show_page("Home")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "continue_button"):
+            self._position_continue()
+
+    def resume_practice(self):
+        """Return to the practice page the user left, at the same item."""
+        page = self._practice_page
+        if page is None or not page.has_live_item():
+            self._update_continue()
+            return
+        self.stack.setCurrentWidget(page)
+        self.sidebar.set_active(self._practice_subject)
+        self._update_continue()
+
+    def _update_continue(self):
+        """Show the resume pill on every page except the one it resumes."""
+        page = self._practice_page
+        if (
+            page is None
+            or not page.has_live_item()
+            or self.stack.currentWidget() is page
+        ):
+            self.continue_button.hide()
+            return
+        detail = page.resume_detail()
+        self.continue_button.setText(
+            tr("Continue · {detail}", detail=detail) if detail else tr("Continue")
+        )
+        self.continue_button.setToolTip(tr("Back to the question you were on"))
+        self._position_continue()
+        self.continue_button.show()
+        self.continue_button.raise_()
+
+    def _position_continue(self):
+        hint = self.continue_button.sizeHint()
+        width = hint.width() + 32
+        height = max(hint.height(), 34)
+        self.continue_button.setGeometry(
+            max(self.stack.width() - width - 26, 0), 20, width, height
+        )
 
     def _offer_update(self, commit):
         """Prompt once per new commit; "Later" silences that commit."""
@@ -195,6 +252,7 @@ class MainWindow(QMainWindow):
         self._return_page = "Subjects"
         self.stack.setCurrentWidget(self.math_menu_page)
         self.sidebar.set_active("Math")
+        self._update_continue()
 
     def show_subject_menu(self, subject):
         self._return_page = "Subjects"
@@ -207,6 +265,7 @@ class MainWindow(QMainWindow):
         )
         self.stack.setCurrentWidget(self.subject_menu_page)
         self.sidebar.set_active(subject)
+        self._update_continue()
 
     def _exercises_for(self, subject):
         """Exercises that are not statements (code, flowcharts, Batch, subnetting)."""
@@ -256,8 +315,18 @@ class MainWindow(QMainWindow):
     def _enter_practice(self, subject, return_page="SubjectMenu", page=None):
         """Show the practice page (or a dedicated exercise page) for a subject."""
         self._return_page = return_page
-        self.stack.setCurrentWidget(page or self.question_page)
+        target = page or self.question_page
+        self.stack.setCurrentWidget(target)
         self.sidebar.set_active(subject)
+        # Only statement rounds and question queues can be resumed; other
+        # exercises (subnetting) hold no comparable position.
+        if target in (self.statement_page, self.question_page):
+            self._practice_page = target
+            self._practice_subject = subject
+        else:
+            self._practice_page = None
+            self._practice_subject = None
+        self._update_continue()
 
     def _statement_round(
         self, subject, topic=None, subtopic=None, units=(), subtopics=()

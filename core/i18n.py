@@ -283,6 +283,9 @@ GERMAN = {
     "★  Saved": "★  Gespeichert",
     "Next  →": "Weiter  →",
     "Practice again": "Noch einmal üben",
+    "Continue": "Weiter",
+    "Continue · {detail}": "Weiter · {detail}",
+    "Back to the question you were on": "Zurück zu der Frage, bei der du warst",
     "Round complete": "Runde abgeschlossen",
     "You answered {answered} question(s): {correct} correct.": (
         "Du hast {answered} Frage(n) beantwortet: {correct} richtig."

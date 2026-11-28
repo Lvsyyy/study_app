@@ -88,6 +88,9 @@ def _safe_context(activity) -> str:
 class StatementPage(QWidget):
     back_requested = Signal()
     answered = Signal(bool)
+    # Emitted whenever the visible item changes, so a "Continue" affordance
+    # elsewhere can tell whether a round is still open and where it stands.
+    state_changed = Signal()
 
     def __init__(self, statement_repository):
         super().__init__()
@@ -198,6 +201,20 @@ class StatementPage(QWidget):
     def apply_theme(self, theme):
         self.interactive.apply_theme(theme)
 
+    def has_live_item(self) -> bool:
+        """True while a round is open and has an item on screen."""
+        return self.current is not None and not self._finished
+
+    def resume_detail(self) -> str:
+        """Where the round stands, for the resume button; never names a unit."""
+        if not self.has_live_item():
+            return ""
+        return tr(
+            "Item {number} of {total}",
+            number=self.index + 1,
+            total=len(self.queue),
+        )
+
     # -- rounds -------------------------------------------------------------
 
     def set_round(self, heading, activities, rebuild=None):
@@ -269,6 +286,7 @@ class StatementPage(QWidget):
             )
         )
         self._set_saved_button(self.repository.is_unit_saved(activity.unit_id))
+        self.state_changed.emit()
 
     def _reset_views(self):
         self.solution_panel.reset()
@@ -309,6 +327,7 @@ class StatementPage(QWidget):
         self._controls_enabled(False)
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
+        self.state_changed.emit()
 
     def _show_finished(self):
         self._show_empty(tr("Round complete"))
@@ -325,6 +344,7 @@ class StatementPage(QWidget):
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Practice again"))
         self._finished = True
+        self.state_changed.emit()
 
     # -- answers ------------------------------------------------------------
 
