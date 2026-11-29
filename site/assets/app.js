@@ -1,0 +1,748 @@
+"use strict";
+
+/* The Information page of Study App as a static document.
+ *
+ * The body parser mirrors ui/info_page.py: blank lines become gaps, "•" lines
+ * bullets, "term = value" pairs, numbered or sequence-marked lines steps,
+ * short "Heading:" lines eyebrows, everything else a paragraph. Routing uses
+ * the hash so any section can be linked and reloaded. */
+
+const OFFSET = 76;
+const RAIL_KEY = "studyapp.info.railCollapsed";
+const BULLET = /^[•\-*]\s+/;
+const NUMBERED = /^\d+[.)]\s+/;
+const DEFINITION = /^(.{2,48}?)\s=\s(.+)$/;
+const SEQUENCE =
+  /(?<![\w-])(zuerst|zunächst|anschließend|danach|schließlich|zum schluss|als nächstes|erste|zweite|dritte|vierte|fünfte)(?![\w-])/i;
+
+const ui = {
+  toc: document.getElementById("toc"),
+  document: document.getElementById("document"),
+  crumbs: document.getElementById("crumbs"),
+  counter: document.getElementById("counter"),
+  progress: document.getElementById("progressFill"),
+  strip: document.getElementById("railStrip"),
+  scrim: document.getElementById("scrim"),
+  mobileToggle: document.getElementById("mobileToggle"),
+  collapseRail: document.getElementById("collapseRail"),
+};
+
+const state = {
+  subjects: [],
+  subjectByName: new Map(),
+  routeKey: null,
+  spy: [],
+  activeIndex: -1,
+  activeLink: null,
+  crumbLeaf: null,
+  links: new Map(),
+  subjectNodes: new Map(),
+  topicNodes: new Map(),
+  positions: new Map(),
+  stripButtons: [],
+  navPrev: null,
+  navNext: null,
+  collapsed: false,
+};
+
+// -- small helpers ----------------------------------------------------------
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function pad(number) {
+  return String(number).padStart(2, "0");
+}
+
+function sectionCount(count) {
+  return `${count} ${count === 1 ? "section" : "sections"}`;
+}
+
+function routeHref(parts) {
+  return "#/" + parts.map(encodeURIComponent).join("/");
+}
+
+function keyOf(subject, topic, heading) {
+  return [subject, topic, heading].join("\u0000");
+}
+
+function parseRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  if (!raw) return [];
+  return raw.split("/").map((part) => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return part;
+    }
+  });
+}
+
+function isMobile() {
+  return window.matchMedia("(max-width: 900px)").matches;
+}
+
+// -- rail -------------------------------------------------------------------
+
+function badge(text) {
+  return el("span", "toc-count", text);
+}
+
+function buildToc() {
+  ui.toc.replaceChildren();
+
+  const all = el("button", "toc-row toc-all");
+  all.type = "button";
+  all.append(el("span", "toc-label", "All topics"));
+  all.append(badge(String(state.subjects.reduce((n, s) => n + s.topics.length, 0))));
+  all.addEventListener("click", () => goTo(["all"]));
+  ui.toc.append(all);
+
+  for (const subject of state.subjects) {
+    const block = el("div", "toc-subject");
+    const button = el("button", "toc-row toc-subject-btn");
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+
+    const chevron = el("span", "chev", subject.topics.length ? "▸" : "");
+    button.append(chevron, el("span", "toc-label", subject.name));
+    if (subject.sections) button.append(badge(String(subject.sections)));
+
+    const topics = el("div", "toc-topics");
+    topics.hidden = true;
+    const node = { button, topics, chevron, open: false };
+    state.subjectNodes.set(subject.name, node);
+
+    button.addEventListener("click", () => {
+      if (!subject.topics.length) {
+        goTo([subject.name]);
+        return;
+      }
+      setSubjectOpen(subject.name, !node.open);
+    });
+
+    for (const topic of subject.topics) {
+      const topicBlock = el("div", "toc-topic");
+      const topicButton = el("button", "toc-row toc-topic-btn");
+      topicButton.type = "button";
+      topicButton.setAttribute("aria-expanded", "false");
+      topicButton.append(
+        el("span", "chev", "▸"),
+        el("span", "toc-label", topic.name),
+        badge(String(topic.sections.length)),
+      );
+
+      const sections = el("div", "toc-sections");
+      sections.hidden = true;
+      const topicNode = {
+        button: topicButton,
+        sections,
+        chevron: topicButton.firstChild,
+        open: false,
+        subject: subject.name,
+        topic: topic.name,
+      };
+      state.topicNodes.set(keyOf(subject.name, topic.name, ""), topicNode);
+
+      topicButton.addEventListener("click", () => {
+        goTo([subject.name, topic.name]);
+        setTopicOpen(subject.name, topic.name, true, false);
+      });
+
+      for (const section of topic.sections) {
+        const link = el("a", "toc-section", section.heading);
+        link.href = routeHref([subject.name, topic.name, section.heading]);
+        link.dataset.key = keyOf(subject.name, topic.name, section.heading);
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          goTo([subject.name, topic.name, section.heading]);
+        });
+        state.links.set(link.dataset.key, link);
+        sections.append(link);
+      }
+
+      topicBlock.append(topicButton, sections);
+      topics.append(topicBlock);
+    }
+
+    block.append(button, topics);
+    ui.toc.append(block);
+  }
+}
+
+function setSubjectOpen(name, open) {
+  const node = state.subjectNodes.get(name);
+  if (!node) return;
+  node.open = open;
+  node.topics.hidden = !open;
+  node.button.setAttribute("aria-expanded", String(open));
+  node.chevron.textContent = open ? "▾" : "▸";
+}
+
+function setTopicOpen(subject, topic, open, navigate = false) {
+  const node = state.topicNodes.get(keyOf(subject, topic, ""));
+  if (!node) return;
+  if (navigate) goTo([subject, topic]);
+  node.open = open;
+  node.sections.hidden = !open;
+  node.button.setAttribute("aria-expanded", String(open));
+  node.chevron.textContent = open ? "▾" : "▸";
+  if (open) setSubjectOpen(subject, true);
+}
+
+function revealInToc(link) {
+  const box = ui.toc.getBoundingClientRect();
+  const rect = link.getBoundingClientRect();
+  if (rect.top < box.top + 8) {
+    ui.toc.scrollTop += rect.top - box.top - 8;
+  } else if (rect.bottom > box.bottom - 8) {
+    ui.toc.scrollTop += rect.bottom - box.bottom + 8;
+  }
+}
+
+function buildStrip() {
+  ui.strip.replaceChildren();
+  state.stripButtons = [];
+
+  const expand = el("button", "rail-toggle strip-expand", "›");
+  expand.type = "button";
+  expand.title = "Expand contents";
+  expand.setAttribute("aria-label", "Expand contents");
+  expand.addEventListener("click", () => setCollapsed(false));
+  ui.strip.append(expand);
+
+  const entries = state.spy.length
+    ? state.spy.map((entry, index) => ({
+        label: entry.heading,
+        jump: () => scrollToIndex(index),
+      }))
+    : state.subjects
+        .filter((subject) => subject.topics.length)
+        .map((subject) => ({
+          label: subject.name,
+          jump: () =>
+            goTo([subject.name, subject.topics[0].name]),
+        }));
+
+  for (const [index, entry] of entries.entries()) {
+    const button = el("button", "strip-item", pad(index + 1));
+    button.type = "button";
+    button.title = entry.label;
+    button.setAttribute("aria-label", entry.label);
+    button.addEventListener("click", entry.jump);
+    ui.strip.append(button);
+    state.stripButtons.push(button);
+  }
+  markStrip();
+}
+
+function markStrip() {
+  const active = state.spy.length ? state.activeIndex : -1;
+  state.stripButtons.forEach((button, index) => {
+    button.classList.toggle("active", index === active);
+    if (index === active && state.collapsed) {
+      button.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
+function setCollapsed(collapsed) {
+  state.collapsed = collapsed;
+  document.body.classList.toggle("rail-collapsed", collapsed);
+  try {
+    localStorage.setItem(RAIL_KEY, collapsed ? "1" : "0");
+  } catch {
+    /* Storage can be unavailable; collapsing still works for this visit. */
+  }
+  buildStrip();
+}
+
+function setNav(open) {
+  document.body.classList.toggle("nav-open", open);
+  ui.mobileToggle.setAttribute("aria-expanded", String(open));
+  ui.mobileToggle.setAttribute("aria-label", open ? "Close contents" : "Open contents");
+}
+
+function closeNav() {
+  if (document.body.classList.contains("nav-open")) setNav(false);
+}
+
+// -- document rendering -----------------------------------------------------
+
+function definitionRow(term, value) {
+  const row = el("div", "def");
+  row.append(el("span", "term", term), el("span", "value", value));
+  return row;
+}
+
+function bulletRow(text) {
+  const row = el("div", "bullet");
+  row.append(el("span", "dot", "•"), el("p", "row-text", text));
+  return row;
+}
+
+function stepRow(number, text) {
+  const row = el("div", "step");
+  row.append(el("span", "step-no", String(number)), el("p", "row-text", text));
+  return row;
+}
+
+function labelRow(text) {
+  return el("p", "label", text);
+}
+
+function bodyNodes(text) {
+  const fragment = document.createDocumentFragment();
+  let step = 0;
+
+  for (const raw of (text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      step = 0;
+      fragment.append(el("div", "gap"));
+      continue;
+    }
+
+    const bullet = BULLET.test(line);
+    const content = bullet ? line.replace(BULLET, "") : line;
+    const definition = DEFINITION.exec(content);
+    if (definition) {
+      step = 0;
+      fragment.append(
+        definitionRow(definition[1].trim(), definition[2].trim()),
+      );
+      continue;
+    }
+    if (bullet) {
+      step = 0;
+      fragment.append(bulletRow(content));
+      continue;
+    }
+    if (NUMBERED.test(line) || SEQUENCE.test(line)) {
+      step += 1;
+      fragment.append(stepRow(step, line.replace(NUMBERED, "")));
+      continue;
+    }
+    if (line.endsWith(":") && line.split(/\s+/).length <= 5) {
+      step = 0;
+      fragment.append(labelRow(line.slice(0, -1)));
+      continue;
+    }
+    step = 0;
+    fragment.append(el("p", "row-text", line));
+  }
+
+  return fragment;
+}
+
+function sectionBlock(subject, topic, number, section) {
+  const block = el("section", "section");
+  block.id = `sec-${number}`;
+
+  const gutter = el("div", "gutter");
+  gutter.append(el("span", "sec-no", pad(number)));
+
+  const content = el("div", "section-content");
+  content.append(el("h3", "entry", section.heading), bodyNodes(section.body));
+
+  block.append(gutter, content);
+  state.spy.push({
+    el: block,
+    heading: section.heading,
+    key: keyOf(subject, topic, section.heading),
+  });
+  return block;
+}
+
+function docHead(title, lede) {
+  const head = el("header", "doc-head");
+  head.append(el("h1", "title", title));
+  if (lede) head.append(el("p", "lede", lede));
+  return head;
+}
+
+function setCrumbs(parts) {
+  ui.crumbs.replaceChildren();
+  state.crumbLeaf = null;
+
+  parts.forEach((part, index) => {
+    if (index) ui.crumbs.append(el("span", "crumb-sep", "›"));
+    if (part.href) {
+      const link = el("a", null, part.text);
+      link.href = part.href;
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (part.route) goTo(part.route);
+      });
+      ui.crumbs.append(link);
+    } else {
+      const leaf = el("span", "crumb-leaf", part.text);
+      ui.crumbs.append(leaf);
+      state.crumbLeaf = leaf;
+    }
+  });
+}
+
+function sectionFooter() {
+  const nav = el("nav", "section-nav");
+  nav.setAttribute("aria-label", "Sections");
+
+  const previous = el("button", "nav-btn", "←  Previous section");
+  previous.type = "button";
+  previous.addEventListener("click", () => scrollToIndex(state.activeIndex - 1));
+
+  const next = el("button", "nav-btn", "Next section  →");
+  next.type = "button";
+  next.addEventListener("click", () => scrollToIndex(state.activeIndex + 1));
+
+  state.navPrev = previous;
+  state.navNext = next;
+  nav.append(previous, next);
+  return nav;
+}
+
+function renderOverview() {
+  ui.document.append(docHead("Information", "Pick a topic on the left"));
+
+  const list = el("div", "subject-list");
+  for (const subject of state.subjects) {
+    if (!subject.topics.length) continue;
+    const link = el("a", "subject-link");
+    link.href = routeHref([subject.name, subject.topics[0].name]);
+    link.append(
+      el("span", "subject-name", subject.name),
+      el("span", "subject-count", sectionCount(subject.sections)),
+    );
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      goTo([subject.name, subject.topics[0].name]);
+    });
+    list.append(link);
+  }
+  ui.document.append(list);
+
+  setCrumbs([{ text: "Information" }]);
+  document.title = "Information · Study App";
+}
+
+function renderEmpty(subject, topic) {
+  const title = topic || subject;
+  ui.document.append(
+    docHead(
+      title,
+      topic
+        ? "No information for this topic yet."
+        : "No information for this subject yet.",
+    ),
+  );
+
+  const crumbs = [{ text: "Information", href: "#/", route: [] }];
+  if (topic) {
+    crumbs.push({
+      text: subject,
+      href: routeHref([subject]),
+      route: [subject],
+    });
+    crumbs.push({ text: topic });
+  } else {
+    crumbs.push({ text: subject });
+  }
+  setCrumbs(crumbs);
+  document.title = `${title} · Study App`;
+}
+
+function renderTopic(subject, topic, anchor) {
+  const first = subject.topics[0];
+  const head = el("header", "doc-head topic-head");
+  head.append(el("div", "eyebrow", subject.name.toUpperCase()));
+  head.append(el("h1", "title", topic.name));
+  head.append(el("p", "lede", sectionCount(topic.sections.length)));
+  ui.document.append(head);
+
+  topic.sections.forEach((section, index) => {
+    ui.document.append(
+      sectionBlock(subject.name, topic.name, index + 1, section),
+    );
+  });
+  ui.document.append(sectionFooter());
+
+  setCrumbs([
+    { text: "Information", href: "#/", route: [] },
+    {
+      text: subject.name,
+      href: routeHref([subject.name, first.name]),
+      route: [subject.name, first.name],
+    },
+    { text: topic.name },
+  ]);
+  document.title = `${topic.name} · ${subject.name} · Study App`;
+
+  setSubjectOpen(subject.name, true);
+  setTopicOpen(subject.name, topic.name, true);
+  if (anchor) scrollToHash(anchor);
+}
+
+function renderAll() {
+  const head = el("header", "doc-head");
+  head.append(el("h1", "title", "All topics"));
+  head.append(el("p", "lede", "Every subject and topic in one document"));
+  ui.document.append(head);
+
+  for (const subject of state.subjects) {
+    if (!subject.topics.length) continue;
+
+    const subjectHead = el("header", "subject-head");
+    subjectHead.append(el("h2", "subtitle", subject.name));
+    const count = subject.topics.reduce((n, t) => n + t.sections.length, 0);
+    subjectHead.append(el("p", "lede", sectionCount(count)));
+    ui.document.append(subjectHead);
+
+    for (const topic of subject.topics) {
+      const topicHead = el("div", "topic-heading");
+      topicHead.append(el("h3", "entry", topic.name));
+      topicHead.append(el("p", "lede", sectionCount(topic.sections.length)));
+      ui.document.append(topicHead);
+
+      topic.sections.forEach((section, index) => {
+        ui.document.append(
+          sectionBlock(subject.name, topic.name, index + 1, section),
+        );
+      });
+    }
+  }
+
+  setCrumbs([
+    { text: "Information", href: "#/", route: [] },
+    { text: "All topics" },
+  ]);
+  document.title = `All topics · Study App`;
+}
+
+// -- scrolling --------------------------------------------------------------
+
+function scrollToIndex(index) {
+  const entry = state.spy[index];
+  if (!entry) return;
+  const top = entry.el.getBoundingClientRect().top + window.scrollY - OFFSET;
+  // "instant" overrides the stylesheet's smooth scrolling: the app jumps to a
+  // section and the active marker must be computed after that jump, not mid-way.
+  window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+}
+
+function scrollToHash(heading) {
+  const entry = state.spy.find((item) => item.heading === heading);
+  if (entry) scrollToIndex(state.spy.indexOf(entry));
+}
+
+function updateNavButtons() {
+  if (state.navPrev) state.navPrev.disabled = state.activeIndex <= 0;
+  if (state.navNext) {
+    state.navNext.disabled =
+      state.activeIndex < 0 || state.activeIndex >= state.spy.length - 1;
+  }
+}
+
+function setActive(index) {
+  if (index === state.activeIndex) return;
+  state.activeIndex = index;
+
+  state.spy.forEach((entry, position) => {
+    entry.el.classList.toggle("is-active", position === index);
+  });
+
+  if (state.activeLink) state.activeLink.classList.remove("active");
+  const entry = state.spy[index];
+  if (entry) {
+    const link = state.links.get(entry.key);
+    if (link) {
+      link.classList.add("active");
+      state.activeLink = link;
+      revealInToc(link);
+    }
+    if (state.crumbLeaf) state.crumbLeaf.textContent = entry.heading;
+  }
+
+  ui.counter.textContent = state.spy.length
+    ? `${pad(index + 1)} / ${pad(state.spy.length)}`
+    : "";
+  markStrip();
+  updateNavButtons();
+}
+
+function updateActive() {
+  if (!state.spy.length) {
+    ui.counter.textContent = "";
+    ui.progress.style.width = "0%";
+    return;
+  }
+
+  // A few pixels of tolerance keep the section that was scrolled to active,
+  // even when the browser rounds its fractional offset.
+  const line = window.scrollY + OFFSET + 4;
+  let index = 0;
+  state.spy.forEach((entry, position) => {
+    const top = entry.el.getBoundingClientRect().top + window.scrollY;
+    if (top <= line) index = position;
+  });
+
+  // At the very bottom the last section should read as active even when it is
+  // too short to reach the reading line. A page that cannot scroll at all has
+  // no bottom to be at, so it keeps its first section active.
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const bottom = window.scrollY + window.innerHeight;
+  if (max > 0 && bottom >= document.documentElement.scrollHeight - 2) {
+    index = state.spy.length - 1;
+  }
+
+  setActive(index);
+  ui.progress.style.width = `${max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0}%`;
+}
+
+// -- routing ----------------------------------------------------------------
+
+function goTo(parts) {
+  const href = routeHref(parts);
+  closeNav();
+  if (window.location.hash === href) {
+    render();
+  } else {
+    window.location.hash = href;
+  }
+}
+
+function prepare(data) {
+  state.subjects = (data.subjects || []).map((subject) => {
+    const topics = subject.topics || [];
+    return {
+      name: subject.name,
+      topics,
+      sections: topics.reduce((n, t) => n + (t.sections || []).length, 0),
+    };
+  });
+  state.subjectByName = new Map(
+    state.subjects.map((subject) => [subject.name, subject]),
+  );
+}
+
+function render() {
+  if (!state.subjects.length) return;
+
+  const parts = parseRoute();
+  const routeKey = parts.join("/");
+  if (state.routeKey !== null) {
+    state.positions.set(state.routeKey, window.scrollY);
+  }
+  state.routeKey = routeKey;
+
+  state.spy = [];
+  state.activeIndex = -1;
+  state.activeLink = null;
+  ui.document.replaceChildren();
+
+  const [subjectName, topicName, heading] = parts;
+
+  if (subjectName === "all") {
+    renderAll();
+  } else if (!subjectName) {
+    renderOverview();
+  } else {
+    const subject = state.subjectByName.get(subjectName);
+    if (!subject) {
+      state.routeKey = "";
+      renderOverview();
+    } else if (!subject.topics.length) {
+      renderEmpty(subject.name, null);
+    } else {
+      const topic =
+        subject.topics.find((item) => item.name === topicName) ||
+        subject.topics[0];
+      renderTopic(subject, topic, heading);
+    }
+  }
+
+  buildStrip();
+  updateNavButtons();
+
+  const saved = state.positions.get(routeKey);
+  requestAnimationFrame(() => {
+    if (!heading) {
+      window.scrollTo({ top: saved || 0, behavior: "instant" });
+    }
+    updateActive();
+  });
+}
+
+// -- boot -------------------------------------------------------------------
+
+async function boot() {
+  try {
+    const response = await fetch("data/info.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    prepare(await response.json());
+  } catch (error) {
+    ui.document.append(
+      docHead("Information", "Could not load the study information."),
+    );
+    ui.document.append(
+      el(
+        "p",
+        "row-text",
+        "The data file is missing or unreadable. Run tools/export_site_data.py " +
+          "and serve the site directory. (" +
+          error +
+          ")",
+      ),
+    );
+    return;
+  }
+
+  buildToc();
+
+  try {
+    setCollapsed(localStorage.getItem(RAIL_KEY) === "1");
+  } catch {
+    setCollapsed(false);
+  }
+
+  ui.collapseRail.addEventListener("click", () => {
+    if (isMobile()) setNav(false);
+    else setCollapsed(true);
+  });
+
+  ui.mobileToggle.addEventListener("click", () => {
+    setNav(!document.body.classList.contains("nav-open"));
+  });
+
+  ui.scrim.addEventListener("click", () => setNav(false));
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setNav(false);
+  });
+
+  window.addEventListener("hashchange", render);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (state.routeKey !== null) {
+        state.positions.set(state.routeKey, window.scrollY);
+      }
+      if (!state.framePending) {
+        state.framePending = true;
+        requestAnimationFrame(() => {
+          state.framePending = false;
+          updateActive();
+        });
+      }
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", updateActive, { passive: true });
+
+  render();
+}
+
+boot();

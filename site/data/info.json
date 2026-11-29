@@ -1,0 +1,414 @@
+{
+  "subjects": [
+    {
+      "name": "AE",
+      "topics": []
+    },
+    {
+      "name": "BS",
+      "topics": [
+        {
+          "name": "Festplatten",
+          "sections": [
+            {
+              "heading": "Aufbau einer Festplatte",
+              "body": "• Eine Festplatte besteht aus mehreren mechanischen und elektronischen Komponenten.\n• Zu den Komponenten einer Festplatte gehören die Platter und die Spindel.\n• Zu den Komponenten einer Festplatte gehören der Aktorarm und die Schreib-/Leseköpfe.\n• Zu den Komponenten einer Festplatte gehören der Aktor und die Aktorachse.\n• Zu den Komponenten einer Festplatte gehören die Schnittstelle, das Jumperfeld und die Stromversorgung."
+            },
+            {
+              "heading": "Spuren, Sektoren, Zylinder und Köpfe",
+              "body": "• Spuren sind schmale, ringförmige Streifen auf jeder Plattenseite einer Festplatte.\n• Die Spur 0 befindet sich immer am äußeren Rand der Platte.\n• Die Spur mit der höchsten Nummer befindet sich an der Achse der Platte.\n• Jede Spur einer Festplatte ist in Abschnitte unterteilt, in denen später Daten gespeichert werden.\n• Diese Abschnitte werden als Sektoren beziehungsweise Blöcke bezeichnet.\n• Ein Zylinder besteht aus den Spuren aller Plattenseiten, die jeweils dieselbe Spurnummer besitzen.\n• Zum Zylinder 0 gehören die Spuren 0 auf den Ober- und Unterseiten aller vorhandenen Platten.\n• Die Elektronik des Laufwerks wählt einen Schreib-/Lesekopf aus und interagiert nur mit diesem ausgewählten Kopf.\n• Alle anderen Tracks des jeweiligen Zylinders werden währenddessen ignoriert."
+            },
+            {
+              "heading": "Cluster",
+              "body": "• Ein oder mehrere Sektoren werden zu sogenannten Clustern zusammengefasst.\n• Ein Cluster ist der kleinste Speicherbereich, der von einem Dateisystem genutzt werden kann.\n• Cluster sind Verbünde aus mehreren Sektoren mit einer festgelegten Größe.\n• Moderne Betriebssysteme verwenden beispielsweise Clustergrößen von 4 oder 8 kB.\n• Cluster bilden die kleinste Zuordnungseinheit eines Dateisystems."
+            },
+            {
+              "heading": "Zugriffszeit und Festplattengeschwindigkeit",
+              "body": "• Festplatten bestehen aus beweglichen Teilen, deren Geschwindigkeit durch physikalische und materielle Grenzen eingeschränkt wird.\n• Diese physikalischen und materiellen Grenzen müssen bei der Leistungssteigerung einer Festplatte berücksichtigt werden.\n• Die Suchzeit (Average Seek Time) beeinflusst die Zugriffszeit einer Festplatte.\n• Die Zugriffsverzögerung durch Umdrehung (Average Rotational Latency Time) beeinflusst ebenfalls die Zugriffszeit einer Festplatte.\n• Die Suchzeit beschreibt die Zeit, die der Schwungarm benötigt, um die gewünschte Spur zu erreichen.\n• Die Zugriffsverzögerung durch Umdrehung beschreibt die Wartezeit, bis der Schreib-/Lesekopf den gewünschten Block erreicht.\n• Die Zugriffsverzögerung durch Umdrehung hängt ausschließlich von der Drehgeschwindigkeit der Scheiben ab."
+            },
+            {
+              "heading": "Kapazitätsberechnung",
+              "body": "• Zur Berechnung der Kapazität einer Scheibe werden alle relevanten Werte außer der Anzahl der Köpfe miteinander multipliziert.\n• Anschließend wird das Ergebnis mit 512 Byte pro Sektor multipliziert.\n• Die Größe einer Spur wird berechnet, indem die 63 Sektoren pro Spur mit 512 Byte pro Sektor multipliziert werden.\n• Zur Berechnung der Gesamtkapazität werden alle relevanten Werte einschließlich der Anzahl der Köpfe miteinander multipliziert.\n• Die Anzahl der Sektoren wird dabei mit jeweils 512 Byte pro Sektor berücksichtigt."
+            }
+          ]
+        },
+        {
+          "name": "Bootvorgang",
+          "sections": [
+            {
+              "heading": "POST",
+              "body": "• Der Power-On Self-Test (POST) ist ein Selbsttest, der nach dem Einschalten des PCs durchgeführt wird.\n• Beim Hochfahren wird überprüft, ob die grundlegenden Komponenten des Gerätes funktionsfähig sind."
+            },
+            {
+              "heading": "Ablauf des POST",
+              "body": "• Die Funktionsfähigkeit der CPU wird während des POST überprüft.\n• CPU-nahe Bausteine werden während des POST auf ihre Funktionsfähigkeit überprüft.\n• Das CMOS-RAM wird während des POST auf seine Funktionsfähigkeit überprüft.\n• Der CPU-nahe Cache-Speicher wird während des POST auf seine Funktionsfähigkeit überprüft.\n• Die ersten 64 Kilobyte des Arbeitsspeichers werden während des POST überprüft.\n• Der Grafikspeicher und die Grafik-Ausgabe werden während des POST überprüft."
+            },
+            {
+              "heading": "Fehlererkennung und Fehlermeldungen",
+              "body": "• Fehler werden häufig durch akustische oder visuelle Signale gemeldet.\n• Ein visuelles Signal kann beispielsweise durch eine Kontrollleuchte am Mainboard angezeigt werden.\n• Wenn das Grafiksystem bereits überprüft wurde, können Fehlermeldungen auf dem Bildschirm angezeigt werden."
+            },
+            {
+              "heading": "Ablauf des Bootvorgangs",
+              "body": "• Zuerst wird der PC eingeschaltet, um den Bootvorgang zu starten.\n• Anschließend wird das BIOS geladen.\n• Danach wird der Selbsttest (POST) durchgeführt.\n• Wenn die Hardware nicht funktionsfähig ist, wird eine Fehlermeldung ausgegeben.\n• Nach einer Fehlermeldung (Hardware) wird eine Fehlerbeseitigung durchgeführt und der PC ausgeschaltet.\n• Wenn die Hardware funktionsfähig ist, wird das CMOS gelesen.\n• Anschließend wird die Grundkonfiguration der Komponenten eingelesen.\n• Danach wird überprüft, ob ein Betriebssystem vorhanden ist.\n• Wenn kein Betriebssystem vorhanden ist, wird eine Fehlermeldung ausgegeben.\n• Nach einer Fehlermeldung (kein Betriebssystem) wird eine Fehlerbeseitigung durchgeführt und der PC ausgeschaltet.\n• Wenn ein Betriebssystem vorhanden ist, wird dieses gestartet.\n• Der Bootvorgang endet, sobald das Betriebssystem vollständig geladen wurde."
+            },
+            {
+              "heading": "Abkürzungen",
+              "body": "• BIOS = Basic Input/Output System\n• CMOS = Complementary Metal Oxide Semiconductor\n• CPU = Central Processing Unit\n• POST = Power On Self Test"
+            }
+          ]
+        },
+        {
+          "name": "BIOS-Update",
+          "sections": [
+            {
+              "heading": "BIOS-Version identifizieren",
+              "body": "• Die installierte BIOS-Version kann unter Windows über die Systeminformationen mit dem Befehl MsInfo32 identifiziert werden."
+            },
+            {
+              "heading": "Vorbereitung und Durchführung",
+              "body": "• Zuerst müssen das Mainboard und die installierte BIOS- beziehungsweise UEFI-Version identifiziert werden.\n• Anschließend müssen die passenden Update-Dateien gefunden und heruntergeladen werden.\n• Vor dem BIOS-Update sollte ein Datenbackup wichtiger Dateien erstellt werden.\n• Danach muss die geeignete Update-Methode ausgewählt werden.\n• Mögliche Update-Methoden sind Windows, das Flash-Menü des BIOS oder DOS bei älteren Hauptplatinen.\n• Vor dem Update muss das BIOS vorbereitet und gegebenenfalls der Schreibschutz deaktiviert werden.\n• Vor dem Update sollten die BIOS-Einstellungen gespeichert werden.\n• Anschließend wird das BIOS-Update durchgeführt.\n• Nach dem Update wird das CMOS gelöscht und die Stromversorgung getrennt.\n• Bei Problemen kann versucht werden, das alte BIOS wiederherzustellen."
+            },
+            {
+              "heading": "Backup und Wiederherstellung",
+              "body": "• Ein Datenbackup sollte erstellt werden, wenn wichtige Daten vorhanden sind, die nicht verloren gehen dürfen.\n• Nach einem fehlgeschlagenen BIOS-Update kann es passieren, dass der PC nicht mehr funktioniert.\n• Mit einem vorhandenen Datenbackup ist ein sofortiger Zugriff auf die gesicherten Daten möglich, beispielsweise über die Festplatte."
+            },
+            {
+              "heading": "Update-Methoden",
+              "body": "• Ein BIOS-Update kann direkt über Windows durchgeführt werden.\n• Ein BIOS-Update kann direkt über das UEFI durchgeführt werden.\n• Ein BIOS-Update kann unter DOS durchgeführt werden."
+            }
+          ]
+        },
+        {
+          "name": "BIOS und UEFI",
+          "sections": [
+            {
+              "heading": "Speicherstrukturen",
+              "body": "• Das BIOS verwendet den Master Boot Record (MBR) als Speicherstruktur für die Partitionierung.\n• UEFI verwendet die GUID Partition Table (GPT) als Speicherstruktur für die Partitionierung."
+            },
+            {
+              "heading": "BIOS und UEFI Grundlagen",
+              "body": "• BIOS steht für Basic Input/Output System und ermöglicht die Steuerung der Eingaben und Ausgaben des Systems.\n• UEFI steht für Unified Extensible Firmware Interface und stellt eine erweiterbare Firmware-Schnittstelle mit grafischer Bedienoberfläche bereit.\n• BIOS und UEFI bereiten die Hardware für den Start des Betriebssystems vor.\n• BIOS und UEFI übernehmen die grundlegende Hardwarekonfiguration vor dem Start des Betriebssystems."
+            },
+            {
+              "heading": "Aufgaben beim Booten",
+              "body": "• BIOS und UEFI führen den POST zur Überprüfung der grundlegenden Hardwarekomponenten durch.\n• BIOS und UEFI initialisieren die Hardwarekomponenten während des Bootvorgangs.\n• BIOS und UEFI laden den Bootloader, damit das Betriebssystem gestartet werden kann.\n• BIOS und UEFI übernehmen die Systemkonfiguration während des Bootvorgangs."
+            },
+            {
+              "heading": "BIOS vs. UEFI",
+              "body": "• UEFI bietet mit Secure Boot eine zusätzliche Sicherheitsfunktion für den Startvorgang.\n• UEFI bietet bessere Sicherheitsmöglichkeiten gegenüber dem klassischen BIOS.\n• UEFI ermöglicht schnellere Bootzeiten gegenüber dem klassischen BIOS.\n• UEFI bietet eine umfangreichere Unterstützung moderner Hardware.\n• UEFI bietet eine bessere Kompatibilität mit modernen Systemen.\n• EFI war ursprünglich eine herstellerspezifische Firmware-Schnittstelle für die 64-Bit-Itanium-Architektur.\n• UEFI ist eine standardisierte Weiterentwicklung der EFI-Spezifikation."
+            },
+            {
+              "heading": "Secure Boot",
+              "body": "• Secure Boot überprüft digitale Signaturen, um sicherzustellen, dass nur vertrauenswürdige Software gestartet wird.\n• Veraltete Firmware kann Probleme mit der Unterstützung von Secure Boot verursachen."
+            },
+            {
+              "heading": "Bootreihenfolge",
+              "body": "• Die Bootreihenfolge kann im Boot Priority Menü des BIOS beziehungsweise UEFI verändert werden."
+            },
+            {
+              "heading": "Abkürzungen",
+              "body": "• MBR = Master Boot Record\n• GPT = GUID Partition Table\n• UEFI = Unified Extensible Firmware Interface\n• EFI = Extensible Firmware Interface"
+            }
+          ]
+        },
+        {
+          "name": "Dateisysteme",
+          "sections": [
+            {
+              "heading": "Grundlagen",
+              "body": "• Dateisysteme ermöglichen das sinnvolle Ablegen und Ordnen von Dateien auf einem Speichermedium.\n• Dateisysteme setzen die Speicherung von Nullen und Einsen in eine strukturierte Verwaltung von Dateien und Dateinamen um.\n• Die beiden wichtigsten Dateisysteme in der Windows-Welt sind NTFS und FAT."
+            },
+            {
+              "heading": "NTFS und FAT",
+              "body": "• NTFS unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von bis zu 16 TByte.\n• FAT unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von 4 GB.\n• NTFS unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 256 TByte.\n• FAT unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 32 GB."
+            },
+            {
+              "heading": "Speicherplatz und Cluster",
+              "body": "• FAT verwendet teilweise größere Cluster als NTFS, wodurch kleine Dateien mehr Speicherplatz belegen können.\n• Bei FAT wird immer ein vollständiger Cluster für eine Datei belegt, auch wenn die Datei kleiner als der Cluster ist."
+            },
+            {
+              "heading": "Dateiattribute und Sicherheit",
+              "body": "• Der PC verwendet NTFS, da die Information über die Herkunft einer Datei zu den Dateiattributen gehört.\n• NTFS ermöglicht die Verschlüsselung von Dateien mithilfe des Encrypting File System (EFS).\n• NTFS ermöglicht die Einstellung von Zugriffsrechten für bestimmte Benutzer und Benutzergruppen."
+            },
+            {
+              "heading": "Abkürzungen",
+              "body": "• NTFS = New Technology File System\n• FAT = File Allocation Table\n• EFS = Encrypting File System"
+            }
+          ]
+        },
+        {
+          "name": "NTFS-Struktur",
+          "sections": [
+            {
+              "heading": "Wiederherstellung gelöschter Dateien",
+              "body": "• Gelöschte Dateien werden häufig nur als gelöscht markiert und bleiben so lange vorhanden, bis ihre Speicherbereiche überschrieben werden."
+            },
+            {
+              "heading": "Master File Table (MFT)",
+              "body": "• Die Master File Table enthält Einträge zu Dateien und deren zugehörigen Attributen.\n• Kleine Dateien können direkt in der MFT gespeichert werden, sofern sie ungefähr 800 Bytes nicht überschreiten.\n• Bei größeren Dateien enthält die MFT einen Verweis auf die Cluster, in denen die Datei gespeichert ist.\n• Die MFT enthält unter anderem den Dateinamen und weitere Attribute wie Berechtigungen und Erstellungsdatum.\n• Wenn eine Datei zu groß für die direkte Speicherung in der MFT ist, wird dort ein Cluster-Zeiger angelegt."
+            },
+            {
+              "heading": "Cluster-Zeiger",
+              "body": "• Ein Cluster-Zeiger verweist auf das Start-Cluster einer Datei und gibt die Anzahl der von der Datei belegten Cluster an.\n• Bei fragmentierten Dateien wird für jedes Fragment ein eigener Cluster-Zeiger angelegt."
+            },
+            {
+              "heading": "Abkürzungen",
+              "body": "• MFT = Master File Table"
+            }
+          ]
+        },
+        {
+          "name": "Partitionierung",
+          "sections": [
+            {
+              "heading": "Primäre und aktive Partitionen",
+              "body": "• Eine primäre Partition ist ein abgegrenzter Bereich einer Festplatte, von dem ein Betriebssystem gestartet beziehungsweise gebootet werden kann.\n• Bei einer MBR-partitionierten Festplatte sind maximal vier primäre Partitionen möglich.\n• Eine aktive Partition enthält die Startdateien des Betriebssystems.\n• Die aktive Partition ermöglicht das Starten des PCs.\n• Bei einer MBR-partitionierten Festplatte kann eine primäre Partition als aktiv gekennzeichnet sein."
+            },
+            {
+              "heading": "Erweiterte und logische Partitionen",
+              "body": "• Eine erweiterte Partition ist nur bei der Partitionierung mit MBR vorgesehen.\n• Eine erweiterte Partition wird benötigt, wenn eine Festplatte in mehr als vier Partitionen aufgeteilt werden soll.\n• Eine erweiterte Partition kann in mehrere logische Partitionen aufgeteilt werden.\n• Die erweiterte Partition selbst ist nicht bootfähig.\n• Die erweiterte Partition dient als Container für logische Partitionen und wird nicht wie eine normale Datenpartition verwendet.\n• Eine logische Partition ist ein eigener Bereich innerhalb einer erweiterten Partition und kann ein eigenes Laufwerk bilden.\n• Eine logische Partition ist bei der hier behandelten MBR-Partitionierung nicht direkt bootfähig."
+            },
+            {
+              "heading": "Weitere Partitionstypen",
+              "body": "• Die Systempartition enthält die Dateien, die zum Starten des Betriebssystems benötigt werden.\n• Der Bootloader befindet sich auf der Systempartition.\n• Die Startpartition ist die Partition, auf der das Betriebssystem installiert ist."
+            },
+            {
+              "heading": "MBR und GPT",
+              "body": "• MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.\n• MBR unterstützt in der hier behandelten Standarddarstellung Festplatten mit einer Größe von bis zu 2 TB.\n• MBR wird typischerweise zusammen mit BIOS verwendet.\n• GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.\n• GPT unterstützt in der hier behandelten Lernunterlage Festplatten mit einer Größe von bis zu 18 EB.\n• GPT wird typischerweise zusammen mit UEFI verwendet.\n• GPT ist zuverlässiger als MBR."
+            }
+          ]
+        },
+        {
+          "name": "Virtualisierung",
+          "sections": [
+            {
+              "heading": "Virtuelle PCs und Vorteile",
+              "body": "• Ein virtueller PC ist ein softwarebasierter Computer, der innerhalb einer Virtualisierungssoftware ausgeführt wird.\n• Für einen virtuellen PC ist kein zusätzlicher physischer Computer erforderlich.\n• Durch Virtualisierung können Hardwarekosten eingespart werden, da mehrere virtuelle Server auf einer physischen Hardware betrieben werden können.\n• Die Hardwarekonfiguration einer virtuellen Maschine kann einfach geändert werden, ohne das Betriebssystem vollständig neu installieren zu müssen.\n• Ältere Betriebssysteme und Programme können mithilfe virtueller Maschinen auf neuer Hardware betrieben werden."
+            },
+            {
+              "heading": "Virtualisierungsplattformen",
+              "body": "• VirtualBox ist eine Virtualisierungsplattform zur Erstellung und Ausführung virtueller Maschinen.\n• VMware ist eine Virtualisierungsplattform zur Erstellung und Ausführung virtueller Maschinen.\n• Hyper-V ist eine Virtualisierungsplattform von Microsoft zur Erstellung und Ausführung virtueller Maschinen."
+            },
+            {
+              "heading": "VirtualBox-Funktionen",
+              "body": "• VirtualBox unterstützt das Erstellen und Wiederherstellen von Snapshots virtueller Maschinen.\n• VirtualBox unterstützt Drag-and-drop zwischen Host und Guest.\n• VirtualBox unterstützt eine gemeinsame Zwischenablage zwischen Host und Guest.\n• VirtualBox unterstützt gemeinsam genutzte Ordner zwischen Host und Guest.\n• VirtualBox unterstützt das Einbinden von USB-Geräten in virtuelle Maschinen.\n• Ein Snapshot speichert den aktuellen Zustand einer virtuellen Maschine, sodass dieser Zustand später wiederhergestellt werden kann.\n• Shared Folders sind gemeinsam genutzte Ordner, über die Daten zwischen dem Host OS und dem Guest OS ausgetauscht werden können."
+            },
+            {
+              "heading": "VMware und Hyper-V",
+              "body": "• VMware Workstation Player verzichtet im Vergleich zu VMware Workstation Pro auf die Snapshot-Funktion.\n• Bei Hyper-V ist kein flüssiger Wechsel des Mauszeigers zwischen dem Hauptbetriebssystem und der virtuellen Maschine möglich.\n• Ältere Betriebssysteme können Schwierigkeiten mit der von Hyper-V emulierten Hardware haben.\n• Hyper-V unterstützt eine dynamische Arbeitsspeicherverwaltung für virtuelle Maschinen.\n• Hyper-V bietet Skalierbarkeit und ermöglicht den parallelen Betrieb mehrerer virtueller Maschinen."
+            },
+            {
+              "heading": "Host OS und Guest OS",
+              "body": "• Das Host OS ist das Betriebssystem, das direkt auf der physischen Hardware läuft.\n• Das Guest OS ist das Betriebssystem, das innerhalb einer virtuellen Maschine auf der emulierten beziehungsweise virtualisierten Hardware läuft.\n• Gasterweiterungen (Guest Additions) sind zusätzliche Softwarekomponenten, die die Leistung und Integration einer virtuellen Maschine mit dem Host OS verbessern.\n• Gasterweiterungen werden innerhalb des Guest OS einer virtuellen Maschine installiert.\n• Shared Folders ermöglichen den gemeinsamen Zugriff auf Ordner zwischen Host und Guest OS.\n• Shared Clipboard ermöglicht die gemeinsame Nutzung der Zwischenablage zwischen Host und Guest OS."
+            },
+            {
+              "heading": "VM-Arbeitsspeicher und virtuelle Festplatten",
+              "body": "• Der einer virtuellen Maschine zugewiesene Arbeitsspeicher steht dem Host OS während des Betriebs des Guest OS nicht zur Verfügung.\n• Eine feste virtuelle Festplatte ist etwas schneller als eine dynamisch allozierte virtuelle Festplatte.\n• Bei einer festen virtuellen Festplatte ist keine nachträgliche Vergrößerung der ursprünglich festgelegten Größe erforderlich.\n• Eine feste virtuelle Festplatte benötigt sofort den gesamten festgelegten Speicherplatz.\n• Eine dynamisch allozierte virtuelle Festplatte benötigt zunächst nur wenig Speicherplatz.\n• Eine dynamisch allozierte virtuelle Festplatte wächst mit dem tatsächlichen Speicherbedarf.\n• Eine dynamisch allozierte virtuelle Festplatte ist etwas langsamer als eine feste virtuelle Festplatte.\n• Der benötigte Speicherplatz einer dynamisch allozierten virtuellen Festplatte kann im Laufe der Zeit stark anwachsen.\n• Eine dynamisch allozierte virtuelle Festplatte wird bei geringerem Datenbestand nicht automatisch verkleinert."
+            },
+            {
+              "heading": "VM-Dateien und Festplattenformate",
+              "body": "• Virtual Disk Image (VDI) ist das virtuelle Festplattenformat von VirtualBox.\n• Virtual Machine Disk (VMDK) ist ein virtuelles Festplattenformat von VMware.\n• Virtual Hard Disk (VHD) ist ein virtuelles Festplattenformat von Microsoft Hyper-V.\n• Die Datei mit der Endung .vbox enthält die Einstellungen des virtuellen PCs beziehungsweise des Guest OS.\n• Die Datei mit der Endung .vbox-prev enthält eine vorherige Version der zugehörigen .vbox-Datei.\n• Die Datei mit der Endung .vdi enthält die virtuelle Festplatte des virtuellen PCs."
+            }
+          ]
+        },
+        {
+          "name": "Benutzerkonten und Benutzergruppen",
+          "sections": [
+            {
+              "heading": "Lokale Benutzerkonten",
+              "body": "• Ein lokales Benutzerkonto kann über die Systemsteuerung unter Benutzerkonten hinzugefügt werden.\n• Ein lokales Benutzerkonto kann über die Computerverwaltung unter System, Lokale Benutzer und Gruppen und Benutzer hinzugefügt werden.\n• Ein lokales Benutzerkonto kann über die Windows-Einstellungen unter Konten hinzugefügt werden."
+            },
+            {
+              "heading": "Kontotypen",
+              "body": "• Ein Standardbenutzer kann die meisten Programme verwenden und Einstellungen ändern, die sich nur auf das eigene Benutzerkonto auswirken.\n• Ein Administrator besitzt weitreichende Verwaltungsrechte und kann die Einstellungen des gesamten Computers ändern.\n• Ein Administrator kann auf Dateien und Apps zugreifen, die auf dem PC gespeichert sind."
+            },
+            {
+              "heading": "Benutzerkontensteuerung",
+              "body": "• Die Benutzerkontensteuerung sorgt dafür, dass administrative Änderungen nur mit den entsprechenden Rechten durchgeführt werden können.\n• Die Ausführung administrativer Aktionen muss über ein Dialogfeld bestätigt werden.\n• Administrative Aktionen können dadurch nicht unbemerkt im Hintergrund ausgeführt werden.\n• Ältere Programme sind möglicherweise nicht entsprechend gekennzeichnet und werden deshalb von der Benutzerkontensteuerung nicht als Programme erkannt, die Administratorrechte benötigen.\n• Solche Programme werden dadurch möglicherweise nur mit Standardrechten ausgeführt.\n• Das Programm kann über einen Rechtsklick und die Auswahl von „Als Administrator ausführen“ mit Administratorrechten gestartet werden.\n• „Always notify me when“ benachrichtigt den Benutzer, wenn Apps versuchen, Software zu installieren oder Änderungen am Computer vorzunehmen.\n• „Always notify me when“ benachrichtigt den Benutzer auch, wenn er selbst Änderungen an den Windows-Einstellungen vornimmt.\n• „Notify me only when apps try to make changes to my computer (default)“ benachrichtigt den Benutzer nur, wenn Apps Änderungen am Computer vornehmen möchten.\n• Bei der Standardeinstellung wird der Benutzer nicht benachrichtigt, wenn er selbst Änderungen an den Windows-Einstellungen vornimmt.\n• „Notify me only when apps try to make changes to my computer (do not dim my desktop)“ benachrichtigt den Benutzer nur bei Änderungsversuchen durch Apps, ohne den Desktop abzudunkeln.\n• „Never notify me when“ deaktiviert Benachrichtigungen, wenn Apps Software installieren oder Änderungen am Computer vornehmen möchten.\n• Bei „Never notify me when“ erfolgen auch bei eigenen Änderungen an den Windows-Einstellungen keine Benachrichtigungen."
+            },
+            {
+              "heading": "Benutzergruppen",
+              "body": "• Benutzergruppen dienen dazu, Rechte, Zugriffsberechtigungen und die Zugehörigkeit von Benutzern zu Gruppen zu verwalten.\n• Berechtigungen können mehreren Benutzern gleichzeitig über eine Benutzergruppe zugewiesen werden.\n• Benutzergruppen vereinfachen die Verwaltung von Benutzern und deren Berechtigungen.\n• Lokale Gruppen sind Benutzergruppen, die nur auf einem bestimmten Computer existieren.\n• Lokale Gruppen haben keine Auswirkungen auf andere Computer.\n• Lokale Gruppen können nicht exportiert oder importiert werden.\n• Windows verfügt auf jedem Computer über lokale Gruppen.\n• Mitglieder der Gruppe Administratoren besitzen umfassende Verwaltungsrechte auf dem Computer.\n• Die Gruppe Administratoren verfügt über die höchsten regulären Verwaltungsrechte in Windows.\n• Administratoren können auf dem Computer grundsätzlich auch auf geschützte Daten zugreifen.\n• Ein lokaler oder Domänenbenutzer wird bei seiner Erstellung automatisch der Gruppe Benutzer zugeordnet."
+            },
+            {
+              "heading": "Access-Token",
+              "body": "• Ein Access-Token enthält die SID des Benutzers sowie die SIDs der Benutzergruppen, denen der Benutzer angehört.\n• Das Access-Token enthält Informationen über die Berechtigungen, die dem angemeldeten Benutzer zugeordnet sind.\n• Das Access-Token wird beim Anmelden eines Benutzers erstellt."
+            }
+          ]
+        },
+        {
+          "name": "Benutzerprofile",
+          "sections": [
+            {
+              "heading": "Grundlagen des Benutzerprofils",
+              "body": "• Ein Benutzerprofil ist die individuelle Konfiguration und Benutzerumgebung eines Benutzerkontos.\n• Jeder Benutzer, der sich an einem Rechner anmeldet, besitzt eine eigene Benutzerumgebung.\n• Die Benutzerumgebung umfasst unter anderem den Desktop, das Hintergrundbild und die eigenen Dateien.\n• Zur Benutzerumgebung gehören außerdem Favoriten, das Aussehen der Fenster und der Bildschirmschoner.\n• Auch Einstellungen für E-Mailsoftware und weitere benutzerspezifische Konfigurationen gehören zum Benutzerprofil.\n• Der Sinn eines Benutzerprofils besteht darin, dass jeder Benutzer seine Umgebung nach den eigenen Bedürfnissen konfigurieren kann.\n• Änderungen eines Benutzers wirken sich nur auf dessen eigenes Benutzerprofil aus.\n• Andere Benutzerprofile bleiben von den Änderungen eines Benutzers unberührt.\n• Benutzer können grundsätzlich nur auf Dateien und E-Mails zugreifen, für die sie die entsprechenden Berechtigungen besitzen.\n• Ein Benutzerprofil wird bei der ersten Anmeldung des Benutzers am Rechner erstellt."
+            },
+            {
+              "heading": "Lokale Benutzerprofile",
+              "body": "• Lokale Benutzerprofile werden standardmäßig im Verzeichnis C:\\Users\\{Benutzername} gespeichert.\n• Der Ordner Desktop enthält die Dateien und Verknüpfungen des Benutzerdesktops.\n• Der Ordner Documents enthält die persönlichen Dokumente des Benutzers.\n• Der Ordner Downloads enthält heruntergeladene Dateien des Benutzers.\n• Der Ordner Pictures enthält die Bilder des Benutzers.\n• Der Ordner Videos enthält die Videos des Benutzers.\n• Der Ordner Music enthält die Musikdateien des Benutzers.\n• Der Ordner AppData enthält anwendungsbezogene und benutzerspezifische Einstellungen und Daten.\n• Der Ordner OneDrive kann die lokal eingebundenen beziehungsweise synchronisierten OneDrive-Dateien enthalten.\n• C:\\Users\\Public ist ein öffentliches Benutzerverzeichnis, das mehreren Benutzern zur Verfügung steht.\n• Die Umgebungsvariable %USERPROFILE% verweist auf das Profilverzeichnis des aktuell angemeldeten Benutzers.\n• Die Umgebungsvariable %APPDATA% verweist standardmäßig auf den Roaming-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %LOCALAPPDATA% verweist auf den Local-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %TEMP% verweist auf das temporäre Verzeichnis des Benutzers."
+            },
+            {
+              "heading": "Servergespeicherte Benutzerprofile",
+              "body": "• Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.\n• Das Benutzerprofil wird auf einem Server gespeichert.\n• Bei der Anmeldung wird das servergespeicherte Benutzerprofil auf den Computer heruntergeladen.\n• Änderungen am Benutzerprofil werden beim Abmelden mit dem Server synchronisiert.\n• Benutzer benötigen auf jedem Computer kein vollständig neues Benutzerprofil.\n• Ein servergespeichertes Benutzerprofil kann auf mehreren Computern verwendet werden.\n• Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CS",
+      "topics": []
+    },
+    {
+      "name": "CS_P",
+      "topics": []
+    },
+    {
+      "name": "English",
+      "topics": []
+    },
+    {
+      "name": "Ethik",
+      "topics": []
+    },
+    {
+      "name": "Math",
+      "topics": []
+    },
+    {
+      "name": "NT",
+      "topics": [
+        {
+          "name": "Topologien",
+          "sections": [
+            {
+              "heading": "Bus",
+              "body": "Aufbau: Zentrales Kabel verbindet alle Geräte\nAnwendung: Kleineren lokalen Netzen in 90er Jahre\nVorteile: Passive Topologie, Erweiterbarkeit, Günstig\nNachteile: Nur ein Medium, Nicht unendlich"
+            },
+            {
+              "heading": "Stern",
+              "body": "Aufbau: Geräte separat angeschlossen, Zentralen Verteiler (Switch)\nAnwendung: Häufigste Netzwerkstruktur, Neuinstallation auf Etagen- oder Gebäudeebene\nVorteile: Kein Einzelpunktausfall, Erweiterbarkeit, Verteiler = Signalverstärker\nNachteile: Große Kabelmenge, Hohe Kosten, Kein Verteiler = kein Netzverkehr"
+            },
+            {
+              "heading": "Ring",
+              "body": "Aufbau: Alle Knoten an einen Ring verbunden, Datenverkehr eine Richtung\nAnwendung: Automatisierungstechnik\nVorteile: Knoten verarbeiten und verstärken die Signale, Einfache Fehlersuche\nNachteile: Datenverkehr nur in eine Richtung, Hoher Aufwand der Kabelverlegung, Schwere Erweiterbarkeit"
+            },
+            {
+              "heading": "Begriffe",
+              "body": "Shared Medium: Wenn Knoten sich ein Übertragungsmedium teilen\n\nSingle Point of Failure: Die Stelle im Netz die den Netzverkehr steuert"
+            },
+            {
+              "heading": "Mischformen",
+              "body": "Stern-Stern\nAufbau: Multilayerswitch verbindet Switches mit Glasfaser\nAnwendung: In mehrstöckigen Bürogebäuden\n\nBaum-Topologie\nAufbau: Wurzel die zu Verteilungsstellen führt\nAnwendung: Firmengelände verbindet Gebäude\n\nMaschennetz\nAufbau: Baum-Topologie aber alle Netzknoten sind verbunden (redundant)\nAnwendung: Sicherheitsrelevanten lokalen Netzen, Weitverkehrsnetzen"
+            }
+          ]
+        },
+        {
+          "name": "Kommunikationsteilnehmer",
+          "sections": [
+            {
+              "heading": "Kommunikationsrichtungen",
+              "body": "simplex: Nachrichtenfluss in nur eine Richtung von Sender zu Empfänger\nhalf-duplex: Jeder Knoten kann senden und empfangen jedoch nur abwechselnd\nduplex: Jeder Knoten kann Nachrichten jeweils gleichzeitig senden als auch empfangen"
+            },
+            {
+              "heading": "Kommunikationsteilnehmer",
+              "body": "Unicast One-to-One Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit genau einem Empfänger\nAnycast One-to-nearest Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit dem nächstliegenden Empfänger einer Gruppe\nMulticast One-to-many Kommunikation: Verbindung zu einer ausgewählten Gruppe mit Zuordnung von Sender zu mehreren Empfängern"
+            },
+            {
+              "heading": "Netzwerkgeräte",
+              "body": "Router: Sucht den Weg für die Datenpakete\nSwitch: Verbindet Computer innerhalb eines Netzwerks, steuert den Datenverkehr\nProxy: Belastung abzunehmen und für Sicherheit, vermittelt zwischen Computer und Internet\nFirewall: Kontrolliert die Datenpakete, blockiert nicht erlaubte Pakete"
+            },
+            {
+              "heading": "Ports",
+              "body": "Firewall-Eingänge heißen in der Fachsprache Ports.\n\n80 für Datenpakete (HTTP)\n25 für E-Mails (SMTP)\n\nDatenpakete, die nicht ankommen: Ein Ersatzpaket wird geschickt."
+            }
+          ]
+        },
+        {
+          "name": "Adressbereiche",
+          "sections": [
+            {
+              "heading": "Private Adressbereiche",
+              "body": "10.x.x.x/8\n172.16.0.0/12 - 172.31.255.255/12\n192.168.x.x/16\n\nAdressbereich für private Netzwerke; Adressen aus diesem Bereich dürfen nicht im öffentlichen Internet verwendet werden"
+            },
+            {
+              "heading": "Loopback-Adressen",
+              "body": "127.0.0.0 - 127.255.255.255\n\nLoopback-Adressen; Jedes an diese Adresse gesendete Paket soll den Host nicht verlassen sondern intern zurückgeschickt werden"
+            },
+            {
+              "heading": "Link-lokale Adressen",
+              "body": "169.254.0.0 - 169.254.255.255\n\nLink-lokale Adressen; Weist sich der Rechner selbst zu wenn die automatische Konfiguration per DHCP fehlgeschlagen hat; Link-lokale Adressen liegen im selben Adressbereich; Kommunikation zwischen Clients im lokalen Netz möglich"
+            },
+            {
+              "heading": "Netzklassen",
+              "body": "Netzklassen A-E sind nicht mehr relevant.\n\nRelevant ist noch: Class-full Routing"
+            }
+          ]
+        },
+        {
+          "name": "Grundbasis",
+          "sections": [
+            {
+              "heading": "Netzwerktechnik",
+              "body": "Was ist Netzwerktechnik?\nVerbindung und Kommunikation zwischen verschiedenen Geräten und Systemen, um Datenaustausch zu ermöglichen\n\nWas sind die Vorteile eines Netzwerkes?\nEinfache Kommunikation, Erweiterbarkeit, einfache Verwaltung, Verfügbarkeit\n\nWas benötigen Sie, um IT-Netzwerke einrichten zu können?\nRouter, IPS, Computer, Ethernet Kabel, Server, Switch\n\nWas ist bei der Einrichtung von Netzwerken zu beachten?\nDass man die richtigen IPs vergibt und dass die Frequenz des Gerätes unterstützt ist\n\nWelche Schwierigkeiten können bei der Einrichtung eines Netzwerkes auftreten?\nFalsche Konfiguration, Signalstörungen, Geräte sind nicht sofort sichtbar, Kosten"
+            },
+            {
+              "heading": "Komponenten",
+              "body": "Rechnern oder Knoten: Verbindbare Komponenten\nInfrastrukturkomponenten: Datensignale leiten, Datenverkehr klassifizieren - erlauben - unterbinden\nVerkabelung / Übertragungsmedien: Physikalische / drahtlose Verbindung (LAN Kabel, WLAN)\nProtokoll: Definiert Regeln für Nachrichtenaustausch"
+            },
+            {
+              "heading": "Bandbreite, Durchsatz, Goodput",
+              "body": "Bandbreite: Kapazität des Mediums in Bit/s\nDurchsatz: Echte transportierte Menge an Daten, Durchsatz <= Bandbreite\nGoodput: Maß der übertragenen Nutzdaten, Nettodaten ohne Protokolloverhead (nur Inhalt)"
+            },
+            {
+              "heading": "IP-Paket",
+              "body": "Welche Informationen stehen auf einem IP-Paket?\n• IP-Header\n• Empfänger\n• Absender\n• Proxy Server Adresse\n• Pakettyp"
+            }
+          ]
+        },
+        {
+          "name": "Ausdehnungen",
+          "sections": [
+            {
+              "heading": "Netzwerktypen",
+              "body": "WAN: Weltumspannend; Unterseekabel / Internet\nMAN: Bis zu 100km; Öffentliches Telefonnetz, Stadtnetzwerk\nLAN: Ca. 100m; Computer, TV, Konsolen\nPAN: Ca. 10m; Bluetooth, USB, Infrarot\nCAN: 0,1 bis 10m; Mikrocontroller / elektronische Steuergeräte in Autos (CAN-Bus)\nBAN: 0,1 bis 1m; Medizinische Sensoren, Smart Watch"
+            }
+          ]
+        },
+        {
+          "name": "Architekturen",
+          "sections": [
+            {
+              "heading": "Architekturtypen",
+              "body": "Peer-to-Peer\nClient/Server-Architekturen\nMonolithische Anwendungssysteme\nCloud Computing"
+            },
+            {
+              "heading": "Peer-to-Peer",
+              "body": "Beschreibung:\nJeder Rechner ist gleichberechtigt und jeder Nutzer ist ein Admin und arbeitet mit eigenen Betriebsmitteln (Software)\n\nVorteile:\n• Preiswerte Implementierung (Günstig)\n• Kein Netzwerkbetriebssystem vorausgesetzt\n• Kein Netzwerkadministrator notwendig\n\nNachteile:\n• Schlechte Skalierbarkeit bei großen Netzwerken\n• Sicherheitsprobleme\n• Jeder Nutzer benötigt Administrationskenntnisse"
+            },
+            {
+              "heading": "Client/Server-Architekturen",
+              "body": "Beschreibung:\nWird verwaltet auf zentralen Server / Rechner mit verteilten Ressourcen\n\nVorteile:\n• Zentralisierte Administration\n• Skalierbarkeit und flexible Architektur\n• Verbesserte Sicherheit\n\nNachteile:\n• Server verlangen höherwertige Ausstattung (Teuer)\n• Administrator notwendig\n• Single Point of Failure in Form des Servers"
+            },
+            {
+              "heading": "Cloud Computing",
+              "body": "Beschreibung:\nBietet Nutzern / Unternehmen eigene IT-Infrastruktur wenn nichts vorhanden ist\n\nVorteile:\n• Schnelle Verfügbarkeit\n• Geringer Aufwand (Keine Kabelverlegung / IT-Infrastruktur)\n• Kosten senken\n• Technische und wirtschaftliche Vorteile\n• Hohe Skalierbarkeit (Mehr Speicher) und Flexibilität\n\nNachteile:\n• Datenschutz, Datensicherheit, mangelndes Vertrauen\n• Abhängigkeit von Internetverbindung\n• Abhängigkeit vom Cloud-Anbieter\n• Kann nicht einfach Anbieter wechseln"
+            },
+            {
+              "heading": "Servicearten",
+              "body": "IaaS (Infrastructure as a Service) = Zurverfügungstellung und Nutzung von Infrastrukturkomponenten\nPaaS (Platform as a Service) = Bereitstellung von Laufzeit- und Entwicklungsplattformen\nSaaS (Software as a Service) = Angebot von Software zur Nutzung von Geschäftsprozessen"
+            },
+            {
+              "heading": "Cloud-Arten",
+              "body": "Public Cloud\nPrivate Cloud"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PuG",
+      "topics": []
+    }
+  ]
+}
