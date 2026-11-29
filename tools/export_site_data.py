@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.practice_batches import exam_covers  # noqa: E402
 from database.database import Database  # noqa: E402
 from database.info_repository import InfoRepository  # noqa: E402
 
@@ -35,7 +36,13 @@ def build() -> dict:
         if not bucket or bucket[-1]["name"] != row["topic"]:
             bucket.append({"name": row["topic"], "sections": []})
         bucket[-1]["sections"].append(
-            {"heading": row["heading"], "body": row["body"]}
+            {
+                "heading": row["heading"],
+                "body": row["body"],
+                "exam": exam_covers(
+                    row["subject"], row["topic"], row["heading"]
+                ),
+            }
         )
 
     return {

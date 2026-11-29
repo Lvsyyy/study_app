@@ -279,6 +279,21 @@ body::before {
   font-weight: 600;
 }
 
+.toc-section.exam::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--mauve);
+  box-shadow: 0 0 6px 1px rgba(203, 166, 247, 0.6);
+}
+
+.toc-section.exam.active::before {
+  background: var(--lavender);
+}
+
 .chev {
   flex: 0 0 9px;
   color: var(--overlay1);
@@ -560,9 +575,21 @@ body.rail-collapsed .rail-strip {
   transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* Exam-batch sections carry a lit bullet on the spine. */
+.section.is-exam .gutter::after {
+  background: var(--mauve);
+  box-shadow: 0 0 3px 1px rgba(203, 166, 247, 0.55),
+    0 0 10px 2px rgba(203, 166, 247, 0.3);
+}
+
 .section.is-active .gutter::after {
   background: var(--mauve);
   box-shadow: 0 0 0 4px var(--mauve-soft);
+}
+
+.section.is-exam.is-active .gutter::after {
+  box-shadow: 0 0 0 4px var(--mauve-soft),
+    0 0 12px 3px rgba(203, 166, 247, 0.45);
 }
 
 .sec-no {

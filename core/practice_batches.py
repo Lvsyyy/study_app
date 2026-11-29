@@ -23,6 +23,21 @@ def exam_batch(subject: str) -> dict | None:
     return EXAM_BATCHES.get(subject)
 
 
+def exam_covers(subject: str, topic: str, heading: str = "") -> bool:
+    """True when a reference section falls inside the subject's exam batch.
+
+    A batch names whole topics and, occasionally, single subtopics. Info
+    headings use the same names as the bank, so a heading can stand in for a
+    named subtopic.
+    """
+    batch = exam_batch(subject)
+    if not batch:
+        return False
+    if topic in batch.get("topics", ()):
+        return True
+    return heading in batch.get("subtopics", ())
+
+
 def batch_subtopics(tree, batch: dict) -> tuple[str, ...]:
     """The subtopics a batch covers, in the order the subject tree lists them.
 

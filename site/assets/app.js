@@ -157,6 +157,10 @@ function buildToc() {
         const link = el("a", "toc-section", section.heading);
         link.href = routeHref([subject.name, topic.name, section.heading]);
         link.dataset.key = keyOf(subject.name, topic.name, section.heading);
+        if (section.exam) {
+          link.classList.add("exam");
+          link.title = "Exam relevant";
+        }
         link.addEventListener("click", (event) => {
           event.preventDefault();
           goTo([subject.name, topic.name, section.heading]);
@@ -342,6 +346,7 @@ function bodyNodes(text) {
 function sectionBlock(subject, topic, number, section) {
   const block = el("section", "section");
   block.id = `sec-${number}`;
+  if (section.exam) block.classList.add("is-exam");
 
   const gutter = el("div", "gutter");
   gutter.append(el("span", "sec-no", pad(number)));

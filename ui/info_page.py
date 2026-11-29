@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.i18n import tr
+from core.practice_batches import exam_covers
 from core.statement_rules import sequence_marks
 from core.theme_manager import ThemeManager
 from ui.widgets import clear_layout, muted_label
@@ -59,6 +60,7 @@ COLUMN_WIDTH = 760
 KIND_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 ACTIVE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 COUNT_ROLE = int(Qt.ItemDataRole.UserRole) + 3
+EXAM_ROLE = int(Qt.ItemDataRole.UserRole) + 4
 
 _BULLET = re.compile(r"^[•\-\*]\s+")
 _NUMBERED = re.compile(r"^\d+[.)]\s+")
@@ -184,10 +186,11 @@ def _body_widgets(text):
 class _SectionBlock(QWidget):
     """One section: number, spine node, title and its rendered body."""
 
-    def __init__(self, page, number, heading):
+    def __init__(self, page, number, heading, exam=False):
         super().__init__()
         self.page = page
         self.number = number
+        self.exam = exam
         self._active = False
 
         layout = QVBoxLayout(self)
@@ -226,11 +229,20 @@ class _SectionBlock(QWidget):
 
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(
-            QColor(colors["accent"] if self._active else colors["border"])
-        )
-        radius = 4 if self._active else 3
-        painter.drawEllipse(QPoint(SPINE_X, 13), radius, radius)
+        accent = QColor(colors["accent"])
+        if self.exam:
+            # Exam sections keep a soft halo behind their spine dot so they
+            # stand out while reading, without turning the column into badges.
+            glow = QColor(accent)
+            glow.setAlpha(70)
+            painter.setBrush(glow)
+            painter.drawEllipse(QPoint(SPINE_X, 13), 8, 8)
+        if self._active:
+            painter.setBrush(accent)
+            painter.drawEllipse(QPoint(SPINE_X, 13), 4, 4)
+        else:
+            painter.setBrush(accent if self.exam else QColor(colors["border"]))
+            painter.drawEllipse(QPoint(SPINE_X, 13), 3, 3)
 
         font = QFont(self.font())
         font.setPixelSize(10)
@@ -290,8 +302,9 @@ class _RailDelegate(QStyledItemDelegate):
         if depth == 2:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
             painter.setPen(Qt.PenStyle.NoPen)
+            exam = bool(index.data(EXAM_ROLE))
             painter.setBrush(
-                QColor(colors["accent"] if active else colors["border"])
+                QColor(colors["accent"] if active or exam else colors["border"])
             )
             painter.drawEllipse(QPoint(rect.left() - 7, rect.center().y()), 2, 2)
 
@@ -445,9 +458,13 @@ class InfoPage(QWidget):
         self._subjects = [dict(row) for row in self.infos.list_subjects()]
         self._sections_by_topic = {}
         for row in self.infos.all_sections():
+            section = dict(row)
+            section["exam"] = exam_covers(
+                section["subject"], section["topic"], section["heading"]
+            )
             self._sections_by_topic.setdefault(
                 (row["subject"], row["topic"]), []
-            ).append(dict(row))
+            ).append(section)
         self._topics_by_subject = {}
         for subject, topic in self._sections_by_topic:
             self._topics_by_subject.setdefault(subject, []).append(topic)
@@ -611,6 +628,7 @@ class InfoPage(QWidget):
                     section_item.setData(
                         0, KIND_ROLE, ("section", name, topic, row["heading"])
                     )
+                    section_item.setData(0, EXAM_ROLE, bool(row.get("exam")))
                     topic_item.addChild(section_item)
                     self._section_items[
                         (name, topic, row["heading"])
@@ -741,7 +759,9 @@ class InfoPage(QWidget):
         return line
 
     def _section_block(self, number, row):
-        block = _SectionBlock(self, number, row["heading"])
+        block = _SectionBlock(
+            self, number, row["heading"], exam=bool(row.get("exam"))
+        )
         block.add_rows(_body_widgets(row["body"]))
         return block
 
