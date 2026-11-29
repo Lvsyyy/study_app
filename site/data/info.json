@@ -193,22 +193,22 @@
             {
               "heading": "Primäre und aktive Partitionen",
               "body": "• Eine primäre Partition ist ein abgegrenzter Bereich einer Festplatte, von dem ein Betriebssystem gestartet beziehungsweise gebootet werden kann.\n• Bei einer MBR-partitionierten Festplatte sind maximal vier primäre Partitionen möglich.\n• Eine aktive Partition enthält die Startdateien des Betriebssystems.\n• Die aktive Partition ermöglicht das Starten des PCs.\n• Bei einer MBR-partitionierten Festplatte kann eine primäre Partition als aktiv gekennzeichnet sein.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Erweiterte und logische Partitionen",
               "body": "• Eine erweiterte Partition ist nur bei der Partitionierung mit MBR vorgesehen.\n• Eine erweiterte Partition wird benötigt, wenn eine Festplatte in mehr als vier Partitionen aufgeteilt werden soll.\n• Eine erweiterte Partition kann in mehrere logische Partitionen aufgeteilt werden.\n• Die erweiterte Partition selbst ist nicht bootfähig.\n• Die erweiterte Partition dient als Container für logische Partitionen und wird nicht wie eine normale Datenpartition verwendet.\n• Eine logische Partition ist ein eigener Bereich innerhalb einer erweiterten Partition und kann ein eigenes Laufwerk bilden.\n• Eine logische Partition ist bei der hier behandelten MBR-Partitionierung nicht direkt bootfähig.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Weitere Partitionstypen",
               "body": "• Die Systempartition enthält die Dateien, die zum Starten des Betriebssystems benötigt werden.\n• Der Bootloader befindet sich auf der Systempartition.\n• Die Startpartition ist die Partition, auf der das Betriebssystem installiert ist.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "MBR und GPT",
               "body": "• MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.\n• MBR unterstützt in der hier behandelten Standarddarstellung Festplatten mit einer Größe von bis zu 2 TB.\n• MBR wird typischerweise zusammen mit BIOS verwendet.\n• GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.\n• GPT unterstützt in der hier behandelten Lernunterlage Festplatten mit einer Größe von bis zu 18 EB.\n• GPT wird typischerweise zusammen mit UEFI verwendet.\n• GPT ist zuverlässiger als MBR.",
-              "exam": false
+              "exam": true
             }
           ]
         },

@@ -11,6 +11,7 @@ EXAM_BATCHES: dict[str, dict] = {
     "BS": {
         "topics": (
             "Bootvorgang",
+            "Partitionierung",
             "Dateisysteme",
             "Virtualisierung",
             "Benutzerkonten und Benutzergruppen",
