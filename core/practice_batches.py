@@ -18,6 +18,12 @@ EXAM_BATCHES: dict[str, dict] = {
             "Benutzerprofile",
         ),
     },
+    "PuG": {
+        "topics": (
+            "Arbeitsvertrag",
+            "Arbeitszeitgesetz",
+        ),
+    },
 }
 
 

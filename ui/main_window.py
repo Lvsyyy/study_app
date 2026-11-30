@@ -292,6 +292,8 @@ class MainWindow(QMainWindow):
             "betriebssysteme": "BS",
             "computersystem": "CS",
             "computersystem praxis": "CS_P",
+            "pug": "PuG",
+            "politik und gesellschaft": "PuG",
         }
         for value in (exam.get("subject_short"), exam.get("subject")):
             normalized = " ".join(str(value or "").strip().casefold().split())
@@ -380,7 +382,7 @@ class MainWindow(QMainWindow):
             "subject_short": subject_or_code,
             "subject": subject_or_code,
         })
-        if code not in {"NT", "BS", "CS", "CS_P"}:
+        if code not in {"NT", "BS", "CS", "CS_P", "PuG"}:
             return
 
         # An exam covers the parts of the batch, not the whole subject.

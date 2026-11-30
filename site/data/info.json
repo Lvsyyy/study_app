@@ -488,27 +488,27 @@
             {
               "heading": "Inhalte des Arbeitsvertrags",
               "body": "• Name und Anschrift beider Vertragsparteien.\n• Beginn und Ende des Arbeitsverhältnisses.\n• Beschreibung der Tätigkeit und Arbeitsort.\n• Arbeitszeit, Urlaub und Probezeit.\n• Gehalt oder Gehaltsgruppe.\n• Sondervereinbarungen und Betriebsvereinbarungen.\n• Die Angaben werden spätestens einen Monat nach Arbeitsbeginn schriftlich festgehalten.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Formen des Arbeitsvertrags",
               "body": "• Unbefristeter Vertrag: zeitlich nicht begrenzt, endet nicht durch Zeitablauf.\n• Befristeter Vertrag: endet mit dem im Vertrag genannten Datum.\n• Bei einer Neueinstellung ist eine sachgrundlose Befristung bis zu zwei Jahren zulässig.\n• Eine Befristung aus besonderem Grund ist etwa eine Schwangerschaftsvertretung.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Probezeit",
               "body": "• Die Probezeit dient dazu, dass beide Seiten die Zusammenarbeit prüfen können.\n• Sie beträgt in der Regel zwischen einem und sechs Monaten.\n• Während der Probezeit gilt eine verkürzte Kündigungsfrist von zwei Wochen.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Kündigung",
               "body": "• Das Kündigungsschutzgesetz schützt vor grundloser, fristloser und sozial ungerechtfertigter Kündigung.\n• Änderungskündigung: Die Arbeitsbedingungen werden geändert, der Arbeitnehmer bleibt weiterbeschäftigt.\n• Ordentliche Kündigung: Das Arbeitsverhältnis endet zum Ende der Kündigungsfrist.\n• Außerordentliche Kündigung: Sie ist nur aus wichtigem Grund zulässig und beendet das Arbeitsverhältnis sofort.\n• Der wichtige Grund muss auf Verlangen schriftlich angegeben werden.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Kündigungsfristen",
               "body": "• Für Arbeitnehmer gilt eine gesetzliche Kündigungsfrist von 28 Tagen.\n• Für Arbeitgeber hängt die Frist von der Dauer der Beschäftigung ab.\n• Tarifverträge können eigene Fristen festlegen.\n• Wird der Arbeitsvertrag nicht eingehalten, kann Schadensersatz fällig werden.",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -518,32 +518,32 @@
             {
               "heading": "Tägliche Arbeitszeit",
               "body": "• Die werktägliche Arbeitszeit darf acht Stunden nicht überschreiten.\n• Eine Verlängerung auf zehn Stunden ist zulässig, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen durchschnittlich acht Stunden erreicht werden.\n• Bei fünf Tagen mit zehn Stunden ist ein Ausgleich deshalb zwingend.\n• Pausen zählen nicht zur täglichen Arbeitszeit.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Ruhepausen",
               "body": "• Nach mehr als sechs Stunden Arbeit ist eine Pause von mindestens 30 Minuten vorgeschrieben.\n• Bei mehr als neun Stunden Arbeitszeit beträgt die Pause mindestens 45 Minuten.\n• Beispiel: 8,5 Stunden Arbeitszeit enthalten 30 Minuten Pause; der Aufenthalt im Betrieb beträgt mindestens 9 Stunden.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Ruhezeit",
               "body": "• Zwischen Arbeitsende und Arbeitsbeginn müssen mindestens elf Stunden Ruhezeit liegen.\n• In Ausnahmefällen kann die Ruhezeit auf zehn Stunden verkürzt werden.\n• Der Arbeitsweg liegt innerhalb dieser Zeitspanne.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Nacht- und Schichtarbeit",
               "body": "• Nachtarbeit findet zwischen 23 und 6 Uhr statt.\n• Für Nachtarbeit ist ein Ausgleich durch freie Tage oder Zuschläge zu gewähren.\n• Wer regelmäßig nachts arbeitet, hat Anspruch auf eine arbeitsmedizinische Untersuchung.\n• Der Schichtplan muss die Ruhezeiten zwischen den Schichten einhalten.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Teilzeit",
               "body": "• In Betrieben ab 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.\n• Der Antrag muss drei Monate vor dem gewünschten Beginn gestellt werden.\n• Der Arbeitgeber kann den Antrag nur aus betrieblichen Gründen ablehnen.\n• Wer von acht auf sechs Stunden reduziert, arbeitet 25 Prozent weniger; das Gehalt darf höchstens im gleichen Verhältnis sinken.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Sonn- und Feiertagsarbeit",
               "body": "• Sonntage und gesetzliche Feiertage sind grundsätzlich arbeitsfrei.\n• Ausnahmen gelten für bestimmte Branchen und erfordern einen Ausgleichstag.\n• Beispiele: Not- und Rettungsdienste, Krankenhäuser, Landwirtschaft, Seeleute, Gastronomie und Transportgewerbe.",
-              "exam": false
+              "exam": true
             }
           ]
         }
