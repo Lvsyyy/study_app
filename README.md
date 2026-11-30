@@ -1,3 +1,8 @@
+# Website Version
+```bash
+https://lvsyyy.github.io/study_app
+```
+
 # Installation
 
 ## Linux (Arch)
