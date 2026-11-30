@@ -15,6 +15,7 @@ EXAM_BATCHES: dict[str, dict] = {
             "Dateisysteme",
             "Virtualisierung",
             "Benutzerkonten und Benutzergruppen",
+            "Benutzerprofile",
         ),
     },
 }

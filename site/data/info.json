@@ -288,17 +288,17 @@
             {
               "heading": "Grundlagen des Benutzerprofils",
               "body": "• Ein Benutzerprofil ist die individuelle Konfiguration und Benutzerumgebung eines Benutzerkontos.\n• Jeder Benutzer, der sich an einem Rechner anmeldet, besitzt eine eigene Benutzerumgebung.\n• Die Benutzerumgebung umfasst unter anderem den Desktop, das Hintergrundbild und die eigenen Dateien.\n• Zur Benutzerumgebung gehören außerdem Favoriten, das Aussehen der Fenster und der Bildschirmschoner.\n• Auch Einstellungen für E-Mailsoftware und weitere benutzerspezifische Konfigurationen gehören zum Benutzerprofil.\n• Der Sinn eines Benutzerprofils besteht darin, dass jeder Benutzer seine Umgebung nach den eigenen Bedürfnissen konfigurieren kann.\n• Änderungen eines Benutzers wirken sich nur auf dessen eigenes Benutzerprofil aus.\n• Andere Benutzerprofile bleiben von den Änderungen eines Benutzers unberührt.\n• Benutzer können grundsätzlich nur auf Dateien und E-Mails zugreifen, für die sie die entsprechenden Berechtigungen besitzen.\n• Ein Benutzerprofil wird bei der ersten Anmeldung des Benutzers am Rechner erstellt.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Lokale Benutzerprofile",
               "body": "• Lokale Benutzerprofile werden standardmäßig im Verzeichnis C:\\Users\\{Benutzername} gespeichert.\n• Der Ordner Desktop enthält die Dateien und Verknüpfungen des Benutzerdesktops.\n• Der Ordner Documents enthält die persönlichen Dokumente des Benutzers.\n• Der Ordner Downloads enthält heruntergeladene Dateien des Benutzers.\n• Der Ordner Pictures enthält die Bilder des Benutzers.\n• Der Ordner Videos enthält die Videos des Benutzers.\n• Der Ordner Music enthält die Musikdateien des Benutzers.\n• Der Ordner AppData enthält anwendungsbezogene und benutzerspezifische Einstellungen und Daten.\n• Der Ordner OneDrive kann die lokal eingebundenen beziehungsweise synchronisierten OneDrive-Dateien enthalten.\n• C:\\Users\\Public ist ein öffentliches Benutzerverzeichnis, das mehreren Benutzern zur Verfügung steht.\n• Die Umgebungsvariable %USERPROFILE% verweist auf das Profilverzeichnis des aktuell angemeldeten Benutzers.\n• Die Umgebungsvariable %APPDATA% verweist standardmäßig auf den Roaming-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %LOCALAPPDATA% verweist auf den Local-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %TEMP% verweist auf das temporäre Verzeichnis des Benutzers.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Servergespeicherte Benutzerprofile",
               "body": "• Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.\n• Das Benutzerprofil wird auf einem Server gespeichert.\n• Bei der Anmeldung wird das servergespeicherte Benutzerprofil auf den Computer heruntergeladen.\n• Änderungen am Benutzerprofil werden beim Abmelden mit dem Server synchronisiert.\n• Benutzer benötigen auf jedem Computer kein vollständig neues Benutzerprofil.\n• Ein servergespeichertes Benutzerprofil kann auf mehreren Computern verwendet werden.\n• Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert.",
-              "exam": false
+              "exam": true
             }
           ]
         }

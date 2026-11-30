@@ -185,8 +185,8 @@ GERMAN = {
     "Pick a topic on the left": "Wähle links ein Thema",
     "Collapse contents": "Inhalt einklappen",
     "Expand contents": "Inhalt ausklappen",
-    "Previous section": "Vorheriger Abschnitt",
-    "Next section": "Nächster Abschnitt",
+    "Previous topic": "Vorheriges Thema",
+    "Next topic": "Nächstes Thema",
     "{count} sections": "{count} Abschnitte",
     "Open": "Öffnen",
     "No information for this subject yet.": (

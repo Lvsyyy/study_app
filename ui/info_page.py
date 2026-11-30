@@ -746,6 +746,8 @@ class InfoPage(QWidget):
     # -- document building --------------------------------------------------
     def _start_document(self):
         clear_layout(self.column_layout)
+        self._nav_previous = None
+        self._nav_next = None
         self._spy = []
         self._active_index = -1
         self._mark_active(None)
@@ -1020,14 +1022,40 @@ class InfoPage(QWidget):
     def _section_footer(self):
         row = QHBoxLayout()
         row.setSpacing(10)
-        previous = QPushButton(tr("Previous section"))
-        previous.clicked.connect(lambda: self._jump_to(self._active_index - 1))
-        following = QPushButton(tr("Next section"))
-        following.clicked.connect(lambda: self._jump_to(self._active_index + 1))
+        previous = QPushButton(tr("Previous topic"))
+        previous.clicked.connect(lambda: self._jump_topic(-1))
+        following = QPushButton(tr("Next topic"))
+        following.clicked.connect(lambda: self._jump_topic(1))
+        self._nav_previous = previous
+        self._nav_next = following
         row.addWidget(previous, 0)
         row.addStretch(1)
         row.addWidget(following, 0)
+        self._update_topic_nav()
         return row
+
+    def _jump_topic(self, step):
+        if not self._mode or self._mode[0] != "topic":
+            return
+        keys = list(self._sections_by_topic)
+        key = (self._mode[1], self._mode[2])
+        if key not in keys:
+            return
+        index = keys.index(key) + step
+        if 0 <= index < len(keys):
+            self._open_topic(*keys[index])
+
+    def _update_topic_nav(self):
+        if self._nav_previous is None or self._nav_next is None:
+            return
+        keys = list(self._sections_by_topic)
+        index = -1
+        if self._mode and self._mode[0] == "topic":
+            key = (self._mode[1], self._mode[2])
+            if key in keys:
+                index = keys.index(key)
+        self._nav_previous.setEnabled(index > 0)
+        self._nav_next.setEnabled(0 <= index < len(keys) - 1)
 
     def _crumbs(self, parts):
         clear_layout(self.crumb_row)

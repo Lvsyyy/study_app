@@ -33,6 +33,7 @@ const state = {
   routeKey: null,
   spy: [],
   activeIndex: -1,
+  currentTopic: null,
   activeLink: null,
   crumbLeaf: null,
   links: new Map(),
@@ -394,20 +395,46 @@ function setCrumbs(parts) {
 
 function sectionFooter() {
   const nav = el("nav", "section-nav");
-  nav.setAttribute("aria-label", "Sections");
+  nav.setAttribute("aria-label", "Topics");
 
-  const previous = el("button", "nav-btn", "←  Previous section");
+  const previous = el("button", "nav-btn", "←  Previous topic");
   previous.type = "button";
-  previous.addEventListener("click", () => scrollToIndex(state.activeIndex - 1));
+  previous.addEventListener("click", () => goToAdjacentTopic(-1));
 
-  const next = el("button", "nav-btn", "Next section  →");
+  const next = el("button", "nav-btn", "Next topic  →");
   next.type = "button";
-  next.addEventListener("click", () => scrollToIndex(state.activeIndex + 1));
+  next.addEventListener("click", () => goToAdjacentTopic(1));
 
   state.navPrev = previous;
   state.navNext = next;
   nav.append(previous, next);
   return nav;
+}
+
+function topicRoutes() {
+  const routes = [];
+  for (const subject of state.subjects) {
+    for (const topic of subject.topics) {
+      routes.push([subject.name, topic.name]);
+    }
+  }
+  return routes;
+}
+
+function adjacentTopic(step) {
+  if (!state.currentTopic) return null;
+  const routes = topicRoutes();
+  const index = routes.findIndex(
+    ([subject, topic]) =>
+      subject === state.currentTopic[0] && topic === state.currentTopic[1],
+  );
+  if (index < 0) return null;
+  return routes[index + step] || null;
+}
+
+function goToAdjacentTopic(step) {
+  const target = adjacentTopic(step);
+  if (target) goTo(target);
 }
 
 function renderOverview() {
@@ -461,6 +488,7 @@ function renderEmpty(subject, topic) {
 }
 
 function renderTopic(subject, topic, anchor) {
+  state.currentTopic = [subject.name, topic.name];
   const first = subject.topics[0];
   const head = el("header", "doc-head topic-head");
   head.append(el("div", "eyebrow", subject.name.toUpperCase()));
@@ -544,11 +572,8 @@ function scrollToHash(heading) {
 }
 
 function updateNavButtons() {
-  if (state.navPrev) state.navPrev.disabled = state.activeIndex <= 0;
-  if (state.navNext) {
-    state.navNext.disabled =
-      state.activeIndex < 0 || state.activeIndex >= state.spy.length - 1;
-  }
+  if (state.navPrev) state.navPrev.disabled = !adjacentTopic(-1);
+  if (state.navNext) state.navNext.disabled = !adjacentTopic(1);
 }
 
 function setActive(index) {
@@ -646,6 +671,9 @@ function render() {
   state.spy = [];
   state.activeIndex = -1;
   state.activeLink = null;
+  state.currentTopic = null;
+  state.navPrev = null;
+  state.navNext = null;
   ui.document.replaceChildren();
 
   const [subjectName, topicName, heading] = parts;
