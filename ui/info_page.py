@@ -11,9 +11,10 @@ text, so the study material stays the only source of truth.
 from __future__ import annotations
 
 import re
+from urllib.parse import quote
 
-from PySide6.QtCore import QEvent, QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtCore import QEvent, QPoint, QRect, QTimer, QUrl, Qt
+from PySide6.QtGui import QColor, QDesktopServices, QFont, QPainter, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QFrame,
@@ -56,6 +57,8 @@ GUTTER = 56
 SPINE_X = 43
 
 COLUMN_WIDTH = 760
+
+WEBSITE_URL = "https://lvsyyy.github.io/study_app/"
 
 KIND_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 ACTIVE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
@@ -564,6 +567,14 @@ class InfoPage(QWidget):
         self.counter = QLabel("")
         self.counter.setProperty("muted", True)
         crumb_layout.addWidget(self.counter, 0)
+
+        self.website = QToolButton()
+        self.website.setText("↗ " + tr("Website"))
+        self.website.setProperty("crumb", True)
+        self.website.setToolTip(tr("Open on the website"))
+        self.website.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.website.clicked.connect(self._open_website)
+        crumb_layout.addWidget(self.website, 0)
         document_layout.addWidget(crumb_bar)
 
         self.scroll = QScrollArea()
@@ -1056,6 +1067,23 @@ class InfoPage(QWidget):
                 index = keys.index(key)
         self._nav_previous.setEnabled(index > 0)
         self._nav_next.setEnabled(0 <= index < len(keys) - 1)
+
+    def _website_url(self):
+        if self._mode and self._mode[0] == "topic":
+            parts = [self._mode[1], self._mode[2]]
+            if 0 <= self._active_index < len(self._spy):
+                heading = self._spy[self._active_index].get("label")
+                if heading:
+                    parts.append(heading)
+            return WEBSITE_URL + "#/" + "/".join(
+                quote(part, safe="") for part in parts
+            )
+        if self._mode and self._mode[0] == "all":
+            return WEBSITE_URL + "#/all"
+        return WEBSITE_URL
+
+    def _open_website(self):
+        QDesktopServices.openUrl(QUrl(self._website_url()))
 
     def _crumbs(self, parts):
         clear_layout(self.crumb_row)

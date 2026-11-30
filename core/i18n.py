@@ -185,6 +185,7 @@ GERMAN = {
     "Pick a topic on the left": "Wähle links ein Thema",
     "Collapse contents": "Inhalt einklappen",
     "Expand contents": "Inhalt ausklappen",
+    "Open on the website": "Auf der Website öffnen",
     "Previous topic": "Vorheriges Thema",
     "Next topic": "Nächstes Thema",
     "{count} sections": "{count} Abschnitte",

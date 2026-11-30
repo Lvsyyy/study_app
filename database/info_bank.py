@@ -98,6 +98,78 @@ def _block(heading, lines):
     return "\n".join(lines)
 
 
+PUG_INFOS = (
+    # --- PuG · Arbeitszeitgesetz -------------------------------------------
+    ("PuG", "Arbeitszeitgesetz", "Tägliche Arbeitszeit", _bullets((
+        "Die werktägliche Arbeitszeit darf acht Stunden nicht überschreiten.",
+        "Eine Verlängerung auf zehn Stunden ist zulässig, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen durchschnittlich acht Stunden erreicht werden.",
+        "Bei fünf Tagen mit zehn Stunden ist ein Ausgleich deshalb zwingend.",
+        "Pausen zählen nicht zur täglichen Arbeitszeit.",
+    ))),
+    ("PuG", "Arbeitszeitgesetz", "Ruhepausen", _bullets((
+        "Nach mehr als sechs Stunden Arbeit ist eine Pause von mindestens 30 Minuten vorgeschrieben.",
+        "Bei mehr als neun Stunden Arbeitszeit beträgt die Pause mindestens 45 Minuten.",
+        "Beispiel: 8,5 Stunden Arbeitszeit enthalten 30 Minuten Pause; der Aufenthalt im Betrieb beträgt mindestens 9 Stunden.",
+    ))),
+    ("PuG", "Arbeitszeitgesetz", "Ruhezeit", _bullets((
+        "Zwischen Arbeitsende und Arbeitsbeginn müssen mindestens elf Stunden Ruhezeit liegen.",
+        "In Ausnahmefällen kann die Ruhezeit auf zehn Stunden verkürzt werden.",
+        "Der Arbeitsweg liegt innerhalb dieser Zeitspanne.",
+    ))),
+    ("PuG", "Arbeitszeitgesetz", "Nacht- und Schichtarbeit", _bullets((
+        "Nachtarbeit findet zwischen 23 und 6 Uhr statt.",
+        "Für Nachtarbeit ist ein Ausgleich durch freie Tage oder Zuschläge zu gewähren.",
+        "Wer regelmäßig nachts arbeitet, hat Anspruch auf eine arbeitsmedizinische Untersuchung.",
+        "Der Schichtplan muss die Ruhezeiten zwischen den Schichten einhalten.",
+    ))),
+    ("PuG", "Arbeitszeitgesetz", "Teilzeit", _bullets((
+        "In Betrieben ab 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.",
+        "Der Antrag muss drei Monate vor dem gewünschten Beginn gestellt werden.",
+        "Der Arbeitgeber kann den Antrag nur aus betrieblichen Gründen ablehnen.",
+        "Wer von acht auf sechs Stunden reduziert, arbeitet 25 Prozent weniger; das Gehalt darf höchstens im gleichen Verhältnis sinken.",
+    ))),
+    ("PuG", "Arbeitszeitgesetz", "Sonn- und Feiertagsarbeit", _bullets((
+        "Sonntage und gesetzliche Feiertage sind grundsätzlich arbeitsfrei.",
+        "Ausnahmen gelten für bestimmte Branchen und erfordern einen Ausgleichstag.",
+        "Beispiele: Not- und Rettungsdienste, Krankenhäuser, Landwirtschaft, Seeleute, Gastronomie und Transportgewerbe.",
+    ))),
+
+    # --- PuG · Arbeitsvertrag ----------------------------------------------
+    ("PuG", "Arbeitsvertrag", "Inhalte des Arbeitsvertrags", _bullets((
+        "Name und Anschrift beider Vertragsparteien.",
+        "Beginn und Ende des Arbeitsverhältnisses.",
+        "Beschreibung der Tätigkeit und Arbeitsort.",
+        "Arbeitszeit, Urlaub und Probezeit.",
+        "Gehalt oder Gehaltsgruppe.",
+        "Sondervereinbarungen und Betriebsvereinbarungen.",
+        "Die Angaben werden spätestens einen Monat nach Arbeitsbeginn schriftlich festgehalten.",
+    ))),
+    ("PuG", "Arbeitsvertrag", "Formen des Arbeitsvertrags", _bullets((
+        "Unbefristeter Vertrag: zeitlich nicht begrenzt, endet nicht durch Zeitablauf.",
+        "Befristeter Vertrag: endet mit dem im Vertrag genannten Datum.",
+        "Bei einer Neueinstellung ist eine sachgrundlose Befristung bis zu zwei Jahren zulässig.",
+        "Eine Befristung aus besonderem Grund ist etwa eine Schwangerschaftsvertretung.",
+    ))),
+    ("PuG", "Arbeitsvertrag", "Probezeit", _bullets((
+        "Die Probezeit dient dazu, dass beide Seiten die Zusammenarbeit prüfen können.",
+        "Sie beträgt in der Regel zwischen einem und sechs Monaten.",
+        "Während der Probezeit gilt eine verkürzte Kündigungsfrist von zwei Wochen.",
+    ))),
+    ("PuG", "Arbeitsvertrag", "Kündigung", _bullets((
+        "Das Kündigungsschutzgesetz schützt vor grundloser, fristloser und sozial ungerechtfertigter Kündigung.",
+        "Änderungskündigung: Die Arbeitsbedingungen werden geändert, der Arbeitnehmer bleibt weiterbeschäftigt.",
+        "Ordentliche Kündigung: Das Arbeitsverhältnis endet zum Ende der Kündigungsfrist.",
+        "Außerordentliche Kündigung: Sie ist nur aus wichtigem Grund zulässig und beendet das Arbeitsverhältnis sofort.",
+        "Der wichtige Grund muss auf Verlangen schriftlich angegeben werden.",
+    ))),
+    ("PuG", "Arbeitsvertrag", "Kündigungsfristen", _bullets((
+        "Für Arbeitnehmer gilt eine gesetzliche Kündigungsfrist von 28 Tagen.",
+        "Für Arbeitgeber hängt die Frist von der Dauer der Beschäftigung ab.",
+        "Tarifverträge können eigene Fristen festlegen.",
+        "Wird der Arbeitsvertrag nicht eingehalten, kann Schadensersatz fällig werden.",
+    ))),
+)
+
 INFO_BANK = (
     # --- NT · Architekturen --------------------------------------------------
     ("NT", ARCH, "Architekturtypen", _block("Architekturtypen", (
@@ -276,7 +348,7 @@ INFO_BANK = (
         "",
         "Relevant ist noch: Class-full Routing",
     ))),
-) + BS_INFOS
+) + PUG_INFOS + BS_INFOS
 
 
 def seed_infos(connection):
