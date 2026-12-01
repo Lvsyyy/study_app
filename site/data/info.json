@@ -476,6 +476,66 @@
               "exam": false
             }
           ]
+        },
+        {
+          "name": "OSI-Modell",
+          "sections": [
+            {
+              "heading": "Die sieben Schichten",
+              "body": "• 7 · Anwendung (Application): stellt Protokolle wie FTP und SMTP für die Kommunikation zwischen Anwendungen bereit; die Anwendungen selbst gehören nicht zu dieser Schicht. Beispiele: HTTP, SMTP, DNS.\n• 6 · Darstellung (Presentation): wandelt unterschiedliche Datenformate in ein einheitliches Format um. Beispiele: TLS, JPEG.\n• 5 · Sitzung (Session): verwaltet und steuert die Kommunikation der Teilnehmer. Beispiel: RPC.\n• 4 · Transport (Transport): sorgt für zuverlässige, geordnete und fehlerfreie Übertragung und passt die Datenrate an die Netzwerkauslastung an. Beispiel: TCP.\n• 3 · Vermittlung (Network): leitet Pakete durch logische Adressierung und Routing vom Quell- zum Zielrechner. Beispiel: Router.\n• 2 · Sicherung (Data Link): gruppiert den Bitstrom in logische Einheiten und adressiert Geräte im lokalen Netz. Beispiel: MAC-Adressen.\n• 1 · Bitübertragung (Physical): stellt die physikalische Verbindung bereit und hält sie betriebsbereit. Beispiel: Ethernet-Kabel.",
+              "exam": false
+            },
+            {
+              "heading": "Schicht 8 (Benutzer)",
+              "body": "• Schicht 8 ist keine offizielle Schicht des OSI-Modells.\n• Umgangssprachlich ist damit der Benutzer gemeint, der die Anwendung bedient.\n• Der Benutzer liefert die Eingaben und beurteilt das Ergebnis der Kommunikation.\n• Ohne den Benutzer entsteht keine sinnvolle Kommunikation zwischen Anwendungen.",
+              "exam": false
+            },
+            {
+              "heading": "Aufbau und Zweck",
+              "body": "Warum ist die Kommunikation in Schichten aufgeteilt?\n• Die Kommunikation wird übersichtlicher, einfacher und weniger fehleranfällig.\n• Einzelne Schichten lassen sich weiterentwickeln, ohne die anderen zu verändern.\n• Jede Schicht hat eine klar begrenzte Aufgabe.\n\nFunktionsprinzip:\n• Der Netzwerkverkehr wird als Folge aufeinander aufbauender Schichten dargestellt.\n• Am Sender durchläuft die Nachricht die Schichten von oben nach unten.\n• Jede Schicht bereitet die Nachricht für die Übertragung weiter vor.\n• Über das Übertragungsmedium gelangt die Nachricht zum Empfänger.\n• Beim Empfänger werden die Schichten von unten nach oben durchlaufen.\n• Es gibt dabei immer einen Sender und einen Empfänger.",
+              "exam": false
+            },
+            {
+              "heading": "Aufgabenbereiche",
+              "body": "• Schichten 1–2: physische Übertragung im lokalen Netzwerk.\n• Schicht 3: Vermittlung zwischen Netzwerken.\n• Schicht 4: zuverlässiger Datentransport.\n• Schichten 5–7: Kommunikation zwischen Anwendungen und Benutzerschnittstelle.\n• Schichten 1–4: transportorientiert.\n• Schichten 5–7: anwendungsorientiert.",
+              "exam": false
+            },
+            {
+              "heading": "MAC-Adresse und IP-Adresse",
+              "body": "• MAC-Adresse: Wer ist das Gerät? Sie ist fest mit der Netzwerkkarte verbunden und ändert sich normalerweise nicht.\n• IP-Adresse: Wo befindet sich das Gerät? Sie kann dynamisch vergeben werden und ändert sich beim Wechsel des Netzes.\n• Die MAC-Adresse arbeitet auf Schicht 2, die IP-Adresse auf Schicht 3.",
+              "exam": false
+            },
+            {
+              "heading": "Switch und Router",
+              "body": "• Switch: verbindet Knoten und steuert den Datenverkehr; arbeitet hauptsächlich auf Schicht 2 (Sicherungsschicht).\n• Switch mit Routingfunktion: arbeitet zusätzlich auf Schicht 3 (Vermittlungsschicht).\n• Router: verbindet Netzwerke und sucht den Weg für Datenpakete; arbeitet auf Schicht 3 (Vermittlungsschicht).",
+              "exam": false
+            },
+            {
+              "heading": "TCP und IP",
+              "body": "• TCP: Wie kommen die Daten vollständig und richtig an? Es bestätigt den Empfang und sendet verlorene Pakete erneut.\n• IP: Wohin müssen die Daten gesendet werden? Es übernimmt die Adressierung und Weiterleitung, nicht die Vollständigkeitskontrolle.\n• TCP arbeitet auf Schicht 4, IP auf Schicht 3.",
+              "exam": false
+            },
+            {
+              "heading": "Protokolle im OSI-Modell",
+              "body": "• IPv4 – Schicht 3 (Vermittlungsschicht).\n• Ethernet – Schicht 1 und 2 (Bitübertragung und Sicherung).\n• ICMP – Schicht 3 (Vermittlungsschicht); meldet Fehler bei der Übertragung von IP-Paketen.\n• ARP – Schicht 2 (Sicherungsschicht); ordnet einer IP-Adresse die MAC-Adresse zu.",
+              "exam": false
+            },
+            {
+              "heading": "Header",
+              "body": "Ein Header enthält Steuerinformationen für die nächste Schicht.\nJede Schicht außer Schicht 1 stellt den Daten einen eigenen Header voran.\nDer Empfänger interpretiert den Header und entfernt ihn wieder.\nHeader ermöglichen die virtuelle Kommunikation zwischen den Instanzen derselben Schicht.\n\nNachteil:\n• Die Header erzeugen Overhead aus Steuerinformationen.\n• Der Datendurchsatz sinkt, weil jede Schicht ihren eigenen Header schreibt.",
+              "exam": false
+            },
+            {
+              "heading": "Vorteile des OSI-Modells",
+              "body": "• Flexibilität: Änderungen einer Schicht bleiben isoliert und verändern die anderen Schichten nicht.\n• Unabhängigkeit: Die Schichten lassen sich getrennt voneinander entwickeln.\n• Einfache Wartung: Klar definierte Schnittstellen vereinfachen Implementation und Wartung.\n• Physikalische Trennung: Für jede Schicht kann passende und günstige Technik eingesetzt werden.",
+              "exam": false
+            },
+            {
+              "heading": "Abkürzung und Merksatz",
+              "body": "• OSI steht für Open Systems Interconnection.\n• Merksatz für die Schichten 1 bis 7: Please do not throw salami pizza away.",
+              "exam": false
+            }
+          ]
         }
       ]
     },

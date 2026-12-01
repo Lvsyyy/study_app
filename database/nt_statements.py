@@ -17,6 +17,7 @@ from core.question_engine import (
     ROLE_PLAIN,
 )
 
+from .nt_osi import OSI
 from .statement_spec import S, ST, T, U
 
 NT = (
@@ -573,6 +574,7 @@ NT = (
                         "Router",
                         [
                             S("Ein %%Router%% verbindet verschiedene Netze und leitet Datenpakete weiter.", ROLE_DEFINITION),
+                            S("Ein Router arbeitet auf Schicht 3, der Vermittlungsschicht.", ROLE_MERKMAL, key="Schicht"),
                             S("Anhand der Zieladresse entscheidet er, über welchen Weg ein Paket läuft.", ROLE_MERKMAL),
                             S("In jedem angeschlossenen Netz besitzt er eine eigene Adresse.", ROLE_MERKMAL),
                             S("Ohne ihn könnten verschiedene Netze nicht miteinander kommunizieren.", ROLE_JUSTIFICATION),
@@ -584,7 +586,8 @@ NT = (
                             S("Ein %%Switch%% verbindet Geräte innerhalb eines Netzes und verteilt die Daten gezielt.", ROLE_DEFINITION),
                             S("Er lernt die MAC-Adressen der angeschlossenen Geräte und leitet nur an das Ziel weiter.", ROLE_MERKMAL),
                             S("Jedes Gerät erhält eine eigene Leitung statt eines gemeinsamen Mediums.", ROLE_ADVANTAGE),
-                            S("Er arbeitet auf der zweiten Schicht und wertet keine IP-Adressen aus.", ROLE_MERKMAL),
+                            S("Ein Switch arbeitet hauptsächlich auf Schicht 2 und wertet normalerweise keine IP-Adressen aus.", ROLE_MERKMAL, key="Schicht"),
+                            S("Mit einer Routingfunktion arbeitet ein Switch zusätzlich auf Schicht 3.", ROLE_MERKMAL, key="Schicht"),
                         ],
                     ),
                     U(
@@ -659,4 +662,4 @@ NT = (
         ),
         pool=2,
     ),
-)
+) + OSI

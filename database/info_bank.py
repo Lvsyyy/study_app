@@ -348,6 +348,92 @@ INFO_BANK = (
         "",
         "Relevant ist noch: Class-full Routing",
     ))),
+
+    # --- NT · OSI-Modell -----------------------------------------------------
+    ("NT", "OSI-Modell", "Die sieben Schichten", _bullets((
+        "7 · Anwendung (Application): stellt Protokolle wie FTP und SMTP für die Kommunikation zwischen Anwendungen bereit; die Anwendungen selbst gehören nicht zu dieser Schicht. Beispiele: HTTP, SMTP, DNS.",
+        "6 · Darstellung (Presentation): wandelt unterschiedliche Datenformate in ein einheitliches Format um. Beispiele: TLS, JPEG.",
+        "5 · Sitzung (Session): verwaltet und steuert die Kommunikation der Teilnehmer. Beispiel: RPC.",
+        "4 · Transport (Transport): sorgt für zuverlässige, geordnete und fehlerfreie Übertragung und passt die Datenrate an die Netzwerkauslastung an. Beispiel: TCP.",
+        "3 · Vermittlung (Network): leitet Pakete durch logische Adressierung und Routing vom Quell- zum Zielrechner. Beispiel: Router.",
+        "2 · Sicherung (Data Link): gruppiert den Bitstrom in logische Einheiten und adressiert Geräte im lokalen Netz. Beispiel: MAC-Adressen.",
+        "1 · Bitübertragung (Physical): stellt die physikalische Verbindung bereit und hält sie betriebsbereit. Beispiel: Ethernet-Kabel.",
+    ))),
+    ("NT", "OSI-Modell", "Schicht 8 (Benutzer)", _bullets((
+        "Schicht 8 ist keine offizielle Schicht des OSI-Modells.",
+        "Umgangssprachlich ist damit der Benutzer gemeint, der die Anwendung bedient.",
+        "Der Benutzer liefert die Eingaben und beurteilt das Ergebnis der Kommunikation.",
+        "Ohne den Benutzer entsteht keine sinnvolle Kommunikation zwischen Anwendungen.",
+    ))),
+    ("NT", "OSI-Modell", "Aufbau und Zweck", _block("Aufbau und Zweck", (
+        "Warum ist die Kommunikation in Schichten aufgeteilt?",
+        _bullets((
+            "Die Kommunikation wird übersichtlicher, einfacher und weniger fehleranfällig.",
+            "Einzelne Schichten lassen sich weiterentwickeln, ohne die anderen zu verändern.",
+            "Jede Schicht hat eine klar begrenzte Aufgabe.",
+        )),
+        "",
+        "Funktionsprinzip:",
+        _bullets((
+            "Der Netzwerkverkehr wird als Folge aufeinander aufbauender Schichten dargestellt.",
+            "Am Sender durchläuft die Nachricht die Schichten von oben nach unten.",
+            "Jede Schicht bereitet die Nachricht für die Übertragung weiter vor.",
+            "Über das Übertragungsmedium gelangt die Nachricht zum Empfänger.",
+            "Beim Empfänger werden die Schichten von unten nach oben durchlaufen.",
+            "Es gibt dabei immer einen Sender und einen Empfänger.",
+        )),
+    ))),
+    ("NT", "OSI-Modell", "Aufgabenbereiche", _bullets((
+        "Schichten 1–2: physische Übertragung im lokalen Netzwerk.",
+        "Schicht 3: Vermittlung zwischen Netzwerken.",
+        "Schicht 4: zuverlässiger Datentransport.",
+        "Schichten 5–7: Kommunikation zwischen Anwendungen und Benutzerschnittstelle.",
+        "Schichten 1–4: transportorientiert.",
+        "Schichten 5–7: anwendungsorientiert.",
+    ))),
+    ("NT", "OSI-Modell", "MAC-Adresse und IP-Adresse", _bullets((
+        "MAC-Adresse: Wer ist das Gerät? Sie ist fest mit der Netzwerkkarte verbunden und ändert sich normalerweise nicht.",
+        "IP-Adresse: Wo befindet sich das Gerät? Sie kann dynamisch vergeben werden und ändert sich beim Wechsel des Netzes.",
+        "Die MAC-Adresse arbeitet auf Schicht 2, die IP-Adresse auf Schicht 3.",
+    ))),
+    ("NT", "OSI-Modell", "Switch und Router", _bullets((
+        "Switch: verbindet Knoten und steuert den Datenverkehr; arbeitet hauptsächlich auf Schicht 2 (Sicherungsschicht).",
+        "Switch mit Routingfunktion: arbeitet zusätzlich auf Schicht 3 (Vermittlungsschicht).",
+        "Router: verbindet Netzwerke und sucht den Weg für Datenpakete; arbeitet auf Schicht 3 (Vermittlungsschicht).",
+    ))),
+    ("NT", "OSI-Modell", "TCP und IP", _bullets((
+        "TCP: Wie kommen die Daten vollständig und richtig an? Es bestätigt den Empfang und sendet verlorene Pakete erneut.",
+        "IP: Wohin müssen die Daten gesendet werden? Es übernimmt die Adressierung und Weiterleitung, nicht die Vollständigkeitskontrolle.",
+        "TCP arbeitet auf Schicht 4, IP auf Schicht 3.",
+    ))),
+    ("NT", "OSI-Modell", "Protokolle im OSI-Modell", _bullets((
+        "IPv4 – Schicht 3 (Vermittlungsschicht).",
+        "Ethernet – Schicht 1 und 2 (Bitübertragung und Sicherung).",
+        "ICMP – Schicht 3 (Vermittlungsschicht); meldet Fehler bei der Übertragung von IP-Paketen.",
+        "ARP – Schicht 2 (Sicherungsschicht); ordnet einer IP-Adresse die MAC-Adresse zu.",
+    ))),
+    ("NT", "OSI-Modell", "Header", _block("Header", (
+        "Ein Header enthält Steuerinformationen für die nächste Schicht.",
+        "Jede Schicht außer Schicht 1 stellt den Daten einen eigenen Header voran.",
+        "Der Empfänger interpretiert den Header und entfernt ihn wieder.",
+        "Header ermöglichen die virtuelle Kommunikation zwischen den Instanzen derselben Schicht.",
+        "",
+        "Nachteil:",
+        _bullets((
+            "Die Header erzeugen Overhead aus Steuerinformationen.",
+            "Der Datendurchsatz sinkt, weil jede Schicht ihren eigenen Header schreibt.",
+        )),
+    ))),
+    ("NT", "OSI-Modell", "Vorteile des OSI-Modells", _bullets((
+        "Flexibilität: Änderungen einer Schicht bleiben isoliert und verändern die anderen Schichten nicht.",
+        "Unabhängigkeit: Die Schichten lassen sich getrennt voneinander entwickeln.",
+        "Einfache Wartung: Klar definierte Schnittstellen vereinfachen Implementation und Wartung.",
+        "Physikalische Trennung: Für jede Schicht kann passende und günstige Technik eingesetzt werden.",
+    ))),
+    ("NT", "OSI-Modell", "Abkürzung und Merksatz", _bullets((
+        "OSI steht für Open Systems Interconnection.",
+        "Merksatz für die Schichten 1 bis 7: Please do not throw salami pizza away.",
+    ))),
 ) + PUG_INFOS + BS_INFOS
 
 
