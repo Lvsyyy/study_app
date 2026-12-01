@@ -312,22 +312,22 @@
           "sections": [
             {
               "heading": "Arten von IT-Systemen",
-              "body": "• Server: stellt Rechenleistung und Dienste für andere Rechner im Netzwerk bereit.\n• Tablets und Handys: kleine, mobile IT-Systeme mit einem schlanken Betriebssystem.\n• Embedded System: fest in ein technisches Gerät eingebauter Rechner mit genau zugeschnittenem Funktionsumfang.\n• Marktübliche IT-Systeme: PC-Komplettsysteme und Notebooks, Thin Clients, Standard-PC-Systeme, Office- und Bürocomputer, Workstations, Gaming-PCs sowie Systeme für Bild- und Videobearbeitung.\n• Thin Client (Mini-PC): schlanker Rechner mit schlankem Betriebssystem, der mit einem Server verbunden ist.",
+              "body": "• Server: stellt Rechenleistung und Dienste für andere Rechner im Netzwerk bereit.\n• Tablets und Handys: kleine, mobile IT-Systeme mit einem schlanken Betriebssystem.\n• Embedded System: fest in ein technisches Gerät eingebauter Rechner mit genau zugeschnittenem Funktionsumfang.\n• PC-Komplettsysteme und Notebooks: Standard-PC-Systeme für den täglichen Einsatz.\n• Thin Client (Mini-PC): schlanker Rechner mit schlankem Betriebssystem, der mit einem Server verbunden ist.\n• Office- und Bürocomputer: Geräte für die alltägliche Büroarbeit.\n• Workstation: Rechner für anspruchsvolle Fachaufgaben mit aufgabenbezogenem Funktionsumfang.\n• Gaming-PC: Rechner mit starker Grafikleistung für Spiele.\n• Bild- und Videobearbeitung: Systeme mit hoher Rechen- und Grafikleistung für die Medienarbeit.",
               "exam": false
             },
             {
               "heading": "Eigenschaften der Systemarten",
-              "body": "Office-PC / Laptop = arbeitsergonomisch, gängige Schnittstellen, energiesparend, platzsparend\nEmbedded System = ressourcensparend, geringe Kosten, energiesparend, echtzeitfähig, aufgabenbezogener Funktionsumfang, platzsparend\nWorkstation = hohe Rechenleistung, Kompatibilität über spezielle Treiber und Schnittstellen, aufgabenbezogener Funktionsumfang\nHardware-Server = aufgabenbezogener Funktionsumfang, spezialisiert, redundante Ausstattung, kosteneffizient, physisch robust, hohe Ausfallsicherheit, Datensicherheit, Erreichbarkeit (Hochverfügbarkeit), Rechenleistung",
+              "body": "Office-PC / Laptop:\n• arbeitsergonomisch\n• gängige Schnittstellen\n• energiesparend\n• platzsparend\n\nEmbedded System:\n• ressourcensparend\n• geringe Kosten\n• energiesparend\n• echtzeitfähig\n• aufgabenbezogener Funktionsumfang\n• platzsparend\n\nWorkstation:\n• hohe Rechenleistung\n• Kompatibilität über spezielle Treiber und Schnittstellen\n• aufgabenbezogener Funktionsumfang\n\nHardware-Server:\n• aufgabenbezogener Funktionsumfang\n• spezialisiert\n• redundante Ausstattung\n• kosteneffizient\n• physisch robust\n• hohe Ausfallsicherheit\n• Datensicherheit\n• Erreichbarkeit (Hochverfügbarkeit)\n• Rechenleistung",
               "exam": false
             },
             {
               "heading": "Business und Consumer",
-              "body": "Business = Geschäftskunden\n• Alltägliche Büroarbeit.\n• Große Leistungs- und Kostenspanne vom Office-PC bis zur Workstation.\n• Robuster gebaut, größere Akkus und mehr Schnittstellen.\n• Hochwertige matte Displays.\n\nConsumer = Privatkunde\n• Windows-Versionen, die nicht für Firmennetzwerke geeignet sind.\n• Gute Grafikleistung.\n• Spiegelndes Display.",
+              "body": "Business (Geschäftskunden):\n• alltägliche Büroarbeit\n• große Leistungs- und Kostenspanne vom Office-PC bis zur Workstation\n• robuster gebaut, größere Akkus und mehr Schnittstellen\n• hochwertige matte Displays\n\nConsumer (Privatkunde):\n• Windows-Versionen, die nicht für Firmennetzwerke geeignet sind\n• gute Grafikleistung\n• spiegelndes Display",
               "exam": false
             },
             {
               "heading": "Gebrauchte Geräte und Neuware",
-              "body": "Gebrauchte Geräte:\n• Günstiger in der Anschaffung.\n• Nachhaltiger, weil die Nutzungsdauer verlängert wird.\n• Defekte sind aufgrund von Alter und Abnutzung möglich.\n\nNeuware:\n• Herstellergarantie.\n• Aktueller Zustand.\n• Langlebigkeit.",
+              "body": "Gebrauchte Geräte:\n• günstiger in der Anschaffung\n• nachhaltiger, weil die Nutzungsdauer verlängert wird\n• Defekte sind aufgrund von Alter und Abnutzung möglich\n\nNeuware:\n• Herstellergarantie\n• aktueller Zustand\n• Langlebigkeit",
               "exam": false
             }
           ]
@@ -347,12 +347,12 @@
           "sections": [
             {
               "heading": "Aufgaben der Komponenten",
-              "body": "CPU = übernimmt die zentralen Berechnungen\nMainboard / Motherboard = verbindet die Komponenten miteinander\nWärmeleitpaste = stellt die thermische Verbindung zwischen CPU und Kühler sicher\nCPU-Kühler = stellt sicher, dass die CPU nicht überhitzt\nGrafikkarte = berechnet grafikintensive Programme und die Pixel auf dem Bildschirm\nHDD = persistenter Speicher, auf dem die Dateien gespeichert werden\nArbeitsspeicher / RAM = speichert die von Anwendungen benötigten Daten zwischen\nNetzteil = versorgt den PC mit Strom\nLüfter = befördert Luft in das Gehäuse und aus dem Gehäuse",
+              "body": "• CPU: übernimmt die zentralen Berechnungen.\n• Mainboard / Motherboard: verbindet die Komponenten miteinander.\n• Wärmeleitpaste: stellt die thermische Verbindung zwischen CPU und Kühler sicher.\n• CPU-Kühler: stellt sicher, dass die CPU nicht überhitzt.\n• Grafikkarte: berechnet grafikintensive Programme und die Pixel auf dem Bildschirm.\n• HDD: persistenter Speicher, auf dem die Dateien gespeichert werden.\n• Arbeitsspeicher / RAM: speichert die von Anwendungen benötigten Daten zwischen.\n• Netzteil: versorgt den PC mit Strom.\n• Lüfter: befördert Luft in das Gehäuse und aus dem Gehäuse.",
               "exam": false
             },
             {
               "heading": "Stromversorgung und Kabel",
-              "body": "EPS 12V = verleiht der CPU zusätzliche Leistung\n20/24 ATX = verleiht Leistung an das Mainboard und eine Erweiterungskarte, zum Beispiel eine Grafikkarte\nPCIe-Kabel = bietet zusätzliche Leistung für High-Performance-Grafikkarten\nSATA-Kabel = überträgt Daten zwischen dem Mainboard und anderen Geräten, mit Hot-Swapping-Funktion\nSATA-Power-Kabel = verleiht Leistung an HDDs und SSDs",
+              "body": "• EPS 12V: verleiht der CPU zusätzliche Leistung.\n• 20/24 ATX: verleiht Leistung an das Mainboard und eine Erweiterungskarte, zum Beispiel eine Grafikkarte.\n• PCIe-Kabel: bietet zusätzliche Leistung für High-Performance-Grafikkarten.\n• SATA-Kabel: überträgt Daten zwischen dem Mainboard und anderen Geräten, mit Hot-Swapping-Funktion.\n• SATA-Power-Kabel: verleiht Leistung an HDDs und SSDs.",
               "exam": false
             },
             {
@@ -372,12 +372,12 @@
             },
             {
               "heading": "Formfaktoren",
-              "body": "Der Formfaktor beschreibt:\n• die Größe,\n• die Anzahl und Anordnung der Bauteile,\n• die Anzahl der Steckplätze, vor allem PCIe und RAM,\n• die Position der Verschraubung,\n• die Kompatibilität mit anderen Bauteilen, zum Beispiel CPU-Kühler mit RAM.\n\nFormfaktoren von Mainboards: BTX, E-ATX, ATX, Micro-ATX, Mini-ITX, Nano-ITX.",
+              "body": "Der Formfaktor beschreibt:\n• die Größe\n• die Anzahl und Anordnung der Bauteile\n• die Anzahl der Steckplätze, vor allem PCIe und RAM\n• die Position der Verschraubung\n• die Kompatibilität mit anderen Bauteilen, zum Beispiel CPU-Kühler mit RAM\n\nFormfaktoren von Mainboards: BTX, E-ATX, ATX, Micro-ATX, Mini-ITX, Nano-ITX.",
               "exam": false
             },
             {
               "heading": "Multilayer-PCB",
-              "body": "Multilayer bedeutet mehrere Schichten; PCB steht für Printed Circuit Board und damit für Leiterplatte.\n\nWarum Multilayer?\n• Mehr Strom.\n• Weniger Signalstörungen.\n• Mehr Verbindungen.",
+              "body": "Multilayer bedeutet mehrere Schichten; PCB steht für Printed Circuit Board und damit für Leiterplatte.\n\nGründe für Multilayer:\n• mehr Strom\n• weniger Signalstörungen\n• mehr Verbindungen",
               "exam": false
             },
             {
@@ -392,7 +392,7 @@
           "sections": [
             {
               "heading": "Universalrechner und Komponenten",
-              "body": "Das Konzept des Universalrechners wurde 1946 erstmals vorgeschlagen.\n\nElemente der Von-Neumann-Architektur: Rechenwerk, Speicherwerk, Steuerwerk, Bussystem und Kommunikationseinheit.\n\nAufgaben der einzelnen Komponenten:\nRechenwerk = Ausführung arithmetischer und logischer Operationen\nSpeicherwerk = Speichern von Programmen und Daten\nSteuerwerk = Steuerung der Programme durch Senden von Steuersignalen an die betreffenden Komponenten\nKommunikationseinheit = Eingabe und Ausgabe von Daten\n\nAls Central Processing Unit wird die Rechen- und Steuereinheit bezeichnet.",
+              "body": "Das Konzept des Universalrechners wurde 1946 erstmals vorgeschlagen.\n\nElemente der Von-Neumann-Architektur:\n• Rechenwerk\n• Speicherwerk\n• Steuerwerk\n• Bussystem\n• Kommunikationseinheit\n\nAufgaben der einzelnen Komponenten:\n• Rechenwerk: Ausführung arithmetischer und logischer Operationen.\n• Speicherwerk: Speichern von Programmen und Daten.\n• Steuerwerk: Steuerung der Programme durch Senden von Steuersignalen an die betreffenden Komponenten.\n• Kommunikationseinheit: Eingabe und Ausgabe von Daten.\n\nAls Central Processing Unit wird die Rechen- und Steuereinheit bezeichnet.",
               "exam": false
             },
             {
