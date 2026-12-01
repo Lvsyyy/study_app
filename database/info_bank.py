@@ -170,6 +170,239 @@ PUG_INFOS = (
     ))),
 )
 
+CS_INFOS = (
+    # --- CS · IT-Systeme und ihre Arten ------------------------------------
+    ("CS", "IT-Systeme und ihre Arten", "Arten von IT-Systemen", _bullets((
+        "Server: stellt Rechenleistung und Dienste für andere Rechner im Netzwerk bereit.",
+        "Tablets und Handys: kleine, mobile IT-Systeme mit einem schlanken Betriebssystem.",
+        "Embedded System: fest in ein technisches Gerät eingebauter Rechner mit genau zugeschnittenem Funktionsumfang.",
+        "Markt\u00fcbliche IT-Systeme: PC-Komplettsysteme und Notebooks, Thin Clients, Standard-PC-Systeme, Office- und B\u00fcrocomputer, Workstations, Gaming-PCs sowie Systeme f\u00fcr Bild- und Videobearbeitung.",
+        "Thin Client (Mini-PC): schlanker Rechner mit schlankem Betriebssystem, der mit einem Server verbunden ist.",
+    ))),
+    ("CS", "IT-Systeme und ihre Arten", "Eigenschaften der Systemarten", _block("Eigenschaften der Systemarten", (
+        "Office-PC / Laptop = arbeitsergonomisch, g\u00e4ngige Schnittstellen, energiesparend, platzsparend",
+        "Embedded System = ressourcensparend, geringe Kosten, energiesparend, echtzeitf\u00e4hig, aufgabenbezogener Funktionsumfang, platzsparend",
+        "Workstation = hohe Rechenleistung, Kompatibilit\u00e4t \u00fcber spezielle Treiber und Schnittstellen, aufgabenbezogener Funktionsumfang",
+        "Hardware-Server = aufgabenbezogener Funktionsumfang, spezialisiert, redundante Ausstattung, kosteneffizient, physisch robust, hohe Ausfallsicherheit, Datensicherheit, Erreichbarkeit (Hochverf\u00fcgbarkeit), Rechenleistung",
+    ))),
+    ("CS", "IT-Systeme und ihre Arten", "Business und Consumer", _block("Business und Consumer", (
+        "Business = Gesch\u00e4ftskunden",
+        _bullets((
+            "Allt\u00e4gliche B\u00fcroarbeit.",
+            "Gro\u00dfe Leistungs- und Kostenspanne vom Office-PC bis zur Workstation.",
+            "Robuster gebaut, gr\u00f6\u00dfere Akkus und mehr Schnittstellen.",
+            "Hochwertige matte Displays.",
+        )),
+        "",
+        "Consumer = Privatkunde",
+        _bullets((
+            "Windows-Versionen, die nicht f\u00fcr Firmennetzwerke geeignet sind.",
+            "Gute Grafikleistung.",
+            "Spiegelndes Display.",
+        )),
+    ))),
+    ("CS", "IT-Systeme und ihre Arten", "Gebrauchte Ger\u00e4te und Neuware", _block("Gebrauchte Ger\u00e4te und Neuware", (
+        "Gebrauchte Ger\u00e4te:",
+        _bullets((
+            "G\u00fcnstiger in der Anschaffung.",
+            "Nachhaltiger, weil die Nutzungsdauer verl\u00e4ngert wird.",
+            "Defekte sind aufgrund von Alter und Abnutzung m\u00f6glich.",
+        )),
+        "",
+        "Neuware:",
+        _bullets((
+            "Herstellergarantie.",
+            "Aktueller Zustand.",
+            "Langlebigkeit.",
+        )),
+    ))),
+
+    # --- CS \u00b7 EVA-Prinzip ----------------------------------------------------
+    ("CS", "EVA-Prinzip", "Eingabe, Verarbeitung, Ausgabe", _block("Eingabe, Verarbeitung, Ausgabe", (
+        "EVA steht f\u00fcr Eingabe, Verarbeitung und Ausgabe.",
+        "Das EVA-Prinzip ist das fundamentale Grundprinzip der Datenverarbeitung.",
+        "Die meisten technischen Fragestellungen gehen prim\u00e4r darauf zur\u00fcck.",
+        "Grunds\u00e4tzlich hat jedes IT-System die sinnhaft gleichen Komponenten, aber in unterschiedlichen Auspr\u00e4gungen.",
+        "",
+        "Eingabe:",
+        _bullets((
+            "Daten werden dem System von au\u00dfen zugef\u00fchrt und maschinenlesbar gemacht.",
+            "Beispiele: Tastatur, Maus, Scanner.",
+        )),
+        "",
+        "Verarbeitung:",
+        _bullets((
+            "Der Prozessor f\u00fchrt nach den Befehlen des Programms die Rechenarbeit aus.",
+            "Aus Rohdaten entstehen neue Informationen.",
+        )),
+        "",
+        "Ausgabe:",
+        _bullets((
+            "Ergebnisse werden an den Benutzer weitergegeben.",
+            "Beispiele: Monitor, Drucker, Lautsprecher.",
+        )),
+    ))),
+
+    # --- CS \u00b7 PC-Komponenten -------------------------------------------------
+    ("CS", "PC-Komponenten", "Aufgaben der Komponenten", _block("Aufgaben der Komponenten", (
+        "CPU = \u00fcbernimmt die zentralen Berechnungen",
+        "Mainboard / Motherboard = verbindet die Komponenten miteinander",
+        "W\u00e4rmeleitpaste = stellt die thermische Verbindung zwischen CPU und K\u00fchler sicher",
+        "CPU-K\u00fchler = stellt sicher, dass die CPU nicht \u00fcberhitzt",
+        "Grafikkarte = berechnet grafikintensive Programme und die Pixel auf dem Bildschirm",
+        "HDD = persistenter Speicher, auf dem die Dateien gespeichert werden",
+        "Arbeitsspeicher / RAM = speichert die von Anwendungen ben\u00f6tigten Daten zwischen",
+        "Netzteil = versorgt den PC mit Strom",
+        "L\u00fcfter = bef\u00f6rdert Luft in das Geh\u00e4use und aus dem Geh\u00e4use",
+    ))),
+    ("CS", "PC-Komponenten", "Stromversorgung und Kabel", _block("Stromversorgung und Kabel", (
+        "EPS 12V = verleiht der CPU zus\u00e4tzliche Leistung",
+        "20/24 ATX = verleiht Leistung an das Mainboard und eine Erweiterungskarte, zum Beispiel eine Grafikkarte",
+        "PCIe-Kabel = bietet zus\u00e4tzliche Leistung f\u00fcr High-Performance-Grafikkarten",
+        "SATA-Kabel = \u00fcbertr\u00e4gt Daten zwischen dem Mainboard und anderen Ger\u00e4ten, mit Hot-Swapping-Funktion",
+        "SATA-Power-Kabel = verleiht Leistung an HDDs und SSDs",
+    ))),
+    ("CS", "PC-Komponenten", "K\u00fchlung und W\u00e4rmeabfuhr", _bullets((
+        "Die W\u00e4rmeleitpaste f\u00fcllt die Unebenheiten zwischen CPU und K\u00fchler und stellt die thermische Verbindung her.",
+        "Der CPU-K\u00fchler f\u00fchrt die W\u00e4rme \u00fcber einen K\u00fchlk\u00f6rper an die Luft ab.",
+        "Der L\u00fcfter sorgt f\u00fcr den Luftstrom, der die warme Luft aus dem Geh\u00e4use bef\u00f6rdert.",
+        "Ohne funktionierende K\u00fchlung wird der Prozessor langsamer, um sich vor \u00dcberhitzung zu sch\u00fctzen.",
+    ))),
+
+    # --- CS \u00b7 Mainboard und Chipsatz -----------------------------------------
+    ("CS", "Mainboard und Chipsatz", "Aufgaben des Mainboards", _bullets((
+        "Verbindet die Hardwarekomponenten miteinander \u2013 \u00fcber Leiterbahnen elektrisch und mechanisch \u00fcber die Aufnahme der Bauteile.",
+        "Erm\u00f6glicht den Datenaustausch zwischen den Komponenten.",
+        "Legt den Funktionsumfang des Systems fest.",
+        "Stellt Firmware und weitere Systemkomponenten bereit, zum Beispiel BIOS und Chipsatz.",
+        "\u00dcbernimmt die Stromversorgung und die Stromverteilung.",
+    ))),
+    ("CS", "Mainboard und Chipsatz", "Formfaktoren", _block("Formfaktoren", (
+        "Der Formfaktor beschreibt:",
+        _bullets((
+            "die Gr\u00f6\u00dfe,",
+            "die Anzahl und Anordnung der Bauteile,",
+            "die Anzahl der Steckpl\u00e4tze, vor allem PCIe und RAM,",
+            "die Position der Verschraubung,",
+            "die Kompatibilit\u00e4t mit anderen Bauteilen, zum Beispiel CPU-K\u00fchler mit RAM.",
+        )),
+        "",
+        "Formfaktoren von Mainboards: BTX, E-ATX, ATX, Micro-ATX, Mini-ITX, Nano-ITX.",
+    ))),
+    ("CS", "Mainboard und Chipsatz", "Multilayer-PCB", _block("Multilayer-PCB", (
+        "Multilayer bedeutet mehrere Schichten; PCB steht f\u00fcr Printed Circuit Board und damit f\u00fcr Leiterplatte.",
+        "",
+        "Warum Multilayer?",
+        _bullets((
+            "Mehr Strom.",
+            "Weniger Signalst\u00f6rungen.",
+            "Mehr Verbindungen.",
+        )),
+    ))),
+    ("CS", "Mainboard und Chipsatz", "Chipsatzarchitektur", _block("Chipsatzarchitektur", (
+        "Die klassische Chipsatzarchitektur besteht aus zwei Bausteinen.",
+        "",
+        "Northbridge:",
+        _bullets((
+            "Verbindet Arbeitsspeicher (RAM), Prozessor und Grafikkarte (AGP / PCIe).",
+            "Hat eine eigene Verbindung zur CPU.",
+            "Hat eine Verbindung zur Southbridge.",
+        )),
+        "",
+        "Southbridge:",
+        _bullets((
+            "Verbindet alle anderen Komponenten \u00fcber den DMI-Bus mit dem Hauptsystem an der Northbridge.",
+            "Verantwortet USB-Anschl\u00fcsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckpl\u00e4tze.",
+        )),
+    ))),
+
+    # --- CS \u00b7 Von-Neumann-Architektur ---------------------------------------
+    ("CS", "Von-Neumann-Architektur", "Universalrechner und Komponenten", _block("Universalrechner und Komponenten", (
+        "Das Konzept des Universalrechners wurde 1946 erstmals vorgeschlagen.",
+        "",
+        "Elemente der Von-Neumann-Architektur: Rechenwerk, Speicherwerk, Steuerwerk, Bussystem und Kommunikationseinheit.",
+        "",
+        "Aufgaben der einzelnen Komponenten:",
+        "Rechenwerk = Ausf\u00fchrung arithmetischer und logischer Operationen",
+        "Speicherwerk = Speichern von Programmen und Daten",
+        "Steuerwerk = Steuerung der Programme durch Senden von Steuersignalen an die betreffenden Komponenten",
+        "Kommunikationseinheit = Eingabe und Ausgabe von Daten",
+        "",
+        "Als Central Processing Unit wird die Rechen- und Steuereinheit bezeichnet.",
+    ))),
+    ("CS", "Von-Neumann-Architektur", "Regeln des Von-Neumann-Rechners", _bullets((
+        "Die Struktur darf nicht ver\u00e4ndert werden; sie ist unabh\u00e4ngig von der Problemstellung.",
+        "Programme und Daten werden im selben Speicher gespeichert, ohne r\u00e4umliche Trennung.",
+        "Programme und Daten werden von au\u00dfen eingegeben.",
+        "Der Speicher ist in gleich gro\u00dfe, eindeutig adressierte Speichereinheiten unterteilt; jede Speicherzelle muss sofort erreichbar sein.",
+        "Daten und Programme m\u00fcssen in bin\u00e4r codierter Form im Rechner gespeichert sein.",
+    ))),
+    ("CS", "Von-Neumann-Architektur", "Speicher und Befehlsfolge", _bullets((
+        "Sequentielle Bearbeitung: Aufeinanderfolgende Befehle eines Programms liegen in aufeinanderfolgenden Speicherzellen.",
+        "Ein Programm ist eine Abfolge von Anweisungen.",
+        "Einzige Ausnahme sind Sprungbefehle und bedingte Sprungbefehle, die Wiederholungen und Entscheidungen erm\u00f6glichen.",
+    ))),
+    ("CS", "Von-Neumann-Architektur", "Bussystem", _block("Bussystem", (
+        "Datenbus:",
+        _bullets((
+            "\u00dcbertr\u00e4gt Daten zwischen Prozessor, Speicher und Peripherieger\u00e4ten.",
+            "Die Busbreite legt fest, wie viele Informationen gleichzeitig \u00fcbermittelt werden k\u00f6nnen.",
+            "Die Taktfrequenz legt fest, wie viele Informationen in einer bestimmten Zeit \u00fcbermittelt werden k\u00f6nnen.",
+            "Arbeitet bidirektional.",
+        )),
+        "",
+        "Adressbus:",
+        _bullets((
+            "Signalisiert einer Baugruppe, dass diese angesprochen wird.",
+            "Arbeitet unidirektional.",
+        )),
+        "",
+        "Steuerbus:",
+        _bullets((
+            "Regelt den Informationsfluss des Systembus.",
+            "Arbeitet unidirektional.",
+        )),
+        "",
+        "Steckpl\u00e4tze dienen der Erweiterung um verschiedene Controller.",
+    ))),
+
+    # --- CS \u00b7 BIOS, CMOS und UEFI --------------------------------------------
+    ("CS", "BIOS, CMOS und UEFI", "BIOS", _bullets((
+        "Das BIOS ist eine Firmware.",
+        "Es verwaltet und steuert das System.",
+        "Es legt die Bootreihenfolge fest.",
+        "Das BIOS-Setup ist beim Systemstart \u00fcber eine Tastenkombination erreichbar.",
+    ))),
+    ("CS", "BIOS, CMOS und UEFI", "CMOS und CMOS-RAM", _bullets((
+        "Der CMOS-Speicher ben\u00f6tigt dauerhaft Stromversorgung, um Informationen zu speichern; sonst gehen diese verloren.",
+        "Das CMOS-RAM speichert Systeminformationen: Bootreihenfolge, Uhrzeit, Energieeinstellung und CPU-Taktraten.",
+        "Eine Batterie auf dem Mainboard versorgt den Speicher auch ohne Netzstrom.",
+    ))),
+    ("CS", "BIOS, CMOS und UEFI", "UEFI", _bullets((
+        "UEFI ist der Nachfolger des BIOS.",
+        "Es bietet eine moderne, grafische Oberfl\u00e4che.",
+        "Es verk\u00fcrzt den Bootvorgang.",
+        "Es unterst\u00fctzt mehr Speicher, mehr Partitionen und mehr RAM.",
+        "Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.",
+        "Es stellt Standardtreiber f\u00fcr die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verf\u00fcgbar sind.",
+    ))),
+
+    # --- CS \u00b7 ESD-Schutz ------------------------------------------------------
+    ("CS", "ESD-Schutz", "Elektrostatische Entladung", _block("Elektrostatische Entladung", (
+        "ESD steht f\u00fcr Electrostatic Discharge, also elektrostatische Entladung.",
+        _bullets((
+            "Durch gro\u00dfe Potenzialunterschiede entstehen Spannungs\u00fcberschl\u00e4ge und infolgedessen Spannungsdurchschl\u00e4ge.",
+            "Ein Symbol weist auf Bauteile hin, die durch ESD gef\u00e4hrdet sind.",
+        )),
+        "",
+        "Schutzma\u00dfnahmen:",
+        _bullets((
+            "Ohne Verpackung muss immer ein Erdungsarmband getragen werden; es stellt den Potenzialausgleich zwischen Hand (K\u00f6rper) und Erde her.",
+            "Die elektronischen Bauteile m\u00fcssen auf ESD-Matten liegen, die die Bauteile erden.",
+        )),
+    ))),
+)
+
 INFO_BANK = (
     # --- NT · Architekturen --------------------------------------------------
     ("NT", ARCH, "Architekturtypen", _block("Architekturtypen", (
@@ -434,7 +667,7 @@ INFO_BANK = (
         "OSI steht für Open Systems Interconnection.",
         "Merksatz für die Schichten 1 bis 7: Please do not throw salami pizza away.",
     ))),
-) + PUG_INFOS + BS_INFOS
+) + PUG_INFOS + BS_INFOS + CS_INFOS
 
 
 def seed_infos(connection):

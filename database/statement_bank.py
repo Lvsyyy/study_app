@@ -21,6 +21,7 @@ from core.question_engine import (
 )
 
 from .bs_statements import BS
+from .cs_statements import CS
 from .nt_statements import NT
 from .statement_spec import S, ST, T, U
 
@@ -452,6 +453,7 @@ AE = (
 
 SUBJECTS = {
     "BS": BS,
+    "CS": CS,
     "NT": NT,
     "PuG": PUG,
     "AE": AE,

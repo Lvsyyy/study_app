@@ -306,7 +306,143 @@
     },
     {
       "name": "CS",
-      "topics": []
+      "topics": [
+        {
+          "name": "IT-Systeme und ihre Arten",
+          "sections": [
+            {
+              "heading": "Arten von IT-Systemen",
+              "body": "• Server: stellt Rechenleistung und Dienste für andere Rechner im Netzwerk bereit.\n• Tablets und Handys: kleine, mobile IT-Systeme mit einem schlanken Betriebssystem.\n• Embedded System: fest in ein technisches Gerät eingebauter Rechner mit genau zugeschnittenem Funktionsumfang.\n• Marktübliche IT-Systeme: PC-Komplettsysteme und Notebooks, Thin Clients, Standard-PC-Systeme, Office- und Bürocomputer, Workstations, Gaming-PCs sowie Systeme für Bild- und Videobearbeitung.\n• Thin Client (Mini-PC): schlanker Rechner mit schlankem Betriebssystem, der mit einem Server verbunden ist.",
+              "exam": false
+            },
+            {
+              "heading": "Eigenschaften der Systemarten",
+              "body": "Office-PC / Laptop = arbeitsergonomisch, gängige Schnittstellen, energiesparend, platzsparend\nEmbedded System = ressourcensparend, geringe Kosten, energiesparend, echtzeitfähig, aufgabenbezogener Funktionsumfang, platzsparend\nWorkstation = hohe Rechenleistung, Kompatibilität über spezielle Treiber und Schnittstellen, aufgabenbezogener Funktionsumfang\nHardware-Server = aufgabenbezogener Funktionsumfang, spezialisiert, redundante Ausstattung, kosteneffizient, physisch robust, hohe Ausfallsicherheit, Datensicherheit, Erreichbarkeit (Hochverfügbarkeit), Rechenleistung",
+              "exam": false
+            },
+            {
+              "heading": "Business und Consumer",
+              "body": "Business = Geschäftskunden\n• Alltägliche Büroarbeit.\n• Große Leistungs- und Kostenspanne vom Office-PC bis zur Workstation.\n• Robuster gebaut, größere Akkus und mehr Schnittstellen.\n• Hochwertige matte Displays.\n\nConsumer = Privatkunde\n• Windows-Versionen, die nicht für Firmennetzwerke geeignet sind.\n• Gute Grafikleistung.\n• Spiegelndes Display.",
+              "exam": false
+            },
+            {
+              "heading": "Gebrauchte Geräte und Neuware",
+              "body": "Gebrauchte Geräte:\n• Günstiger in der Anschaffung.\n• Nachhaltiger, weil die Nutzungsdauer verlängert wird.\n• Defekte sind aufgrund von Alter und Abnutzung möglich.\n\nNeuware:\n• Herstellergarantie.\n• Aktueller Zustand.\n• Langlebigkeit.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "EVA-Prinzip",
+          "sections": [
+            {
+              "heading": "Eingabe, Verarbeitung, Ausgabe",
+              "body": "EVA steht für Eingabe, Verarbeitung und Ausgabe.\nDas EVA-Prinzip ist das fundamentale Grundprinzip der Datenverarbeitung.\nDie meisten technischen Fragestellungen gehen primär darauf zurück.\nGrundsätzlich hat jedes IT-System die sinnhaft gleichen Komponenten, aber in unterschiedlichen Ausprägungen.\n\nEingabe:\n• Daten werden dem System von außen zugeführt und maschinenlesbar gemacht.\n• Beispiele: Tastatur, Maus, Scanner.\n\nVerarbeitung:\n• Der Prozessor führt nach den Befehlen des Programms die Rechenarbeit aus.\n• Aus Rohdaten entstehen neue Informationen.\n\nAusgabe:\n• Ergebnisse werden an den Benutzer weitergegeben.\n• Beispiele: Monitor, Drucker, Lautsprecher.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "PC-Komponenten",
+          "sections": [
+            {
+              "heading": "Aufgaben der Komponenten",
+              "body": "CPU = übernimmt die zentralen Berechnungen\nMainboard / Motherboard = verbindet die Komponenten miteinander\nWärmeleitpaste = stellt die thermische Verbindung zwischen CPU und Kühler sicher\nCPU-Kühler = stellt sicher, dass die CPU nicht überhitzt\nGrafikkarte = berechnet grafikintensive Programme und die Pixel auf dem Bildschirm\nHDD = persistenter Speicher, auf dem die Dateien gespeichert werden\nArbeitsspeicher / RAM = speichert die von Anwendungen benötigten Daten zwischen\nNetzteil = versorgt den PC mit Strom\nLüfter = befördert Luft in das Gehäuse und aus dem Gehäuse",
+              "exam": false
+            },
+            {
+              "heading": "Stromversorgung und Kabel",
+              "body": "EPS 12V = verleiht der CPU zusätzliche Leistung\n20/24 ATX = verleiht Leistung an das Mainboard und eine Erweiterungskarte, zum Beispiel eine Grafikkarte\nPCIe-Kabel = bietet zusätzliche Leistung für High-Performance-Grafikkarten\nSATA-Kabel = überträgt Daten zwischen dem Mainboard und anderen Geräten, mit Hot-Swapping-Funktion\nSATA-Power-Kabel = verleiht Leistung an HDDs und SSDs",
+              "exam": false
+            },
+            {
+              "heading": "Kühlung und Wärmeabfuhr",
+              "body": "• Die Wärmeleitpaste füllt die Unebenheiten zwischen CPU und Kühler und stellt die thermische Verbindung her.\n• Der CPU-Kühler führt die Wärme über einen Kühlkörper an die Luft ab.\n• Der Lüfter sorgt für den Luftstrom, der die warme Luft aus dem Gehäuse befördert.\n• Ohne funktionierende Kühlung wird der Prozessor langsamer, um sich vor Überhitzung zu schützen.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Mainboard und Chipsatz",
+          "sections": [
+            {
+              "heading": "Aufgaben des Mainboards",
+              "body": "• Verbindet die Hardwarekomponenten miteinander – über Leiterbahnen elektrisch und mechanisch über die Aufnahme der Bauteile.\n• Ermöglicht den Datenaustausch zwischen den Komponenten.\n• Legt den Funktionsumfang des Systems fest.\n• Stellt Firmware und weitere Systemkomponenten bereit, zum Beispiel BIOS und Chipsatz.\n• Übernimmt die Stromversorgung und die Stromverteilung.",
+              "exam": false
+            },
+            {
+              "heading": "Formfaktoren",
+              "body": "Der Formfaktor beschreibt:\n• die Größe,\n• die Anzahl und Anordnung der Bauteile,\n• die Anzahl der Steckplätze, vor allem PCIe und RAM,\n• die Position der Verschraubung,\n• die Kompatibilität mit anderen Bauteilen, zum Beispiel CPU-Kühler mit RAM.\n\nFormfaktoren von Mainboards: BTX, E-ATX, ATX, Micro-ATX, Mini-ITX, Nano-ITX.",
+              "exam": false
+            },
+            {
+              "heading": "Multilayer-PCB",
+              "body": "Multilayer bedeutet mehrere Schichten; PCB steht für Printed Circuit Board und damit für Leiterplatte.\n\nWarum Multilayer?\n• Mehr Strom.\n• Weniger Signalstörungen.\n• Mehr Verbindungen.",
+              "exam": false
+            },
+            {
+              "heading": "Chipsatzarchitektur",
+              "body": "Die klassische Chipsatzarchitektur besteht aus zwei Bausteinen.\n\nNorthbridge:\n• Verbindet Arbeitsspeicher (RAM), Prozessor und Grafikkarte (AGP / PCIe).\n• Hat eine eigene Verbindung zur CPU.\n• Hat eine Verbindung zur Southbridge.\n\nSouthbridge:\n• Verbindet alle anderen Komponenten über den DMI-Bus mit dem Hauptsystem an der Northbridge.\n• Verantwortet USB-Anschlüsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckplätze.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Von-Neumann-Architektur",
+          "sections": [
+            {
+              "heading": "Universalrechner und Komponenten",
+              "body": "Das Konzept des Universalrechners wurde 1946 erstmals vorgeschlagen.\n\nElemente der Von-Neumann-Architektur: Rechenwerk, Speicherwerk, Steuerwerk, Bussystem und Kommunikationseinheit.\n\nAufgaben der einzelnen Komponenten:\nRechenwerk = Ausführung arithmetischer und logischer Operationen\nSpeicherwerk = Speichern von Programmen und Daten\nSteuerwerk = Steuerung der Programme durch Senden von Steuersignalen an die betreffenden Komponenten\nKommunikationseinheit = Eingabe und Ausgabe von Daten\n\nAls Central Processing Unit wird die Rechen- und Steuereinheit bezeichnet.",
+              "exam": false
+            },
+            {
+              "heading": "Regeln des Von-Neumann-Rechners",
+              "body": "• Die Struktur darf nicht verändert werden; sie ist unabhängig von der Problemstellung.\n• Programme und Daten werden im selben Speicher gespeichert, ohne räumliche Trennung.\n• Programme und Daten werden von außen eingegeben.\n• Der Speicher ist in gleich große, eindeutig adressierte Speichereinheiten unterteilt; jede Speicherzelle muss sofort erreichbar sein.\n• Daten und Programme müssen in binär codierter Form im Rechner gespeichert sein.",
+              "exam": false
+            },
+            {
+              "heading": "Speicher und Befehlsfolge",
+              "body": "• Sequentielle Bearbeitung: Aufeinanderfolgende Befehle eines Programms liegen in aufeinanderfolgenden Speicherzellen.\n• Ein Programm ist eine Abfolge von Anweisungen.\n• Einzige Ausnahme sind Sprungbefehle und bedingte Sprungbefehle, die Wiederholungen und Entscheidungen ermöglichen.",
+              "exam": false
+            },
+            {
+              "heading": "Bussystem",
+              "body": "Datenbus:\n• Überträgt Daten zwischen Prozessor, Speicher und Peripheriegeräten.\n• Die Busbreite legt fest, wie viele Informationen gleichzeitig übermittelt werden können.\n• Die Taktfrequenz legt fest, wie viele Informationen in einer bestimmten Zeit übermittelt werden können.\n• Arbeitet bidirektional.\n\nAdressbus:\n• Signalisiert einer Baugruppe, dass diese angesprochen wird.\n• Arbeitet unidirektional.\n\nSteuerbus:\n• Regelt den Informationsfluss des Systembus.\n• Arbeitet unidirektional.\n\nSteckplätze dienen der Erweiterung um verschiedene Controller.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "BIOS, CMOS und UEFI",
+          "sections": [
+            {
+              "heading": "BIOS",
+              "body": "• Das BIOS ist eine Firmware.\n• Es verwaltet und steuert das System.\n• Es legt die Bootreihenfolge fest.\n• Das BIOS-Setup ist beim Systemstart über eine Tastenkombination erreichbar.",
+              "exam": false
+            },
+            {
+              "heading": "CMOS und CMOS-RAM",
+              "body": "• Der CMOS-Speicher benötigt dauerhaft Stromversorgung, um Informationen zu speichern; sonst gehen diese verloren.\n• Das CMOS-RAM speichert Systeminformationen: Bootreihenfolge, Uhrzeit, Energieeinstellung und CPU-Taktraten.\n• Eine Batterie auf dem Mainboard versorgt den Speicher auch ohne Netzstrom.",
+              "exam": false
+            },
+            {
+              "heading": "UEFI",
+              "body": "• UEFI ist der Nachfolger des BIOS.\n• Es bietet eine moderne, grafische Oberfläche.\n• Es verkürzt den Bootvorgang.\n• Es unterstützt mehr Speicher, mehr Partitionen und mehr RAM.\n• Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.\n• Es stellt Standardtreiber für die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verfügbar sind.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "ESD-Schutz",
+          "sections": [
+            {
+              "heading": "Elektrostatische Entladung",
+              "body": "ESD steht für Electrostatic Discharge, also elektrostatische Entladung.\n• Durch große Potenzialunterschiede entstehen Spannungsüberschläge und infolgedessen Spannungsdurchschläge.\n• Ein Symbol weist auf Bauteile hin, die durch ESD gefährdet sind.\n\nSchutzmaßnahmen:\n• Ohne Verpackung muss immer ein Erdungsarmband getragen werden; es stellt den Potenzialausgleich zwischen Hand (Körper) und Erde her.\n• Die elektronischen Bauteile müssen auf ESD-Matten liegen, die die Bauteile erden.",
+              "exam": false
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "CS_P",
