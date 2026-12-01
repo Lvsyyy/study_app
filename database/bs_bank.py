@@ -150,8 +150,7 @@ BS_INFOS = (
         "UEFI bietet mit Secure Boot eine zusätzliche Sicherheitsfunktion für den Startvorgang.",
         "UEFI bietet bessere Sicherheitsmöglichkeiten gegenüber dem klassischen BIOS.",
         "UEFI ermöglicht schnellere Bootzeiten gegenüber dem klassischen BIOS.",
-        "UEFI bietet eine umfangreichere Unterstützung moderner Hardware.",
-        "UEFI bietet eine bessere Kompatibilität mit modernen Systemen.",
+        "UEFI bietet eine umfangreichere Unterstützung und eine bessere Kompatibilität mit moderner Hardware.",
         "EFI war ursprünglich eine herstellerspezifische Firmware-Schnittstelle für die "
         "64-Bit-Itanium-Architektur.",
         "UEFI ist eine standardisierte Weiterentwicklung der EFI-Spezifikation.",
@@ -193,10 +192,10 @@ BS_INFOS = (
         "Die beiden wichtigsten Dateisysteme in der Windows-Welt sind NTFS und FAT.",
     ))),
     ("BS", FILESYSTEMS, "NTFS und FAT", _bullets((
-        "NTFS unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von bis zu 16 TByte.",
-        "FAT unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von 4 GB.",
-        "NTFS unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 256 TByte.",
-        "FAT unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 32 GB.",
+        "NTFS unterstützt Dateien mit einer Größe von bis zu 16 TByte.",
+        "FAT unterstützt Dateien mit einer Größe von bis zu 4 GB.",
+        "NTFS unterstützt Partitionen mit einer Größe von bis zu 256 TByte.",
+        "FAT unterstützt Partitionen mit einer Größe von bis zu 32 GB.",
     ))),
     ("BS", FILESYSTEMS, "Speicherplatz und Cluster", _bullets((
         "FAT verwendet teilweise größere Cluster als NTFS, wodurch kleine Dateien mehr Speicherplatz belegen "
@@ -254,11 +253,9 @@ BS_INFOS = (
         "Alle anderen Tracks des jeweiligen Zylinders werden währenddessen ignoriert.",
     ))),
     ("BS", HDD, "Cluster", _bullets((
-        "Ein oder mehrere Sektoren werden zu sogenannten Clustern zusammengefasst.",
+        "Ein oder mehrere Sektoren werden zu einem Cluster mit festgelegter Größe zusammengefasst.",
         "Ein Cluster ist der kleinste Speicherbereich, der von einem Dateisystem genutzt werden kann.",
-        "Cluster sind Verbünde aus mehreren Sektoren mit einer festgelegten Größe.",
         "Moderne Betriebssysteme verwenden beispielsweise Clustergrößen von 4 oder 8 kB.",
-        "Cluster bilden die kleinste Zuordnungseinheit eines Dateisystems.",
     ))),
     ("BS", HDD, "Zugriffszeit und Festplattengeschwindigkeit", _bullets((
         "Festplatten bestehen aus beweglichen Teilen, deren Geschwindigkeit durch physikalische und materielle "
@@ -312,10 +309,10 @@ BS_INFOS = (
     ))),
     ("BS", PARTITIONING, "MBR und GPT", _bullets((
         "MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.",
-        "MBR unterstützt in der hier behandelten Standarddarstellung Festplatten mit einer Größe von bis zu 2 TB.",
+        "MBR unterstützt Datenträger mit einer Größe von bis zu 2 TB.",
         "MBR wird typischerweise zusammen mit BIOS verwendet.",
         "GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.",
-        "GPT unterstützt in der hier behandelten Lernunterlage Festplatten mit einer Größe von bis zu 18 EB.",
+        "GPT unterstützt Datenträger mit einer Größe von bis zu 18 EB.",
         "GPT wird typischerweise zusammen mit UEFI verwendet.",
         "GPT ist zuverlässiger als MBR.",
     ))),
@@ -492,11 +489,9 @@ BS_INFOS = (
     ("BS", PROFILES, "Servergespeicherte Benutzerprofile", _bullets((
         "Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.",
         "Das Benutzerprofil wird auf einem Server gespeichert.",
-        "Bei der Anmeldung wird das servergespeicherte Benutzerprofil auf den Computer heruntergeladen.",
-        "Änderungen am Benutzerprofil werden beim Abmelden mit dem Server synchronisiert.",
-        "Benutzer benötigen auf jedem Computer kein vollständig neues Benutzerprofil.",
-        "Ein servergespeichertes Benutzerprofil kann auf mehreren Computern verwendet werden.",
+        "Bei der Anmeldung wird das Profil auf den angemeldeten Computer heruntergeladen.",
         "Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert.",
+        "Benutzer finden ihre Umgebung dadurch auf jedem Rechner vor, ohne sie neu einzurichten.",
     ))),
 )
 

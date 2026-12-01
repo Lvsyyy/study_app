@@ -1,18 +1,21 @@
 """The NT course notes, shared by the Information page and the statement bank.
 
-Every German subject-matter sentence below is copied from the course notes
-unchanged, typos included. Nothing here claims a fact the notes do not contain.
+Every German subject-matter sentence below follows the course notes. Nothing
+here claims a fact the notes do not contain; only the address notation of the
+notes ("10.x.x.x/8") was corrected to the range it stands for.
 """
 
-ARCH = "Architekturen"
+ARCH = "Architekturtypen"
 TOPO = "Topologien"
-BASE = "Grundbasis"
-KOMM = "Kommunikationsteilnehmer"
-SCOPE = "Ausdehnungen"
-ADDR = "Adressbereiche"
+BASE = "Netzwerkgrundlagen"
+KOMM = "Kommunikation"
+GERAETE = "Netzwerkgeräte und Dienste"
+SCOPE = "Netzausdehnung"
+ADDR = "Adressierung"
 
-# The NT topics the app already ships with; the bank never creates a new one.
-NT_TOPICS = (BASE, SCOPE, TOPO, ARCH, KOMM, ADDR)
+# The topics the NT reference chapters belong to, named exactly like the topics
+# of the statement bank. A chapter under any other name would never be seeded.
+NT_TOPICS = (ARCH, TOPO, BASE, KOMM, GERAETE, SCOPE, ADDR)
 
 
 
@@ -150,9 +153,9 @@ CAN = "0,1 bis 10m; Mikrocontroller / elektronische Steuergeräte in Autos (CAN-
 BAN = "0,1 bis 1m; Medizinische Sensoren, Smart Watch"
 
 # --- Adressbereiche ----------------------------------------------------------
-PRIVATE_RANGE = "10.x.x.x/8"
-PRIVATE_RANGE_172 = "172.16.0.0/12 - 172.31.255.255/12"
-PRIVATE_RANGE_192 = "192.168.x.x/16"
+PRIVATE_RANGE = "10.0.0.0/8 – 10.255.255.255"
+PRIVATE_RANGE_172 = "172.16.0.0/12 – 172.31.255.255"
+PRIVATE_RANGE_192 = "192.168.0.0/16 – 192.168.255.255"
 LOOPBACK_RANGE = "127.0.0.0 - 127.255.255.255"
 LINK_LOCAL_RANGE = "169.254.0.0 - 169.254.255.255"
 

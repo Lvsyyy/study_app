@@ -1,9 +1,25 @@
-SCHEMA_VERSION = 28
+SCHEMA_VERSION = 29
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    29: """
+    -- The NT reference chapters were seeded under the topic names of the
+    -- retired question bank. The statement bank named the same areas
+    -- differently, so those chapters hung off topics without units and never
+    -- appeared beside the practice topic they belong to. Removing them lets
+    -- the seeding insert each chapter under its current topic name.
+    DELETE FROM infos
+    WHERE topic_id IN (
+        SELECT t.id
+        FROM topics t JOIN subjects s ON s.id = t.subject_id
+        WHERE s.name = 'NT'
+          AND t.name IN ('Architekturen', 'Grundbasis', 'Ausdehnungen',
+                         'Kommunikationsteilnehmer', 'Adressbereiche')
+    );
+    """,
+
     28: """
     -- The question architecture: statements instead of hand-written
     -- questions. Subjects, topics and subtopics carry the pool number that

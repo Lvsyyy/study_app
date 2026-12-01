@@ -22,7 +22,7 @@
             },
             {
               "heading": "Cluster",
-              "body": "• Ein oder mehrere Sektoren werden zu sogenannten Clustern zusammengefasst.\n• Ein Cluster ist der kleinste Speicherbereich, der von einem Dateisystem genutzt werden kann.\n• Cluster sind Verbünde aus mehreren Sektoren mit einer festgelegten Größe.\n• Moderne Betriebssysteme verwenden beispielsweise Clustergrößen von 4 oder 8 kB.\n• Cluster bilden die kleinste Zuordnungseinheit eines Dateisystems.",
+              "body": "• Ein oder mehrere Sektoren werden zu einem Cluster mit festgelegter Größe zusammengefasst.\n• Ein Cluster ist der kleinste Speicherbereich, der von einem Dateisystem genutzt werden kann.\n• Moderne Betriebssysteme verwenden beispielsweise Clustergrößen von 4 oder 8 kB.",
               "exam": false
             },
             {
@@ -112,7 +112,7 @@
             },
             {
               "heading": "BIOS vs. UEFI",
-              "body": "• UEFI bietet mit Secure Boot eine zusätzliche Sicherheitsfunktion für den Startvorgang.\n• UEFI bietet bessere Sicherheitsmöglichkeiten gegenüber dem klassischen BIOS.\n• UEFI ermöglicht schnellere Bootzeiten gegenüber dem klassischen BIOS.\n• UEFI bietet eine umfangreichere Unterstützung moderner Hardware.\n• UEFI bietet eine bessere Kompatibilität mit modernen Systemen.\n• EFI war ursprünglich eine herstellerspezifische Firmware-Schnittstelle für die 64-Bit-Itanium-Architektur.\n• UEFI ist eine standardisierte Weiterentwicklung der EFI-Spezifikation.",
+              "body": "• UEFI bietet mit Secure Boot eine zusätzliche Sicherheitsfunktion für den Startvorgang.\n• UEFI bietet bessere Sicherheitsmöglichkeiten gegenüber dem klassischen BIOS.\n• UEFI ermöglicht schnellere Bootzeiten gegenüber dem klassischen BIOS.\n• UEFI bietet eine umfangreichere Unterstützung und eine bessere Kompatibilität mit moderner Hardware.\n• EFI war ursprünglich eine herstellerspezifische Firmware-Schnittstelle für die 64-Bit-Itanium-Architektur.\n• UEFI ist eine standardisierte Weiterentwicklung der EFI-Spezifikation.",
               "exam": false
             },
             {
@@ -142,7 +142,7 @@
             },
             {
               "heading": "NTFS und FAT",
-              "body": "• NTFS unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von bis zu 16 TByte.\n• FAT unterstützt laut den vorliegenden Lernunterlagen eine maximale Dateigröße von 4 GB.\n• NTFS unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 256 TByte.\n• FAT unterstützt laut den vorliegenden Lernunterlagen Partitionsgrößen von bis zu 32 GB.",
+              "body": "• NTFS unterstützt Dateien mit einer Größe von bis zu 16 TByte.\n• FAT unterstützt Dateien mit einer Größe von bis zu 4 GB.\n• NTFS unterstützt Partitionen mit einer Größe von bis zu 256 TByte.\n• FAT unterstützt Partitionen mit einer Größe von bis zu 32 GB.",
               "exam": true
             },
             {
@@ -207,7 +207,7 @@
             },
             {
               "heading": "MBR und GPT",
-              "body": "• MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.\n• MBR unterstützt in der hier behandelten Standarddarstellung Festplatten mit einer Größe von bis zu 2 TB.\n• MBR wird typischerweise zusammen mit BIOS verwendet.\n• GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.\n• GPT unterstützt in der hier behandelten Lernunterlage Festplatten mit einer Größe von bis zu 18 EB.\n• GPT wird typischerweise zusammen mit UEFI verwendet.\n• GPT ist zuverlässiger als MBR.",
+              "body": "• MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.\n• MBR unterstützt Datenträger mit einer Größe von bis zu 2 TB.\n• MBR wird typischerweise zusammen mit BIOS verwendet.\n• GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.\n• GPT unterstützt Datenträger mit einer Größe von bis zu 18 EB.\n• GPT wird typischerweise zusammen mit UEFI verwendet.\n• GPT ist zuverlässiger als MBR.",
               "exam": true
             }
           ]
@@ -297,7 +297,7 @@
             },
             {
               "heading": "Servergespeicherte Benutzerprofile",
-              "body": "• Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.\n• Das Benutzerprofil wird auf einem Server gespeichert.\n• Bei der Anmeldung wird das servergespeicherte Benutzerprofil auf den Computer heruntergeladen.\n• Änderungen am Benutzerprofil werden beim Abmelden mit dem Server synchronisiert.\n• Benutzer benötigen auf jedem Computer kein vollständig neues Benutzerprofil.\n• Ein servergespeichertes Benutzerprofil kann auf mehreren Computern verwendet werden.\n• Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert.",
+              "body": "• Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.\n• Das Benutzerprofil wird auf einem Server gespeichert.\n• Bei der Anmeldung wird das Profil auf den angemeldeten Computer heruntergeladen.\n• Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert.\n• Benutzer finden ihre Umgebung dadurch auf jedem Rechner vor, ohne sie neu einzurichten.",
               "exam": true
             }
           ]
@@ -468,122 +468,37 @@
           "sections": [
             {
               "heading": "Bus",
-              "body": "Aufbau: Zentrales Kabel verbindet alle Geräte\nAnwendung: Kleineren lokalen Netzen in 90er Jahre\nVorteile: Passive Topologie, Erweiterbarkeit, Günstig\nNachteile: Nur ein Medium, Nicht unendlich",
+              "body": "• Aufbau: Zentrales Kabel verbindet alle Geräte\n• Anwendung: Kleineren lokalen Netzen in 90er Jahre\n• Vorteile: Passive Topologie, Erweiterbarkeit, Günstig\n• Nachteile: Nur ein Medium, Nicht unendlich",
               "exam": false
             },
             {
               "heading": "Stern",
-              "body": "Aufbau: Geräte separat angeschlossen, Zentralen Verteiler (Switch)\nAnwendung: Häufigste Netzwerkstruktur, Neuinstallation auf Etagen- oder Gebäudeebene\nVorteile: Kein Einzelpunktausfall, Erweiterbarkeit, Verteiler = Signalverstärker\nNachteile: Große Kabelmenge, Hohe Kosten, Kein Verteiler = kein Netzverkehr",
+              "body": "• Aufbau: Geräte separat angeschlossen, Zentralen Verteiler (Switch)\n• Anwendung: Häufigste Netzwerkstruktur, Neuinstallation auf Etagen- oder Gebäudeebene\n• Vorteile: Kein Einzelpunktausfall, Erweiterbarkeit, Verteiler = Signalverstärker\n• Nachteile: Große Kabelmenge, Hohe Kosten, Kein Verteiler = kein Netzverkehr",
               "exam": false
             },
             {
               "heading": "Ring",
-              "body": "Aufbau: Alle Knoten an einen Ring verbunden, Datenverkehr eine Richtung\nAnwendung: Automatisierungstechnik\nVorteile: Knoten verarbeiten und verstärken die Signale, Einfache Fehlersuche\nNachteile: Datenverkehr nur in eine Richtung, Hoher Aufwand der Kabelverlegung, Schwere Erweiterbarkeit",
+              "body": "• Aufbau: Alle Knoten an einen Ring verbunden, Datenverkehr eine Richtung\n• Anwendung: Automatisierungstechnik\n• Vorteile: Knoten verarbeiten und verstärken die Signale, Einfache Fehlersuche\n• Nachteile: Datenverkehr nur in eine Richtung, Hoher Aufwand der Kabelverlegung, Schwere Erweiterbarkeit",
               "exam": false
             },
             {
               "heading": "Begriffe",
-              "body": "Shared Medium: Wenn Knoten sich ein Übertragungsmedium teilen\n\nSingle Point of Failure: Die Stelle im Netz die den Netzverkehr steuert",
+              "body": "• Shared Medium: Wenn Knoten sich ein Übertragungsmedium teilen.\n• Single Point of Failure: Die Stelle im Netz, die den Netzverkehr steuert.",
               "exam": false
             },
             {
               "heading": "Mischformen",
-              "body": "Stern-Stern\nAufbau: Multilayerswitch verbindet Switches mit Glasfaser\nAnwendung: In mehrstöckigen Bürogebäuden\n\nBaum-Topologie\nAufbau: Wurzel die zu Verteilungsstellen führt\nAnwendung: Firmengelände verbindet Gebäude\n\nMaschennetz\nAufbau: Baum-Topologie aber alle Netzknoten sind verbunden (redundant)\nAnwendung: Sicherheitsrelevanten lokalen Netzen, Weitverkehrsnetzen",
+              "body": "Stern-Stern:\n• Aufbau: Multilayerswitch verbindet Switches mit Glasfaser\n• Anwendung: In mehrstöckigen Bürogebäuden\n\nBaum-Topologie:\n• Aufbau: Wurzel die zu Verteilungsstellen führt\n• Anwendung: Firmengelände verbindet Gebäude\n\nMaschennetz:\n• Aufbau: Baum-Topologie aber alle Netzknoten sind verbunden (redundant)\n• Anwendung: Sicherheitsrelevanten lokalen Netzen, Weitverkehrsnetzen",
               "exam": false
             }
           ]
         },
         {
-          "name": "Kommunikationsteilnehmer",
-          "sections": [
-            {
-              "heading": "Kommunikationsrichtungen",
-              "body": "simplex: Nachrichtenfluss in nur eine Richtung von Sender zu Empfänger\nhalf-duplex: Jeder Knoten kann senden und empfangen jedoch nur abwechselnd\nduplex: Jeder Knoten kann Nachrichten jeweils gleichzeitig senden als auch empfangen",
-              "exam": false
-            },
-            {
-              "heading": "Kommunikationsteilnehmer",
-              "body": "Unicast One-to-One Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit genau einem Empfänger\nAnycast One-to-nearest Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit dem nächstliegenden Empfänger einer Gruppe\nMulticast One-to-many Kommunikation: Verbindung zu einer ausgewählten Gruppe mit Zuordnung von Sender zu mehreren Empfängern",
-              "exam": false
-            },
-            {
-              "heading": "Netzwerkgeräte",
-              "body": "Router: Sucht den Weg für die Datenpakete\nSwitch: Verbindet Computer innerhalb eines Netzwerks, steuert den Datenverkehr\nProxy: Belastung abzunehmen und für Sicherheit, vermittelt zwischen Computer und Internet\nFirewall: Kontrolliert die Datenpakete, blockiert nicht erlaubte Pakete",
-              "exam": false
-            },
-            {
-              "heading": "Ports",
-              "body": "Firewall-Eingänge heißen in der Fachsprache Ports.\n\n80 für Datenpakete (HTTP)\n25 für E-Mails (SMTP)\n\nDatenpakete, die nicht ankommen: Ein Ersatzpaket wird geschickt.",
-              "exam": false
-            }
-          ]
-        },
-        {
-          "name": "Adressbereiche",
-          "sections": [
-            {
-              "heading": "Private Adressbereiche",
-              "body": "10.x.x.x/8\n172.16.0.0/12 - 172.31.255.255/12\n192.168.x.x/16\n\nAdressbereich für private Netzwerke; Adressen aus diesem Bereich dürfen nicht im öffentlichen Internet verwendet werden",
-              "exam": false
-            },
-            {
-              "heading": "Loopback-Adressen",
-              "body": "127.0.0.0 - 127.255.255.255\n\nLoopback-Adressen; Jedes an diese Adresse gesendete Paket soll den Host nicht verlassen sondern intern zurückgeschickt werden",
-              "exam": false
-            },
-            {
-              "heading": "Link-lokale Adressen",
-              "body": "169.254.0.0 - 169.254.255.255\n\nLink-lokale Adressen; Weist sich der Rechner selbst zu wenn die automatische Konfiguration per DHCP fehlgeschlagen hat; Link-lokale Adressen liegen im selben Adressbereich; Kommunikation zwischen Clients im lokalen Netz möglich",
-              "exam": false
-            },
-            {
-              "heading": "Netzklassen",
-              "body": "Netzklassen A-E sind nicht mehr relevant.\n\nRelevant ist noch: Class-full Routing",
-              "exam": false
-            }
-          ]
-        },
-        {
-          "name": "Grundbasis",
-          "sections": [
-            {
-              "heading": "Netzwerktechnik",
-              "body": "Was ist Netzwerktechnik?\nVerbindung und Kommunikation zwischen verschiedenen Geräten und Systemen, um Datenaustausch zu ermöglichen\n\nWas sind die Vorteile eines Netzwerkes?\nEinfache Kommunikation, Erweiterbarkeit, einfache Verwaltung, Verfügbarkeit\n\nWas benötigen Sie, um IT-Netzwerke einrichten zu können?\nRouter, IPS, Computer, Ethernet Kabel, Server, Switch\n\nWas ist bei der Einrichtung von Netzwerken zu beachten?\nDass man die richtigen IPs vergibt und dass die Frequenz des Gerätes unterstützt ist\n\nWelche Schwierigkeiten können bei der Einrichtung eines Netzwerkes auftreten?\nFalsche Konfiguration, Signalstörungen, Geräte sind nicht sofort sichtbar, Kosten",
-              "exam": false
-            },
-            {
-              "heading": "Komponenten",
-              "body": "Rechnern oder Knoten: Verbindbare Komponenten\nInfrastrukturkomponenten: Datensignale leiten, Datenverkehr klassifizieren - erlauben - unterbinden\nVerkabelung / Übertragungsmedien: Physikalische / drahtlose Verbindung (LAN Kabel, WLAN)\nProtokoll: Definiert Regeln für Nachrichtenaustausch",
-              "exam": false
-            },
-            {
-              "heading": "Bandbreite, Durchsatz, Goodput",
-              "body": "Bandbreite: Kapazität des Mediums in Bit/s\nDurchsatz: Echte transportierte Menge an Daten, Durchsatz <= Bandbreite\nGoodput: Maß der übertragenen Nutzdaten, Nettodaten ohne Protokolloverhead (nur Inhalt)",
-              "exam": false
-            },
-            {
-              "heading": "IP-Paket",
-              "body": "Welche Informationen stehen auf einem IP-Paket?\n• IP-Header\n• Empfänger\n• Absender\n• Proxy Server Adresse\n• Pakettyp",
-              "exam": false
-            }
-          ]
-        },
-        {
-          "name": "Ausdehnungen",
-          "sections": [
-            {
-              "heading": "Netzwerktypen",
-              "body": "WAN: Weltumspannend; Unterseekabel / Internet\nMAN: Bis zu 100km; Öffentliches Telefonnetz, Stadtnetzwerk\nLAN: Ca. 100m; Computer, TV, Konsolen\nPAN: Ca. 10m; Bluetooth, USB, Infrarot\nCAN: 0,1 bis 10m; Mikrocontroller / elektronische Steuergeräte in Autos (CAN-Bus)\nBAN: 0,1 bis 1m; Medizinische Sensoren, Smart Watch",
-              "exam": false
-            }
-          ]
-        },
-        {
-          "name": "Architekturen",
+          "name": "Architekturtypen",
           "sections": [
             {
               "heading": "Architekturtypen",
-              "body": "Peer-to-Peer\nClient/Server-Architekturen\nMonolithische Anwendungssysteme\nCloud Computing",
+              "body": "• Peer-to-Peer\n• Client/Server-Architekturen\n• Monolithische Anwendungssysteme\n• Cloud Computing",
               "exam": false
             },
             {
@@ -603,12 +518,102 @@
             },
             {
               "heading": "Servicearten",
-              "body": "IaaS (Infrastructure as a Service) = Zurverfügungstellung und Nutzung von Infrastrukturkomponenten\nPaaS (Platform as a Service) = Bereitstellung von Laufzeit- und Entwicklungsplattformen\nSaaS (Software as a Service) = Angebot von Software zur Nutzung von Geschäftsprozessen",
+              "body": "• IaaS (Infrastructure as a Service): Zurverfügungstellung und Nutzung von Infrastrukturkomponenten.\n• PaaS (Platform as a Service): Bereitstellung von Laufzeit- und Entwicklungsplattformen.\n• SaaS (Software as a Service): Angebot von Software zur Nutzung von Geschäftsprozessen.",
               "exam": false
             },
             {
               "heading": "Cloud-Arten",
-              "body": "Public Cloud\nPrivate Cloud",
+              "body": "• Public Cloud\n• Private Cloud",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Netzwerkgrundlagen",
+          "sections": [
+            {
+              "heading": "Netzwerktechnik",
+              "body": "Was ist Netzwerktechnik?\nVerbindung und Kommunikation zwischen verschiedenen Geräten und Systemen, um Datenaustausch zu ermöglichen\n\nWas sind die Vorteile eines Netzwerkes?\nEinfache Kommunikation, Erweiterbarkeit, einfache Verwaltung, Verfügbarkeit\n\nWas benötigen Sie, um IT-Netzwerke einrichten zu können?\nRouter, IPS, Computer, Ethernet Kabel, Server, Switch\n\nWas ist bei der Einrichtung von Netzwerken zu beachten?\nDass man die richtigen IPs vergibt und dass die Frequenz des Gerätes unterstützt ist\n\nWelche Schwierigkeiten können bei der Einrichtung eines Netzwerkes auftreten?\nFalsche Konfiguration, Signalstörungen, Geräte sind nicht sofort sichtbar, Kosten",
+              "exam": false
+            },
+            {
+              "heading": "Komponenten",
+              "body": "• Rechner oder Knoten: Verbindbare Komponenten\n• Infrastrukturkomponenten: Datensignale leiten, Datenverkehr klassifizieren - erlauben - unterbinden\n• Verkabelung und Übertragungsmedien: Physikalische / drahtlose Verbindung (LAN Kabel, WLAN)\n• Protokoll: Definiert Regeln für Nachrichtenaustausch",
+              "exam": false
+            },
+            {
+              "heading": "Bandbreite, Durchsatz, Goodput",
+              "body": "• Bandbreite: Kapazität des Mediums in Bit/s\n• Durchsatz: Echte transportierte Menge an Daten, Durchsatz <= Bandbreite\n• Goodput: Maß der übertragenen Nutzdaten, Nettodaten ohne Protokolloverhead (nur Inhalt)",
+              "exam": false
+            },
+            {
+              "heading": "IP-Paket",
+              "body": "Welche Informationen stehen auf einem IP-Paket?\n• IP-Header\n• Empfänger\n• Absender\n• Proxy Server Adresse\n• Pakettyp",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Kommunikation",
+          "sections": [
+            {
+              "heading": "Kommunikationsrichtungen",
+              "body": "• simplex: Nachrichtenfluss in nur eine Richtung von Sender zu Empfänger\n• half-duplex: Jeder Knoten kann senden und empfangen jedoch nur abwechselnd\n• duplex: Jeder Knoten kann Nachrichten jeweils gleichzeitig senden als auch empfangen",
+              "exam": false
+            },
+            {
+              "heading": "Kommunikationsteilnehmer",
+              "body": "• Unicast One-to-One Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit genau einem Empfänger\n• Anycast One-to-nearest Kommunikation: Punkt zu Punkt Verbindung mit Zuordnung von Sender mit dem nächstliegenden Empfänger einer Gruppe\n• Multicast One-to-many Kommunikation: Verbindung zu einer ausgewählten Gruppe mit Zuordnung von Sender zu mehreren Empfängern",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Netzausdehnung",
+          "sections": [
+            {
+              "heading": "Netzwerktypen",
+              "body": "• WAN: Weltumspannend; Unterseekabel / Internet\n• MAN: Bis zu 100km; Öffentliches Telefonnetz, Stadtnetzwerk\n• LAN: Ca. 100m; Computer, TV, Konsolen\n• PAN: Ca. 10m; Bluetooth, USB, Infrarot\n• CAN: 0,1 bis 10m; Mikrocontroller / elektronische Steuergeräte in Autos (CAN-Bus)\n• BAN: 0,1 bis 1m; Medizinische Sensoren, Smart Watch",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Adressierung",
+          "sections": [
+            {
+              "heading": "Private Adressbereiche",
+              "body": "• 10.0.0.0/8 – 10.255.255.255\n• 172.16.0.0/12 – 172.31.255.255\n• 192.168.0.0/16 – 192.168.255.255\n\nAdressbereich für private Netzwerke; Adressen aus diesem Bereich dürfen nicht im öffentlichen Internet verwendet werden",
+              "exam": false
+            },
+            {
+              "heading": "Loopback-Adressen",
+              "body": "• 127.0.0.0 - 127.255.255.255\n\nLoopback-Adressen; Jedes an diese Adresse gesendete Paket soll den Host nicht verlassen sondern intern zurückgeschickt werden",
+              "exam": false
+            },
+            {
+              "heading": "Link-lokale Adressen",
+              "body": "• 169.254.0.0 - 169.254.255.255\n\nLink-lokale Adressen; Weist sich der Rechner selbst zu wenn die automatische Konfiguration per DHCP fehlgeschlagen hat; Link-lokale Adressen liegen im selben Adressbereich; Kommunikation zwischen Clients im lokalen Netz möglich",
+              "exam": false
+            },
+            {
+              "heading": "Netzklassen",
+              "body": "• Die Netzklassen A bis E sind für die Adressierung nicht mehr relevant.\n• Als Begriff geblieben ist das Classful Routing, also das Routing anhand der Netzklasse.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Netzwerkgeräte und Dienste",
+          "sections": [
+            {
+              "heading": "Netzwerkgeräte",
+              "body": "• Router: Sucht den Weg für die Datenpakete\n• Switch: Verbindet Computer innerhalb eines Netzwerks, steuert den Datenverkehr\n• Proxy: Belastung abzunehmen und für Sicherheit, vermittelt zwischen Computer und Internet\n• Firewall: Kontrolliert die Datenpakete, blockiert nicht erlaubte Pakete",
+              "exam": false
+            },
+            {
+              "heading": "Ports",
+              "body": "Firewall-Eingänge heißen in der Fachsprache Ports.\n\n• Port 80: HTTP für Datenpakete.\n• Port 25: SMTP für E-Mails.\n\nDatenpakete, die nicht ankommen, werden erneut angefordert.",
               "exam": false
             }
           ]

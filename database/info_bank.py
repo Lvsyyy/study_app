@@ -29,6 +29,7 @@ from .nt_bank import (
     DUPLEX,
     DUPLEX_DESC,
     FIREWALL,
+    GERAETE,
     GOODPUT_DESC,
     HALF_DUPLEX,
     HALF_DUPLEX_DESC,
@@ -450,7 +451,7 @@ CS_INFOS = (
 )
 INFO_BANK = (
     # --- NT · Architekturen --------------------------------------------------
-    ("NT", ARCH, "Architekturtypen", _block("Architekturtypen", (
+    ("NT", ARCH, "Architekturtypen", _bullets((
         "Peer-to-Peer",
         "Client/Server-Architekturen",
         "Monolithische Anwendungssysteme",
@@ -486,52 +487,57 @@ INFO_BANK = (
         "Nachteile:",
         _bullets(CLOUD_CON),
     ))),
-    ("NT", ARCH, "Servicearten", _block("Servicearten", (
-        f"{IAAS} = {IAAS_DESC}",
-        f"{PAAS} = {PAAS_DESC}",
-        f"{SAAS} = {SAAS_DESC}",
+    ("NT", ARCH, "Servicearten", _bullets((
+        f"{IAAS}: {IAAS_DESC}.",
+        f"{PAAS}: {PAAS_DESC}.",
+        f"{SAAS}: {SAAS_DESC}.",
     ))),
-    ("NT", ARCH, "Cloud-Arten", _block("Cloud-Arten", (
+    ("NT", ARCH, "Cloud-Arten", _bullets((
         "Public Cloud",
         "Private Cloud",
     ))),
 
     # --- NT · Topologien -----------------------------------------------------
-    ("NT", TOPO, "Bus", _block("Bus", (
+    ("NT", TOPO, "Bus", _bullets((
         f"Aufbau: {BUS_AUFBAU}",
         f"Anwendung: {BUS_ANWENDUNG}",
         f"Vorteile: {BUS_PRO}",
         f"Nachteile: {BUS_CON}",
     ))),
-    ("NT", TOPO, "Stern", _block("Stern", (
+    ("NT", TOPO, "Stern", _bullets((
         f"Aufbau: {STERN_AUFBAU}",
         f"Anwendung: {STERN_ANWENDUNG}",
         f"Vorteile: {STERN_PRO}",
         f"Nachteile: {STERN_CON}",
     ))),
-    ("NT", TOPO, "Ring", _block("Ring", (
+    ("NT", TOPO, "Ring", _bullets((
         f"Aufbau: {RING_AUFBAU}",
         f"Anwendung: {RING_ANWENDUNG}",
         f"Vorteile: {RING_PRO}",
         f"Nachteile: {RING_CON}",
     ))),
-    ("NT", TOPO, "Begriffe", _block("Begriffe", (
-        "Shared Medium: Wenn Knoten sich ein Übertragungsmedium teilen",
-        "",
-        "Single Point of Failure: Die Stelle im Netz die den Netzverkehr steuert",
+    ("NT", TOPO, "Begriffe", _bullets((
+        "Shared Medium: Wenn Knoten sich ein Übertragungsmedium teilen.",
+        "Single Point of Failure: Die Stelle im Netz, die den Netzverkehr steuert.",
     ))),
     ("NT", TOPO, "Mischformen", _block("Mischformen", (
-        "Stern-Stern",
-        f"Aufbau: {STERN_STERN_AUFBAU}",
-        f"Anwendung: {STERN_STERN_ANWENDUNG}",
+        "Stern-Stern:",
+        _bullets((
+            f"Aufbau: {STERN_STERN_AUFBAU}",
+            f"Anwendung: {STERN_STERN_ANWENDUNG}",
+        )),
         "",
-        "Baum-Topologie",
-        f"Aufbau: {BAUM_AUFBAU}",
-        f"Anwendung: {BAUM_ANWENDUNG}",
+        "Baum-Topologie:",
+        _bullets((
+            f"Aufbau: {BAUM_AUFBAU}",
+            f"Anwendung: {BAUM_ANWENDUNG}",
+        )),
         "",
-        "Maschennetz",
-        f"Aufbau: {MASCHEN_AUFBAU}",
-        f"Anwendung: {MASCHEN_ANWENDUNG}",
+        "Maschennetz:",
+        _bullets((
+            f"Aufbau: {MASCHEN_AUFBAU}",
+            f"Anwendung: {MASCHEN_ANWENDUNG}",
+        )),
     ))),
 
     # --- NT · Grundbasis -----------------------------------------------------
@@ -551,13 +557,13 @@ INFO_BANK = (
         "Welche Schwierigkeiten können bei der Einrichtung eines Netzwerkes auftreten?",
         NW_TROUBLE,
     ))),
-    ("NT", BASE, "Komponenten", _block("Komponenten", (
-        f"Rechnern oder Knoten: {NODE_DESC}",
+    ("NT", BASE, "Komponenten", _bullets((
+        f"Rechner oder Knoten: {NODE_DESC}",
         f"Infrastrukturkomponenten: {INFRA_DESC}",
-        f"Verkabelung / Übertragungsmedien: {MEDIA_DESC}",
+        f"Verkabelung und Übertragungsmedien: {MEDIA_DESC}",
         f"Protokoll: {PROTOCOL_DESC}",
     ))),
-    ("NT", BASE, "Bandbreite, Durchsatz, Goodput", _block("Bandbreite, Durchsatz, Goodput", (
+    ("NT", BASE, "Bandbreite, Durchsatz, Goodput", _bullets((
         f"Bandbreite: {BANDWIDTH_DESC}",
         f"Durchsatz: {THROUGHPUT_DESC}",
         f"Goodput: {GOODPUT_DESC}",
@@ -568,33 +574,35 @@ INFO_BANK = (
     ))),
 
     # --- NT · Kommunikationsteilnehmer --------------------------------------
-    ("NT", KOMM, "Kommunikationsrichtungen", _block("Kommunikationsrichtungen", (
+    ("NT", KOMM, "Kommunikationsrichtungen", _bullets((
         f"{SIMPLEX}: {SIMPLEX_DESC}",
         f"{HALF_DUPLEX}: {HALF_DUPLEX_DESC}",
         f"{DUPLEX}: {DUPLEX_DESC}",
     ))),
-    ("NT", KOMM, "Kommunikationsteilnehmer", _block("Kommunikationsteilnehmer", (
+    ("NT", KOMM, "Kommunikationsteilnehmer", _bullets((
         f"{UNICAST}: {UNICAST_DESC}",
         f"{ANYCAST}: {ANYCAST_DESC}",
         f"{MULTICAST}: {MULTICAST_DESC}",
     ))),
-    ("NT", KOMM, "Netzwerkgeräte", _block("Netzwerkgeräte", (
+    ("NT", GERAETE, "Netzwerkgeräte", _bullets((
         f"Router: {ROUTER}",
         f"Switch: {SWITCH}",
         f"Proxy: {PROXY}",
         f"Firewall: {FIREWALL}",
     ))),
-    ("NT", KOMM, "Ports", _block("Ports", (
+    ("NT", GERAETE, "Ports", _block("Ports", (
         "Firewall-Eingänge heißen in der Fachsprache Ports.",
         "",
-        "80 für Datenpakete (HTTP)",
-        "25 für E-Mails (SMTP)",
+        _bullets((
+            "Port 80: HTTP für Datenpakete.",
+            "Port 25: SMTP für E-Mails.",
+        )),
         "",
-        "Datenpakete, die nicht ankommen: Ein Ersatzpaket wird geschickt.",
+        "Datenpakete, die nicht ankommen, werden erneut angefordert.",
     ))),
 
     # --- NT · Ausdehnungen ---------------------------------------------------
-    ("NT", SCOPE, "Netzwerktypen", _block("Netzwerktypen", (
+    ("NT", SCOPE, "Netzwerktypen", _bullets((
         f"WAN: {WAN}",
         f"MAN: {MAN}",
         f"LAN: {LAN}",
@@ -605,26 +613,23 @@ INFO_BANK = (
 
     # --- NT · Adressbereiche -------------------------------------------------
     ("NT", ADDR, "Private Adressbereiche", _block("Private Adressbereiche", (
-        PRIVATE_RANGE,
-        PRIVATE_RANGE_172,
-        PRIVATE_RANGE_192,
+        _bullets((PRIVATE_RANGE, PRIVATE_RANGE_172, PRIVATE_RANGE_192)),
         "",
         PRIVATE_DESC,
     ))),
     ("NT", ADDR, "Loopback-Adressen", _block("Loopback-Adressen", (
-        LOOPBACK_RANGE,
+        _bullets((LOOPBACK_RANGE,)),
         "",
         LOOPBACK_DESC,
     ))),
     ("NT", ADDR, "Link-lokale Adressen", _block("Link-lokale Adressen", (
-        LINK_LOCAL_RANGE,
+        _bullets((LINK_LOCAL_RANGE,)),
         "",
         LINK_LOCAL_DESC,
     ))),
-    ("NT", ADDR, "Netzklassen", _block("Netzklassen", (
-        "Netzklassen A-E sind nicht mehr relevant.",
-        "",
-        "Relevant ist noch: Class-full Routing",
+    ("NT", ADDR, "Netzklassen", _bullets((
+        "Die Netzklassen A bis E sind für die Adressierung nicht mehr relevant.",
+        "Als Begriff geblieben ist das Classful Routing, also das Routing anhand der Netzklasse.",
     ))),
 
     # --- NT · OSI-Modell -----------------------------------------------------
