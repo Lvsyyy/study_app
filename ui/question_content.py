@@ -107,11 +107,6 @@ def format_code_body(code):
     )
 
 
-def compact(text):
-    """Drop all whitespace so 'alter>=18' and 'alter >= 18' compare equal."""
-    return re.sub(r"\s+", "", text or "")
-
-
 def code_answer_matches(entered, expected, alternatives=()):
     """Compare code while ignoring indentation differences."""
     submitted = textwrap.dedent(
