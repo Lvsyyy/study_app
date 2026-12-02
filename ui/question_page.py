@@ -20,19 +20,16 @@ from core.paths import resolve_question_image_path
 from ui.interactive_questions import InteractiveQuestion
 from ui.pap_editor import PapEditor
 from ui.question_content import (
-    CODE,
-    CODE_MODES,
     INTERACTIVE,
     PAP,
     TABLE,
     TEXT,
-    code_answer_matches,
     format_solution_text,
     has_tables,
     parse_answer,
     question_mode,
 )
-from ui.question_forms import CodeAnswer, SolutionPanel, TableAnswer
+from ui.question_forms import SolutionPanel, TableAnswer
 from ui.widgets import action_button, card, muted_label, set_state, title_label
 
 
@@ -96,9 +93,6 @@ class QuestionPage(QWidget):
         self.question_text.setProperty("role", "question")
         self.question_text.setWordWrap(True)
         box.addWidget(self.question_text)
-
-        self.code_answer = CodeAnswer()
-        box.addWidget(self.code_answer)
 
         self.image_label = QLabel()
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -246,8 +240,6 @@ class QuestionPage(QWidget):
         question_type = question["question_type"] if "question_type" in question.keys() else "text"
         self.mode = question_mode(
             question_type,
-            question["subject_name"],
-            question["question_text"],
             parse_answer(template) if template else None,
         )
         self._apply_view(question, question_type, template, data)
@@ -288,7 +280,6 @@ class QuestionPage(QWidget):
             self.question_text.show()
             self.answer.hide()
             self.calculation_answer.hide()
-            self.code_answer.hide()
             self.table_answer.hide()
             try:
                 self.pap_editor.load_config(data or {})
@@ -297,25 +288,11 @@ class QuestionPage(QWidget):
             self.pap_editor.show()
             return
 
-        if self.mode in CODE_MODES:
-            prompt = self.code_answer.show_question(question_text)
-            self.question_text.setText(prompt)
-            self.question_text.setVisible(bool(prompt))
-            self.answer.hide()
-            self.calculation_answer.hide()
-            self.table_answer.hide()
-            self.interactive_question.hide()
-            self.pap_editor.hide()
-            self.code_answer.show()
-            self.code_answer.focus()
-            return
-
         if self.mode == INTERACTIVE:
             self.question_text.setText(question_text)
             self.question_text.show()
             self.answer.hide()
             self.calculation_answer.hide()
-            self.code_answer.hide()
             self.table_answer.hide()
             self.pap_editor.hide()
             self.interactive_question.load(question_type, question["answer"])
@@ -328,7 +305,6 @@ class QuestionPage(QWidget):
             self.question_text.show()
             self.answer.hide()
             self.calculation_answer.hide()
-            self.code_answer.hide()
             self.pap_editor.hide()
             self.table_answer.show_data(parse_answer(template))
             self.table_answer.show()
@@ -337,7 +313,6 @@ class QuestionPage(QWidget):
 
         self.question_text.setText(question_text)
         self.question_text.show()
-        self.code_answer.hide()
         self.table_answer.hide()
         self.interactive_question.hide()
         self.pap_editor.hide()
@@ -364,14 +339,11 @@ class QuestionPage(QWidget):
         self.interactive_question.set_answer_locked(False)
         self.pap_editor.hide()
         self.pap_editor.reset()
-        self.code_answer.reset()
-        self.code_answer.hide()
 
     def _controls_enabled(self, enabled):
         for widget in (
             self.answer,
             self.calculation_answer,
-            self.code_answer.editor,
             self.table_answer,
             self.interactive_question,
             self.pap_editor,
@@ -386,7 +358,6 @@ class QuestionPage(QWidget):
         """Freeze the answer controls after a correct answer or a reveal."""
         for widget in (
             self.answer,
-            self.code_answer.editor,
             self.calculation_answer,
             self.table_answer,
         ):
@@ -457,8 +428,6 @@ class QuestionPage(QWidget):
     def _input_text(self):
         if self.mode == PAP:
             return self.pap_editor.get_answer()
-        if self.mode in CODE_MODES:
-            return self.code_answer.value()
         if self.mode == INTERACTIVE:
             return self.interactive_question.get_answer()
         if self.mode == TABLE:
@@ -473,8 +442,6 @@ class QuestionPage(QWidget):
             return self.pap_editor.is_correct(self.current["answer"])
         if self.mode == INTERACTIVE:
             return self.interactive_question.is_correct()
-        if self.mode == CODE:
-            return code_answer_matches(entered, self.current["answer"], alternatives)
         return is_correct(entered, self.current["answer"], alternatives)
 
     def _primary_action(self):
@@ -509,10 +476,7 @@ class QuestionPage(QWidget):
     def check_answer(self):
         if self.current is None or self._solved:
             return
-        raw_entered = self._input_text()
-        # Preserve leading indentation in code: stripping it here makes the
-        # first line differ from later auto-indented lines during comparison.
-        entered = raw_entered if self.mode in CODE_MODES else raw_entered.strip()
+        entered = self._input_text().strip()
         if not entered.strip():
             self.feedback.setText(tr("Enter an answer first."))
             set_state(self.feedback, None)
@@ -537,9 +501,9 @@ class QuestionPage(QWidget):
                 tr("Incorrect. {note}Try again or show the answer.", note=note)
             )
             set_state(self.feedback, "bad")
-            if self.mode not in CODE_MODES and not self.calculation_answer.isHidden():
+            if not self.calculation_answer.isHidden():
                 self.calculation_answer.selectAll()
-            elif self.mode not in CODE_MODES:
+            else:
                 self.answer.selectAll()
 
     def reveal_answer(self):

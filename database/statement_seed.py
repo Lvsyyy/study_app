@@ -6,12 +6,11 @@ from core.statement_rules import pool_errors, unit_errors
 
 from .statement_bank import SUBJECTS
 
-# Exercise types that are generated or edited as their own activity (code,
-# flowcharts, calculations) stay in the questions table. Everything that was a
+# Exercise types that are generated or edited as their own activity
+# (flowcharts, calculations) stay in the questions table. Everything that was a
 # hand-written question and answer is superseded by statements.
 KEPT_QUESTION_TYPES = (
     "pap",
-    "code",
     "math_generated",
     "table",
 )

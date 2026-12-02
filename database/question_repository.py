@@ -5,7 +5,6 @@ import json
 # Statement content is served by the question engine.
 PRACTICE_QUESTION_TYPES = (
     "pap",
-    "code",
     "math_generated",
     "table",
 )

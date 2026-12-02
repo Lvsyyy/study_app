@@ -1,23 +1,15 @@
 """Answer and solution views for the practice page.
 
-One widget per answer shape (code family, calculation tables, reference
-solution), so the page only has to orchestrate a round.
+One widget per answer shape (calculation tables, reference solution), so the
+page only has to orchestrate a round.
 """
 import json
 import re
 
-from PySide6.QtCore import QRegularExpression, Qt
-from PySide6.QtGui import (
-    QColor,
-    QFont,
-    QSyntaxHighlighter,
-    QTextCharFormat,
-    QTextCursor,
-)
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QFrame,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QPlainTextEdit,
@@ -29,157 +21,7 @@ from PySide6.QtWidgets import (
 
 from core.i18n import tr
 from ui.pap_editor import PapEditor
-from ui.question_content import split_code_question
 
-
-
-def code_font():
-    font = QFont("Cascadia Code")
-    font.setStyleHint(QFont.StyleHint.Monospace)
-    font.setPointSize(11)
-    return font
-
-
-class AutoIndentCodeEditor(QPlainTextEdit):
-    """Code editor that keeps method-body indentation consistent."""
-
-    def keyPressEvent(self, event):
-        if getattr(self, "auto_indent", True) and event.key() == Qt.Key.Key_Return and not event.modifiers() & (
-            Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier
-        ):
-            line = self.textCursor().block().text()
-            indent = re.match(r"[ \t]*", line).group()
-            stripped = line.strip()
-            if stripped.endswith("{"):
-                indent += "    "
-            elif stripped.startswith("}") and len(indent) >= 4:
-                indent = indent[:-4]
-            super().keyPressEvent(event)
-            self.textCursor().insertText(indent)
-            return
-        super().keyPressEvent(event)
-
-
-class CSharpHighlighter(QSyntaxHighlighter):
-    """Small C# syntax highlighter for the embedded practice editor."""
-
-    def __init__(self, document):
-        super().__init__(document)
-        self.rules = []
-        for word in (
-            "using", "namespace", "class", "public", "private", "protected",
-            "static", "void", "int", "string", "bool", "var", "new", "return",
-            "if", "else", "for", "foreach", "while", "true", "false", "null",
-        ):
-            fmt = QTextCharFormat()
-            fmt.setForeground(QColor("#569CD6"))
-            fmt.setFontWeight(QFont.Weight.Bold)
-            self.rules.append((QRegularExpression(r"\b" + word + r"\b"), fmt))
-
-        for pattern, color in (
-            (r'"[^"\\]*(?:\\.[^"\\]*)*"', "#CE9178"),
-            (r"//[^\n]*", "#6A9955"),
-            (r"\b\d+\b", "#B5CEA8"),
-            (r"\bConsole\b", "#4EC9B0"),
-            (r"\b(WriteLine|ReadLine|Write)\b", "#DCDCAA"),
-        ):
-            fmt = QTextCharFormat()
-            fmt.setForeground(QColor(color))
-            self.rules.append((QRegularExpression(pattern), fmt))
-
-    def highlightBlock(self, text):
-        for expression, fmt in self.rules:
-            matches = expression.globalMatch(text)
-            while matches.hasNext():
-                match = matches.next()
-                self.setFormat(match.capturedStart(), match.capturedLength(), fmt)
-
-
-class CodeAnswer(QWidget):
-    """C# editor for code questions."""
-
-    def __init__(self):
-        super().__init__()
-        font = code_font()
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-
-        self.editor_container = QWidget()
-        self.editor_container.setObjectName("CodeEditorFrame")
-        editor_layout = QVBoxLayout(self.editor_container)
-        editor_layout.setContentsMargins(0, 0, 0, 0)
-        editor_layout.setSpacing(0)
-        self.header = QLabel("  C#   |   Program.cs")
-        self.header.setObjectName("CodeEditorHeader")
-        self.header.setFixedHeight(34)
-        editor_layout.addWidget(self.header)
-
-        self.prefix = QLabel()
-        self.prefix.setTextFormat(Qt.TextFormat.PlainText)
-        self.prefix.setFont(font)
-        self.prefix.setStyleSheet("color: #d4d4d4; padding: 10px 12px 0 12px;")
-        editor_layout.addWidget(self.prefix)
-
-        self.editor = AutoIndentCodeEditor()
-        self.editor.auto_indent = True
-        self.editor.setObjectName("CodeEditor")
-        self.editor.setPlaceholderText(tr("// Write your code here"))
-        self.editor.setMinimumHeight(210)
-        self.editor.setMaximumHeight(340)
-        self.editor.setFont(font)
-        self.editor.setTabStopDistance(
-            self.editor.fontMetrics().horizontalAdvance(" ") * 4
-        )
-        self.editor.setStyleSheet(
-            "QPlainTextEdit#CodeEditor { background: #1e1e1e; color: #d4d4d4; "
-            "border: none; border-radius: 0; padding: 12px; selection-background-color: #264f78; }"
-        )
-        self.highlighter = CSharpHighlighter(self.editor.document())
-        editor_layout.addWidget(self.editor)
-
-        self.suffix = QLabel()
-        self.suffix.setTextFormat(Qt.TextFormat.PlainText)
-        self.suffix.setFont(font)
-        self.suffix.setStyleSheet("color: #d4d4d4; padding: 0 12px 10px 12px;")
-        editor_layout.addWidget(self.suffix)
-
-        self.editor_container.setStyleSheet(
-            "QWidget#CodeEditorFrame { background: #1e1e1e; "
-            "border: 1px solid #3c3c3c; border-radius: 7px; } "
-            "QLabel#CodeEditorHeader { background: #252526; color: #cccccc; "
-            "border: none; border-bottom: 1px solid #3c3c3c; "
-            "font-size: 11px; font-weight: 600; }"
-        )
-        layout.addWidget(self.editor_container, 1)
-        self.hide()
-
-    # -- lifecycle ---------------------------------------------------------
-
-    def reset(self):
-        self.editor.clear()
-        self.prefix.clear()
-        self.suffix.clear()
-
-    def show_question(self, question_text):
-        """Fill the editor for a code question and return the prompt."""
-        prompt, prefix, body, suffix = split_code_question(question_text)
-        self.header.setText("  C#   |   Program.cs")
-        self.editor.auto_indent = True
-        self.prefix.setText(prefix)
-        self.suffix.setText(suffix)
-        self.editor.setPlainText(body)
-
-        cursor = self.editor.textCursor()
-        cursor.movePosition(QTextCursor.MoveOperation.End)
-        self.editor.setTextCursor(cursor)
-        return prompt
-
-    def value(self):
-        return self.editor.toPlainText()
-
-    def focus(self):
-        self.editor.setFocus()
 
 
 class TableAnswer(QWidget):
@@ -343,9 +185,7 @@ class SolutionPanel(QFrame):
         self.content.setReadOnly(True)
         self.content.setMinimumHeight(110)
         self.content.setMaximumHeight(300)
-        self.content.setFont(code_font())
         self.content.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
-        self.highlighter = CSharpHighlighter(self.content.document())
         layout.addWidget(self.content)
 
         self.tables_container = QWidget()

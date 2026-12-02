@@ -1,9 +1,25 @@
-SCHEMA_VERSION = 30
+SCHEMA_VERSION = 31
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    31: """
+    -- Coding exercises are gone entirely: the last hand-written C# task and
+    -- its code answer mode were removed, so its topic may not stay behind as
+    -- an empty card either.
+    DELETE FROM attempts
+    WHERE question_id IN (SELECT id FROM questions WHERE question_type = 'code');
+
+    DELETE FROM questions WHERE question_type = 'code';
+
+    DELETE FROM topics
+    WHERE name = 'Ausgabe'
+      AND subject_id = (SELECT id FROM subjects WHERE name = 'AE')
+      AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.topic_id = topics.id)
+      AND NOT EXISTS (SELECT 1 FROM subtopics st WHERE st.topic_id = topics.id);
+    """,
+
     30: """
     -- The C# and Batch exercise generators were removed, so their stored rows
     -- and the Batch topics they kept alive must go too. Attempts cascade with

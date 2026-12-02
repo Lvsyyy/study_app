@@ -249,8 +249,6 @@ GERMAN = {
     ),
     "No connection created.": "Keine Verbindung erstellt.",
     "Connection created.": "Verbindung erstellt.",
-    # Code editor
-    "// Write your code here": "// Schreibe deinen Code hier",
     # Math menu
     "Choose which type of question to practise.": (
         "Wähle den Aufgabentyp, den du üben möchtest."

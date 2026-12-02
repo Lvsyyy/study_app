@@ -4,23 +4,15 @@ Kept free of Qt so the practice page stays a thin orchestrator and this logic
 can be tested directly.
 """
 import json
-import re
-import textwrap
 
 from core.i18n import tr
 
 PAP = "pap"
-CODE = "code"
 INTERACTIVE = "interactive"
 TABLE = "table"
 TEXT = "text"
 
-CODE_MODES = (CODE,)
-CODE_TYPES = ("code",)
 INTERACTIVE_TYPES = ("multi_select", "ordering", "matching", "table_sort")
-AE_CODE_PATTERN = re.compile(
-    r"\b(?:static\s+void\s+Main|Console\.|using\s+System|class\s+\w+)\b"
-)
 
 
 def parse_answer(raw):
@@ -39,87 +31,15 @@ def has_tables(data):
     )
 
 
-def question_mode(question_type, subject_name, question_text, template=None):
+def question_mode(question_type, template=None):
     """Pick the answer view for a question, in the same order the page used."""
     if question_type == PAP:
         return PAP
-    if question_type in CODE_TYPES:
-        return question_type
-    if subject_name == "AE" and AE_CODE_PATTERN.search(question_text or ""):
-        return CODE
     if question_type in INTERACTIVE_TYPES:
         return INTERACTIVE
     if template is not None and has_tables(template):
         return TABLE
     return TEXT
-
-
-def split_code_question(question_text):
-    """Separate the fixed Main method shell from its editable body."""
-    lines = question_text.splitlines()
-    main_index = next(
-        (
-            index for index, line in enumerate(lines)
-            if re.search(r"\bstatic\s+void\s+Main\s*\(", line)
-        ),
-        None,
-    )
-    if main_index is None:
-        return question_text.strip(), "", "", ""
-
-    prompt = "\n".join(lines[:main_index]).strip()
-    signature = lines[main_index].strip()
-    opening_index = next(
-        (index for index in range(main_index + 1, len(lines)) if "{" in lines[index]),
-        None,
-    )
-    if opening_index is None:
-        return prompt, signature, "", ""
-
-    prefix = signature + "\n" + lines[opening_index].strip()
-    depth = lines[opening_index].count("{") - lines[opening_index].count("}")
-    closing_index = None
-    for index in range(opening_index + 1, len(lines)):
-        depth += lines[index].count("{") - lines[index].count("}")
-        if depth <= 0:
-            closing_index = index
-            break
-
-    if closing_index is None:
-        body_lines = lines[opening_index + 1:]
-        suffix = ""
-    else:
-        body_lines = lines[opening_index + 1:closing_index]
-        suffix = lines[closing_index].strip()
-
-    body = "\n".join(body_lines).strip("\n")
-    return prompt, prefix, body, suffix
-
-
-def format_code_body(code):
-    """Indent a solution as a body inside the fixed Main method."""
-    body = textwrap.dedent((code or "").strip("\n"))
-    if not body:
-        return ""
-    return "\n".join(
-        ("        " + line if line.strip() else "")
-        for line in body.splitlines()
-    )
-
-
-def code_answer_matches(entered, expected, alternatives=()):
-    """Compare code while ignoring indentation differences."""
-    submitted = textwrap.dedent(
-        (entered or "").replace("\r\n", "\n").replace("\r", "\n").strip("\n")
-    ).rstrip()
-    if not submitted:
-        return False
-
-    for candidate in (expected, *alternatives):
-        target = textwrap.dedent(format_code_body(candidate)).rstrip()
-        if target and submitted == target:
-            return True
-    return False
 
 
 def format_solution_text(question, data, mode, interactive_kind=None):
@@ -171,9 +91,6 @@ def format_solution_text(question, data, mode, interactive_kind=None):
                 for category in categories
             )
 
-    if mode == CODE:
-        solution = data.get("solution", raw) if isinstance(data, dict) else raw
-        return format_code_body(solution)
     if isinstance(data, dict) and "solution" in data:
         return str(data["solution"])
     return str(raw)
