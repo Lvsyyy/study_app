@@ -1,9 +1,29 @@
-SCHEMA_VERSION = 29
+SCHEMA_VERSION = 30
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    30: """
+    -- The C# and Batch exercise generators were removed, so their stored rows
+    -- and the Batch topics they kept alive must go too. Attempts cascade with
+    -- their question; the extra delete keeps databases with foreign keys off
+    -- from keeping orphaned attempts.
+    DELETE FROM attempts
+    WHERE question_id IN (
+        SELECT id FROM questions
+        WHERE question_type IN ('batch', 'csharp_practice')
+    );
+
+    DELETE FROM questions
+    WHERE question_type IN ('batch', 'csharp_practice');
+
+    DELETE FROM topics
+    WHERE name = 'Batch'
+      AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.topic_id = topics.id)
+      AND NOT EXISTS (SELECT 1 FROM subtopics st WHERE st.topic_id = topics.id);
+    """,
+
     29: """
     -- The NT reference chapters were seeded under the topic names of the
     -- retired question bank. The statement bank named the same areas

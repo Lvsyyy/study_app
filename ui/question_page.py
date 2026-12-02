@@ -14,26 +14,21 @@ from PySide6.QtWidgets import (
 )
 
 from core.answer_checker import is_correct
-from core.batch_simulator import BatchSimulationError, simulate_batch
 from core.formatting import format_duration
 from core.i18n import tr
 from core.paths import resolve_question_image_path
 from ui.interactive_questions import InteractiveQuestion
 from ui.pap_editor import PapEditor
 from ui.question_content import (
-    BATCH,
     CODE,
     CODE_MODES,
-    CSHARP,
     INTERACTIVE,
     PAP,
     TABLE,
     TEXT,
     code_answer_matches,
-    condition_answer_matches,
     format_solution_text,
     has_tables,
-    normalize_console,
     parse_answer,
     question_mode,
 )
@@ -65,7 +60,6 @@ class QuestionPage(QWidget):
         self._generator = None
         self._round_correct = 0
         self._round_answered = 0
-        self._batch_result = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -103,7 +97,7 @@ class QuestionPage(QWidget):
         self.question_text.setWordWrap(True)
         box.addWidget(self.question_text)
 
-        self.code_answer = CodeAnswer(self.run_batch)
+        self.code_answer = CodeAnswer()
         box.addWidget(self.code_answer)
 
         self.image_label = QLabel()
@@ -256,7 +250,6 @@ class QuestionPage(QWidget):
             question["question_text"],
             parse_answer(template) if template else None,
         )
-        self._batch_result = None
         self._apply_view(question, question_type, template, data)
 
         self.hint_button.setEnabled(bool(question["hint"]))
@@ -305,7 +298,7 @@ class QuestionPage(QWidget):
             return
 
         if self.mode in CODE_MODES:
-            prompt = self.code_answer.show_question(question_text, self.mode, data)
+            prompt = self.code_answer.show_question(question_text)
             self.question_text.setText(prompt)
             self.question_text.setVisible(bool(prompt))
             self.answer.hide()
@@ -382,7 +375,6 @@ class QuestionPage(QWidget):
             self.table_answer,
             self.interactive_question,
             self.pap_editor,
-            self.code_answer.run_button,
             self.skip_button,
             self.hint_button,
             self.reveal_button,
@@ -395,7 +387,6 @@ class QuestionPage(QWidget):
         for widget in (
             self.answer,
             self.code_answer.editor,
-            self.code_answer.run_button,
             self.calculation_answer,
             self.table_answer,
         ):
@@ -482,14 +473,6 @@ class QuestionPage(QWidget):
             return self.pap_editor.is_correct(self.current["answer"])
         if self.mode == INTERACTIVE:
             return self.interactive_question.is_correct()
-        if self.mode == BATCH:
-            return self._batch_answer_matches()
-        if self.mode == CSHARP:
-            solution = data.get("solution", "") if isinstance(data, dict) else ""
-            if "if (________________)" in self.current["question_text"]:
-                return condition_answer_matches(entered, solution)
-            extra = data.get("alternatives", ()) if isinstance(data, dict) else ()
-            return code_answer_matches(entered, solution, extra)
         if self.mode == CODE:
             return code_answer_matches(entered, self.current["answer"], alternatives)
         return is_correct(entered, self.current["answer"], alternatives)
@@ -558,43 +541,6 @@ class QuestionPage(QWidget):
                 self.calculation_answer.selectAll()
             elif self.mode not in CODE_MODES:
                 self.answer.selectAll()
-
-    def run_batch(self):
-        if self.mode != BATCH or self.current is None:
-            return
-        try:
-            config = parse_answer(self.current["answer"]) or {}
-            self._batch_result = simulate_batch(
-                self.code_answer.value(), config.get("inputs", [])
-            )
-            matches = self._batch_output_matches()
-            self.feedback.setText(
-                tr("Output matches the expected output.") if matches
-                else tr("The output does not match the expected output yet.")
-            )
-            set_state(self.feedback, "good" if matches else None)
-        except (BatchSimulationError, TypeError, ValueError, SyntaxError) as exc:
-            self._batch_result = None
-            self.feedback.setText(tr("Batch error: {error}", error=exc))
-            set_state(self.feedback, "bad")
-
-    def _batch_output_matches(self):
-        """Compare the last simulated run with the task's expected console output."""
-        if self.current is None or self._batch_result is None:
-            return False
-        config = parse_answer(self.current["answer"])
-        if not isinstance(config, dict):
-            return False
-        expected = "\n".join(config.get("expected_output", []))
-        return (
-            normalize_console(self._batch_result["output"])
-            == normalize_console(expected)
-        )
-
-    def _batch_answer_matches(self):
-        if self._batch_result is None:
-            self.run_batch()
-        return self._batch_output_matches()
 
     def reveal_answer(self):
         if self.current is None or self._solved:

@@ -10,15 +10,13 @@ import textwrap
 from core.i18n import tr
 
 PAP = "pap"
-BATCH = "batch"
-CSHARP = "csharp_practice"
 CODE = "code"
 INTERACTIVE = "interactive"
 TABLE = "table"
 TEXT = "text"
 
-CODE_MODES = (CODE, BATCH, CSHARP)
-CODE_TYPES = ("code", "batch", "csharp_practice")
+CODE_MODES = (CODE,)
+CODE_TYPES = ("code",)
 INTERACTIVE_TYPES = ("multi_select", "ordering", "matching", "table_sort")
 AE_CODE_PATTERN = re.compile(
     r"\b(?:static\s+void\s+Main|Console\.|using\s+System|class\s+\w+)\b"
@@ -114,21 +112,6 @@ def compact(text):
     return re.sub(r"\s+", "", text or "")
 
 
-def normalize_console(text):
-    """Compare console output without trailing whitespace or blank-line noise."""
-    return "\n".join(
-        line.rstrip() for line in text.replace("\r", "").strip().splitlines()
-    )
-
-
-def condition_answer_matches(entered, expected):
-    """Check the condition entered into the supplied if-statement scaffold."""
-    match = re.search(r"\bif\s*\(\s*(.*?)\s*\)", entered or "", re.DOTALL)
-    if not match:
-        return False
-    return compact(match.group(1)) == compact(expected)
-
-
 def code_answer_matches(entered, expected, alternatives=()):
     """Compare code while ignoring indentation differences."""
     submitted = textwrap.dedent(
@@ -192,22 +175,6 @@ def format_solution_text(question, data, mode, interactive_kind=None):
                 )
                 for category in categories
             )
-
-    if mode == BATCH and isinstance(data, dict):
-        solution = data.get("solution", "")
-        output = data.get("expected_output", [])
-        output_text = "\n".join(output) if isinstance(output, list) else str(output)
-        return (
-            f"{tr('Solution:')}\n{solution}\n\n"
-            f"{tr('Expected output:')}\n{output_text}"
-        ).strip()
-
-    if mode == CSHARP and isinstance(data, dict):
-        solution = format_code_body(data.get("solution", ""))
-        output = data.get("output", "")
-        return (
-            f"{tr('Solution:')}\n{solution}\n\n{tr('Console output:')}\n{output}"
-        ).strip()
 
     if mode == CODE:
         solution = data.get("solution", raw) if isinstance(data, dict) else raw

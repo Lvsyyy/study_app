@@ -7,12 +7,10 @@ from core.statement_rules import pool_errors, unit_errors
 from .statement_bank import SUBJECTS
 
 # Exercise types that are generated or edited as their own activity (code,
-# flowcharts, batch, calculations) stay in the questions table. Everything that
-# was a hand-written question and answer is superseded by statements.
+# flowcharts, calculations) stay in the questions table. Everything that was a
+# hand-written question and answer is superseded by statements.
 KEPT_QUESTION_TYPES = (
     "pap",
-    "batch",
-    "csharp_practice",
     "code",
     "math_generated",
     "table",

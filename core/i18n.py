@@ -134,7 +134,6 @@ GERMAN = {
     "Start/End": "Start/Ende",
     "Process": "Operation",
     "Decision": "Entscheidung",
-    "CONSOLE": "Konsole",
     # Statistics page
     "Calculated from your answers and study sessions": (
         "Berechnet aus deinen Antworten und Lernsitzungen"
@@ -250,19 +249,8 @@ GERMAN = {
     ),
     "No connection created.": "Keine Verbindung erstellt.",
     "Connection created.": "Verbindung erstellt.",
-    # Code editors and batch console
-    "Run": "Ausführen",
+    # Code editor
     "// Write your code here": "// Schreibe deinen Code hier",
-    "Command prompt": "Eingabeaufforderung",
-    "Expected output": "Vorgegebene Ausgabe",
-    "C:\\Users\\ExampleUser>": "C:\\Users\\Supercoolerbenutzer>",
-    "Output matches the expected output.": (
-        "Ausgabe stimmt mit der Vorgabe überein."
-    ),
-    "The output does not match the expected output yet.": (
-        "Die Ausgabe stimmt noch nicht mit der Vorgabe überein."
-    ),
-    "Batch error: {error}": "Batch-Fehler: {error}",
     # Math menu
     "Choose which type of question to practise.": (
         "Wähle den Aufgabentyp, den du üben möchtest."
@@ -324,9 +312,6 @@ GERMAN = {
     "Correct order:": "Richtige Reihenfolge:",
     "Correct matches:": "Richtige Zuordnungen:",
     "Correct categories:": "Richtige Kategorien:",
-    "Solution:": "Lösung:",
-    "Expected output:": "Erwartete Ausgabe:",
-    "Console output:": "Konsolenausgabe:",
     "Drag the items into the correct order:": (
         "Ziehe die Elemente in die richtige Reihenfolge:"
     ),

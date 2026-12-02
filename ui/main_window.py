@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.csharp_question_generator import CSharpQuestionGenerator
 from core.i18n import tr
 from core.math_question_generator import MathQuestionGenerator
 from core.practice_batches import batch_subtopics, exam_batch
@@ -39,19 +38,6 @@ from ui.subject_menu_page import SubjectMenuPage
 from ui.subjects_page import SubjectsPage
 from ui.subnetting_page import SubnettingPage
 
-# Practice topics that generate a fresh AE exercise instead of a fixed queue.
-# They are exercises, not statements, so they keep their own page.
-AE_PRACTICE_TOPICS = (
-    "Ausgabe",
-    "Eingabe",
-    "Ausgabe formatierung",
-    "Variablen",
-    "Operatoren",
-    "Bedingungen",
-    "Verzweigte Bedingungen",
-)
-
-
 class MainWindow(QMainWindow):
     theme_changed = Signal(str)
 
@@ -65,7 +51,6 @@ class MainWindow(QMainWindow):
         self.question_repository = QuestionRepository(self.db)
         self.statement_repository = StatementRepository(self.db)
         self.math_question_generator = MathQuestionGenerator(self.question_repository)
-        self.csharp_question_generator = CSharpQuestionGenerator(self.question_repository)
         self.attempt_repository = AttemptRepository(self.db)
         self.statistics_repository = StatisticsRepository(self.db)
         self.info_repository = InfoRepository(self.db)
@@ -268,13 +253,8 @@ class MainWindow(QMainWindow):
         self._update_continue()
 
     def _exercises_for(self, subject):
-        """Exercises that are not statements (code, flowcharts, Batch, subnetting)."""
+        """Exercises that are not statements (code, flowcharts, subnetting)."""
         entries = []
-        if subject == "AE":
-            entries.extend(
-                {"label": f"C# · {topic}", "topic": topic}
-                for topic in AE_PRACTICE_TOPICS
-            )
         if subject == "NT":
             entries.append({"label": tr("Subnetting"), "topic": "Subnetting"})
         known = {entry["topic"] for entry in entries}
@@ -419,14 +399,7 @@ class MainWindow(QMainWindow):
         self._enter_practice(code)
 
     def start_subject_practice(self, subject, topic):
-        """Start a generated or editable exercise, not a statement round."""
-        if subject == "AE" and topic in AE_PRACTICE_TOPICS:
-            self.question_page.set_generator(
-                f"AE · {topic}",
-                lambda: self.csharp_question_generator.generate_question_id(topic),
-            )
-            self._enter_practice(subject)
-            return
+        """Start an editable exercise, not a statement round."""
         if subject == "NT" and topic == "Subnetting":
             self.subnetting_page.new_exercise()
             self._enter_practice(subject, page=self.subnetting_page)

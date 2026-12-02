@@ -2,7 +2,7 @@
 
 Subtopics are the bundles that get confused, so they are the buttons a learner
 picks from. A topic keeps a mixed button of its own. Exercises that are not
-statements (code, flowcharts, Batch, subnetting) stay in their own card.
+statements (code, flowcharts, subnetting) stay in their own card.
 """
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QGridLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget

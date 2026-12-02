@@ -29,15 +29,8 @@ from PySide6.QtWidgets import (
 
 from core.i18n import tr
 from ui.pap_editor import PapEditor
-from ui.question_content import (
-    BATCH,
-    CSHARP,
-    format_code_body,
-    split_code_question,
-)
-from ui.widgets import action_button
+from ui.question_content import split_code_question
 
-MISSING_BATCH_OUTPUT = "Keine Zielausgabe hinterlegt."
 
 
 def code_font():
@@ -103,9 +96,9 @@ class CSharpHighlighter(QSyntaxHighlighter):
 
 
 class CodeAnswer(QWidget):
-    """C# or batch editor plus the batch console beside it."""
+    """C# editor for code questions."""
 
-    def __init__(self, on_run):
+    def __init__(self):
         super().__init__()
         font = code_font()
         layout = QHBoxLayout(self)
@@ -159,39 +152,6 @@ class CodeAnswer(QWidget):
             "font-size: 11px; font-weight: 600; }"
         )
         layout.addWidget(self.editor_container, 1)
-
-        self.console_container = QWidget()
-        self.console_container.setObjectName("BatchConsoleFrame")
-        console_layout = QVBoxLayout(self.console_container)
-        console_layout.setContentsMargins(0, 0, 0, 0)
-        console_layout.setSpacing(0)
-        console_header = QHBoxLayout()
-        self.console_title = QLabel(f"  {tr('CMD')}   |   {tr('Expected output')}")
-        self.console_title.setObjectName("BatchConsoleHeader")
-        self.console_title.setFixedHeight(34)
-        console_header.addWidget(self.console_title, 1)
-        self.run_button = action_button("Run")
-        self.run_button.clicked.connect(on_run)
-        console_header.addWidget(self.run_button)
-        console_layout.addLayout(console_header)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.output.setMinimumHeight(210)
-        self.output.setMaximumHeight(340)
-        self.output.setFont(font)
-        self.output.setStyleSheet(
-            "QPlainTextEdit { background: #101010; color: #d4d4d4; "
-            "border: none; border-radius: 0; padding: 12px; }"
-        )
-        console_layout.addWidget(self.output)
-        self.console_container.setStyleSheet(
-            "QWidget#BatchConsoleFrame { background: #101010; "
-            "border: 1px solid #3c3c3c; border-radius: 7px; } "
-            "QLabel#BatchConsoleHeader { background: #252526; color: #cccccc; "
-            "border: none; border-bottom: 1px solid #3c3c3c; "
-            "font-size: 11px; font-weight: 600; }"
-        )
-        layout.addWidget(self.console_container, 1)
         self.hide()
 
     # -- lifecycle ---------------------------------------------------------
@@ -200,54 +160,20 @@ class CodeAnswer(QWidget):
         self.editor.clear()
         self.prefix.clear()
         self.suffix.clear()
-        self.output.clear()
-        self.run_button.setEnabled(True)
 
-    def show_question(self, question_text, mode, data):
-        """Fill the editor for a code-family question and return the prompt."""
-        self.console_container.setVisible(mode in (BATCH, CSHARP))
-        self.run_button.setVisible(mode == BATCH)
-
-        if mode == BATCH:
-            self.header.setText(f"  {tr('Batch')}   |   {tr('Command prompt')}")
-            self.editor.auto_indent = False
-            self.prefix.setText(tr("C:\\Users\\ExampleUser>"))
-            self.suffix.clear()
-            self.editor.setPlainText("")
-            self.output.setPlainText(self._expected_output(data))
-            prompt = question_text
-        else:
-            prompt, prefix, body, suffix = split_code_question(question_text)
-            self.header.setText("  C#   |   Program.cs")
-            self.editor.auto_indent = True
-            self.prefix.setText(prefix)
-            self.suffix.setText(suffix)
-            self.console_title.setText(f"  {tr('CONSOLE')}   |   {tr('Expected output')}")
-            if mode == CSHARP:
-                # Match the eight-space method-body indentation of the solution.
-                body = format_code_body(body) or "        "
-                self.output.setPlainText(self._console_output(data))
-            self.editor.setPlainText(body)
+    def show_question(self, question_text):
+        """Fill the editor for a code question and return the prompt."""
+        prompt, prefix, body, suffix = split_code_question(question_text)
+        self.header.setText("  C#   |   Program.cs")
+        self.editor.auto_indent = True
+        self.prefix.setText(prefix)
+        self.suffix.setText(suffix)
+        self.editor.setPlainText(body)
 
         cursor = self.editor.textCursor()
         cursor.movePosition(QTextCursor.MoveOperation.End)
         self.editor.setTextCursor(cursor)
         return prompt
-
-    @staticmethod
-    def _expected_output(data):
-        if isinstance(data, dict):
-            output = data.get("expected_output", [])
-            if isinstance(output, list) and output:
-                return "\n".join(str(line) for line in output)
-            if isinstance(output, str) and output:
-                return output
-        return MISSING_BATCH_OUTPUT
-
-    @staticmethod
-    def _console_output(data):
-        output = data.get("output", "") if isinstance(data, dict) else ""
-        return str(output) if output else MISSING_BATCH_OUTPUT
 
     def value(self):
         return self.editor.toPlainText()
