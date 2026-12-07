@@ -7,7 +7,19 @@ breaking the exam button.
 """
 from __future__ import annotations
 
-EXAM_BATCHES: dict[str, dict] = {}
+EXAM_BATCHES: dict[str, dict] = {
+    "CS": {
+        "topics": (
+            "Mainboard und Chipsatz",
+            "BIOS, CMOS und UEFI",
+            "ESD-Schutz",
+        ),
+    },
+    # The English word list is always exam material, and the units are simply
+    # replaced with whatever words the next test needs. Naming units here
+    # would go stale on every swap, so the whole subject stays highlighted.
+    "English": {"all_topics": True},
+}
 
 
 def exam_batch(subject: str) -> dict | None:
@@ -19,11 +31,14 @@ def exam_covers(subject: str, topic: str, heading: str = "") -> bool:
 
     A batch names whole topics and, occasionally, single subtopics. Info
     headings use the same names as the bank, so a heading can stand in for a
-    named subtopic.
+    named subtopic. A batch marked `all_topics` (the English word list) covers
+    every topic of its subject.
     """
     batch = exam_batch(subject)
     if not batch:
         return False
+    if batch.get("all_topics"):
+        return True
     if topic in batch.get("topics", ()):
         return True
     return heading in batch.get("subtopics", ())
