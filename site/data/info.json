@@ -382,7 +382,7 @@
             },
             {
               "heading": "Chipsatzarchitektur",
-              "body": "Die klassische Chipsatzarchitektur besteht aus zwei Bausteinen.\n\nNorthbridge:\n• Verbindet Arbeitsspeicher (RAM), Prozessor und Grafikkarte (AGP / PCIe).\n• Hat eine eigene Verbindung zur CPU.\n• Hat eine Verbindung zur Southbridge.\n\nSouthbridge:\n• Verbindet alle anderen Komponenten über den DMI-Bus mit dem Hauptsystem an der Northbridge.\n• Verantwortet USB-Anschlüsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckplätze.",
+              "body": "Die klassische Chipsatzarchitektur besteht aus zwei Bausteinen.\n\nNorthbridge:\n• Verbindet Arbeitsspeicher (RAM), Prozessor und Grafikkarte (AGP / PCIe).\n• Hat eine eigene Verbindung zur CPU.\n• Hat eine Verbindung zur Southbridge.\n\nSouthbridge:\n• Verbindet alle anderen Komponenten über den DMI-Bus mit dem Hauptsystem an der Northbridge.\n• Verantwortet USB-Anschlüsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckplätze.\n\nModerne Chipsätze:\n• Bei Intel heißt der verbleibende Chipsatz PCH (Platform Controller Hub).\n• Bei AMD heißt er FCH (Fusion Controller Hub).\n• Die Aufgaben der Northbridge übernimmt heute die CPU.\n• Die Aufgaben der Southbridge übernimmt der Plattform-Chipsatz.",
               "exam": false
             }
           ]
@@ -427,7 +427,7 @@
             },
             {
               "heading": "UEFI",
-              "body": "• UEFI ist der Nachfolger des BIOS.\n• Es bietet eine moderne, grafische Oberfläche.\n• Es verkürzt den Bootvorgang.\n• Es unterstützt mehr Speicher, mehr Partitionen und mehr RAM.\n• Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.\n• Es stellt Standardtreiber für die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verfügbar sind.",
+              "body": "• UEFI ist der Nachfolger des BIOS.\n• Es bietet eine moderne, grafische Oberfläche.\n• Es verkürzt den Bootvorgang.\n• Es unterstützt mehr Speicher, mehr Partitionen und mehr RAM.\n• Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.\n• Es stellt Standardtreiber für die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verfügbar sind.\n• Dadurch kann der PC auch über das Netzwerk gebootet werden.",
               "exam": false
             }
           ]

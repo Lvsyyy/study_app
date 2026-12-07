@@ -353,6 +353,14 @@ CS_INFOS = (
             "Verbindet alle anderen Komponenten über den DMI-Bus mit dem Hauptsystem an der Northbridge.",
             "Verantwortet USB-Anschlüsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckplätze.",
         )),
+        "",
+        "Moderne Chipsätze:",
+        _bullets((
+            "Bei Intel heißt der verbleibende Chipsatz PCH (Platform Controller Hub).",
+            "Bei AMD heißt er FCH (Fusion Controller Hub).",
+            "Die Aufgaben der Northbridge übernimmt heute die CPU.",
+            "Die Aufgaben der Southbridge übernimmt der Plattform-Chipsatz.",
+        )),
     ))),
 
     # --- CS · Von-Neumann-Architektur --------------------------------------
@@ -433,6 +441,7 @@ CS_INFOS = (
         "Es unterstützt mehr Speicher, mehr Partitionen und mehr RAM.",
         "Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.",
         "Es stellt Standardtreiber für die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verfügbar sind.",
+        "Dadurch kann der PC auch über das Netzwerk gebootet werden.",
     ))),
 
     # --- CS · ESD-Schutz ----------------------------------------------------
