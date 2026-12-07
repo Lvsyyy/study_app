@@ -450,7 +450,38 @@
     },
     {
       "name": "English",
-      "topics": []
+      "topics": [
+        {
+          "name": "Unit 1",
+          "sections": [
+            {
+              "heading": "Buchseite 6",
+              "body": "• foundation – Grundlage\n• company – Unternehmen\n• profile – Porträt, Beschreibung, Profil\n• apprentice – Auszubildende/r, Lehrling\n• IT administrator – IT-Kaufmann/-frau\n• trainee – Auszubildende/r, Praktikant/in\n• from abroad – aus dem Ausland\n• network – Netzwerk\n• component – Bauteil, Bauelement\n• producer – Hersteller, Produzent\n• device – Gerät, Apparat\n• connection – Verbindung, Anschluss\n• head office – Zentrale, Hauptsitz\n• to found – gründen\n• family business – Familienunternehmen\n• to run – führen\n• structure – Aufbau, Struktur\n• chairman – Vorsitzende(r)\n• board – Aufsichtsrat\n• (general) partner – Gesellschafter/in, Teilhaber/in\n• finance – Finanz, Finanzen\n• purchasing – Einkauf\n• sales – Verkauf, Vertrieb\n• to employ sb – jdn beschäftigen\n• including – einschließlich\n• to develop – entwickeln\n• to manufacture – fertigen, herstellen\n• cable – Kabel\n• connector – Verbinder, Stecker\n• mechanical engineering – Maschinenbau\n• factory – Fabrik, Werk\n• automation – Automatisierung, Automation\n• data processing – Datenverarbeitung\n• industrial electronics – Industrieelektronik\n• telecommunication(s) – Fernmeldetechnik, Telekommunikation\n• vocational training – Berufsausbildung\n• apprenticeship – Lehre, Ausbildung\n• role – Rolle, Funktion\n• headline – Überschrift\n• according to – gemäß, entsprechend, zufolge",
+              "exam": false
+            },
+            {
+              "heading": "Buchseite 7",
+              "body": "• multinational (company) – inter-/multinationaler Konzern\n• well-known – bekannt\n• production – Produktion, Fertigung, Herstellung\n• sector – Bereich, Branche, Sektor\n• grid – Raster\n• size – Größe\n• medium-sized – mittelgroß, mittelständisch\n• solution – Lösung\n• construction – Bau\n• building – Bauwesen\n• service – Dienst, Dienstleistung\n• equipment – Geräte, Ausstattung\n• dealer – Händler/in\n• training – Ausbildung\n• automotive – Automobil\n• medical – medizinisch, Medizin-\n• to cover – behandeln\n• employee – Angestellte/r, Beschäftigte/r\n• target group – Zielgruppe\n• competitor – Wettbewerber/in, Konkurrent/in\n• on one‘s own – alleine\n• to structure – aufbauen, strukturieren\n• prepared – bereit, vorbereitet\n• audience – Publikum\n• layout – Raumaufteilung, Plan",
+              "exam": false
+            },
+            {
+              "heading": "Buchseite 8",
+              "body": "• subsidiary – Niederlassung\n• induction – Einführung, Einarbeitung\n• training company – Ausbildungsbetrieb\n• premises – (Betriebs-)Gelände, Räumlichkeiten\n• introductory course – Einführungsseminar\n• to explain – erklären, erläutern\n• legal department – Rechtsabteilung\n• Human Resources (HR) – Personalabteilung\n• R&D (Research & Development) – Forschung und Entwicklung\n• development – Entwicklung\n• support – Hilfe, Unterstützung, Betreuung, Kundendienst, Support\n• quality assurance – Qualitätssicherung\n• customer service – Kundendienst\n• reception – Empfang, Rezeption\n• elevator – Aufzug, Lift\n• ground floor – Erdgeschoss\n• to promote sth – für etw Werbung machen",
+              "exam": false
+            },
+            {
+              "heading": "Buchseite 9",
+              "body": "• to increase sth – etw steigern, etw erhöhen\n• to make sure – sicherstellen, gewährleisten\n• to meet standards – Normen erfüllen\n• to recruit – einstellen\n• to interview sb – mit jdm ein Vorstellungsgespräch führen",
+              "exam": false
+            },
+            {
+              "heading": "Buchseite 10",
+              "body": "• benefits – Zusatzleistungen, Sozialleistungen\n• internal – intern\n• external – extern\n• legal issues – juristische Fragen, Rechtsangelegenheiten\n• to maintain – warten, instand halten\n• company-owned – firmeneigen\n• to create – erstellen, gestalten\n• to document – dokumentieren\n• to debug – Fehler beseitigen, debuggen\n• innovative – innovativ\n• existing – bestehend, existierend\n• method – Art, Weise, Methode\n• to reply to sth – etw beantworten, auf etw antworten\n• complaint – Beschwerde, Reklamation\n• guided tour – Führung\n• tour – Rundgang\n• to be located – sich befinden\n• to lead – führen\n• corridor – Flur, Gang\n• security pass – Firmenausweis, Zugangskarte\n• security doors – Sicherheitsschleuse, Sicherheitstüren\n• stairs – Treppe\n• open-plan office – Großraumbüro\n• to keep quiet – sich ruhig verhalten\n• to disturb – stören\n• to take up sth – etw ausmachen, etw in Anspruch nehmen\n• to extend – sich erstrecken, sich ausdehnen\n• to continue – weitermachen, fortfahren\n• straight ahead – geradeaus\n• walkway – Gang, Weg\n• lastly – schließlich, zum Schluss\n• directions – Wegbeschreibung\n• to give directions – den Weg beschreiben\n• to swap – tauschen\n• to show sb around – jdn herumführen\n• floor plan – Grundriss, Lageplan\n• CEO (Chief Executive Officer) – Vorstandsvorsitzende/r, Geschäftsführer/in\n• responsibility – Aufgabe, Zuständigkeit, Verantwortlichkeit\n• overall – Gesamt-, allgemein\n• goal – Ziel\n• strategy – Strategie\n• to report to sb – jdm unterstehen\n• to deal with sth – sich um etw kümmern\n• system architecture – Systemarchitektur\n• platform – Plattform\n• system analysis – Systemanalyse\n• to maximize – maximieren\n• benefit – Nutzen, Vorteil(e)\n• client – Kunde/Kundin\n• to make the most of sth – etw (bestmöglich) nutzen",
+              "exam": false
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Ethik",

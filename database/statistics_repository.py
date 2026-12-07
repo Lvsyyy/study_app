@@ -101,6 +101,8 @@ class StatisticsRepository:
                       (SELECT COUNT(*) FROM questions q2
                        JOIN topics t3 ON t3.id = q2.topic_id
                        WHERE t3.subject_id = s.id) AS questions,
+                      (SELECT COUNT(*) FROM vocab v
+                       WHERE v.subject_id = s.id) AS vocab,
                       (SELECT COUNT(*) FROM attempts a
                        LEFT JOIN questions q ON q.id = a.question_id
                        LEFT JOIN topics tq ON tq.id = q.topic_id

@@ -24,6 +24,7 @@ class SubjectMenuPage(QWidget):
     topic_requested = Signal(str, str)
     exercise_requested = Signal(str, str)
     exam_practice_requested = Signal(str)
+    vocab_requested = Signal(str, str)
 
     def __init__(self):
         super().__init__()
@@ -55,13 +56,18 @@ class SubjectMenuPage(QWidget):
         scroll.setWidget(content_widget)
         root.addWidget(scroll, 1)
 
-    def set_subject(self, subject, tree, exercises=(), exam_available=False):
+    def set_subject(
+        self, subject, tree, exercises=(), exam_available=False, vocab_units=()
+    ):
         self.title.setText(subject)
         clear_layout(self.content)
         self.content.addStretch()
-        self._add_mix_card(subject, exam_available)
+        # Statement mixing needs statements; a pure word-list subject would
+        # only open an empty round.
+        if tree or not vocab_units:
+            self._add_mix_card(subject, exam_available)
 
-        if not tree:
+        if not tree and not vocab_units:
             self._insert(muted_label(tr("No statements for this subject yet.")))
         for topic in tree:
             frame, box = card(padding=18)
@@ -86,6 +92,9 @@ class SubjectMenuPage(QWidget):
             box.addWidget(mix)
             self._add_subtopic_grid(box, subject, topic["subtopics"])
             self._insert(frame)
+
+        if vocab_units:
+            self._add_vocab_card(subject, vocab_units)
 
         if exercises:
             frame, box = card(padding=18)
@@ -136,6 +145,48 @@ class SubjectMenuPage(QWidget):
         buttons.setColumnStretch(0, 1)
         buttons.setColumnStretch(1, 1)
         box.addLayout(buttons)
+        self._insert(frame)
+
+    def _add_vocab_card(self, subject, vocab_units):
+        """The word list of a language subject: cards in both directions."""
+        frame, box = card(padding=18)
+        box.addWidget(section_title(tr("Vocabulary · English ↔ German")))
+        total = sum(unit["entries"] for unit in vocab_units)
+        box.addWidget(
+            muted_label(
+                tr("{entries} word(s), both directions", entries=total)
+            )
+        )
+        mix = action_button(tr("Mixed vocabulary"), primary=True)
+        mix.setMinimumHeight(44)
+        mix.clicked.connect(
+            lambda _checked=False, name=subject:
+                self.vocab_requested.emit(name, "")
+        )
+        box.addWidget(mix)
+
+        grid = QGridLayout()
+        grid.setSpacing(10)
+        for index, unit in enumerate(vocab_units):
+            button = action_button(
+                tr(
+                    "{unit} · {entries} words",
+                    unit=unit["unit"],
+                    entries=unit["entries"],
+                )
+            )
+            button.setMinimumHeight(48)
+            button.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            )
+            button.clicked.connect(
+                lambda _checked=False, name=subject, selected=unit["unit"]:
+                    self.vocab_requested.emit(name, selected)
+            )
+            grid.addWidget(button, index // 2, index % 2)
+        for column in range(2):
+            grid.setColumnStretch(column, 1)
+        box.addLayout(grid)
         self._insert(frame)
 
     def _add_subtopic_grid(self, layout, subject, subtopics):

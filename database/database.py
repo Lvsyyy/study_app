@@ -7,6 +7,7 @@ from core.paths import default_database_path
 from .info_bank import seed_infos
 from .schema import DEFAULT_SUBJECTS, MIGRATIONS, SCHEMA, SCHEMA_VERSION
 from .statement_seed import seed_statements
+from .vocab_repository import seed_vocab
 
 
 def utc_now() -> str:
@@ -68,6 +69,7 @@ class Database:
         with self.connection:
             seed_statements(self.connection)
             seed_infos(self.connection)
+            seed_vocab(self.connection)
 
     def execute(self, sql, params=()):
         return self.connection.execute(sql, params)

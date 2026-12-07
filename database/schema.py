@@ -1,9 +1,30 @@
-SCHEMA_VERSION = 31
+SCHEMA_VERSION = 32
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    32: """
+    -- The English word list is its own content: a vocabulary card asks for a
+    -- translation in both directions, which the statement engine cannot
+    -- express. The topic carries the reference chapter of the same words.
+    CREATE TABLE IF NOT EXISTS vocab (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        unit TEXT NOT NULL,
+        book_page INTEGER,
+        english TEXT NOT NULL,
+        german TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0,
+        UNIQUE(subject_id, unit, english)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_vocab_subject ON vocab(subject_id, unit);
+
+    INSERT OR IGNORE INTO topics(subject_id, name)
+    SELECT id, 'Unit 1' FROM subjects WHERE name = 'English';
+    """,
+
     31: """
     -- Coding exercises are gone entirely: the last hand-written C# task and
     -- its code answer mode were removed, so its topic may not stay behind as

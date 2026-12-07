@@ -44,15 +44,21 @@ class SubjectsPage(QWidget):
             box.addWidget(section_title(subject["name"]))
             attempts, correct = subject["attempts"], subject["correct"]
             accuracy = 100.0 * correct / attempts if attempts else None
-            summary = (
-                tr("Random questions generated as you practise")
-                if subject["name"] == "Math"
-                else tr(
+            words = subject["vocab"] if "vocab" in subject.keys() else 0
+            if subject["name"] == "Math":
+                summary = tr("Random questions generated as you practise")
+            elif words and not subject["units"]:
+                summary = tr(
+                    "{words} word(s)  ·  {attempts} attempt(s)",
+                    words=words,
+                    attempts=attempts,
+                )
+            else:
+                summary = tr(
                     "{units} unit(s)  ·  {attempts} attempt(s)",
                     units=subject["units"],
                     attempts=attempts,
                 )
-            )
             box.addWidget(muted_label(summary))
             box.addWidget(
                 muted_label(
@@ -61,7 +67,9 @@ class SubjectsPage(QWidget):
             )
             box.addWidget(progress_bar(accuracy or 0))
             button = action_button("Practice", primary=True)
-            button.setEnabled(subject["units"] > 0 or subject["name"] == "Math")
+            button.setEnabled(
+                subject["units"] > 0 or words > 0 or subject["name"] == "Math"
+            )
             button.clicked.connect(lambda _=False, n=subject["name"]: self.subject_requested.emit(n))
             box.addWidget(button)
             self.grid.addWidget(frame, index // COLUMNS, index % COLUMNS)
