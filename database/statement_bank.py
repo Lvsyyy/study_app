@@ -297,7 +297,7 @@ PUG = (
                     U(
                         "Teilzeitanspruch",
                         [
-                            S("In Betrieben ab 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.",
+                            S("In Betrieben mit mehr als 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.",
                               role=ROLE_DEFINITION),
                             S("Der Anspruch auf Teilzeit setzt eine bestimmte Betriebsgröße voraus.",
                               role=ROLE_MERKMAL),

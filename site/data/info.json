@@ -43,27 +43,27 @@
             {
               "heading": "POST",
               "body": "• Der Power-On Self-Test (POST) ist ein Selbsttest, der nach dem Einschalten des PCs durchgeführt wird.\n• Beim Hochfahren wird überprüft, ob die grundlegenden Komponenten des Gerätes funktionsfähig sind.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Ablauf des POST",
               "body": "• Die Funktionsfähigkeit der CPU wird während des POST überprüft.\n• CPU-nahe Bausteine werden während des POST auf ihre Funktionsfähigkeit überprüft.\n• Das CMOS-RAM wird während des POST auf seine Funktionsfähigkeit überprüft.\n• Der CPU-nahe Cache-Speicher wird während des POST auf seine Funktionsfähigkeit überprüft.\n• Die ersten 64 Kilobyte des Arbeitsspeichers werden während des POST überprüft.\n• Der Grafikspeicher und die Grafik-Ausgabe werden während des POST überprüft.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Fehlererkennung und Fehlermeldungen",
               "body": "• Fehler werden häufig durch akustische oder visuelle Signale gemeldet.\n• Ein visuelles Signal kann beispielsweise durch eine Kontrollleuchte am Mainboard angezeigt werden.\n• Wenn das Grafiksystem bereits überprüft wurde, können Fehlermeldungen auf dem Bildschirm angezeigt werden.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Ablauf des Bootvorgangs",
               "body": "• Zuerst wird der PC eingeschaltet, um den Bootvorgang zu starten.\n• Anschließend wird das BIOS geladen.\n• Danach wird der Selbsttest (POST) durchgeführt.\n• Wenn die Hardware nicht funktionsfähig ist, wird eine Fehlermeldung ausgegeben.\n• Nach einer Fehlermeldung (Hardware) wird eine Fehlerbeseitigung durchgeführt und der PC ausgeschaltet.\n• Wenn die Hardware funktionsfähig ist, wird das CMOS gelesen.\n• Anschließend wird die Grundkonfiguration der Komponenten eingelesen.\n• Danach wird überprüft, ob ein Betriebssystem vorhanden ist.\n• Wenn kein Betriebssystem vorhanden ist, wird eine Fehlermeldung ausgegeben.\n• Nach einer Fehlermeldung (kein Betriebssystem) wird eine Fehlerbeseitigung durchgeführt und der PC ausgeschaltet.\n• Wenn ein Betriebssystem vorhanden ist, wird dieses gestartet.\n• Der Bootvorgang endet, sobald das Betriebssystem vollständig geladen wurde.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Abkürzungen",
               "body": "• BIOS = Basic Input/Output System\n• CMOS = Complementary Metal Oxide Semiconductor\n• CPU = Central Processing Unit\n• POST = Power On Self Test",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -138,27 +138,27 @@
             {
               "heading": "Grundlagen",
               "body": "• Dateisysteme ermöglichen das sinnvolle Ablegen und Ordnen von Dateien auf einem Speichermedium.\n• Dateisysteme setzen die Speicherung von Nullen und Einsen in eine strukturierte Verwaltung von Dateien und Dateinamen um.\n• Die beiden wichtigsten Dateisysteme in der Windows-Welt sind NTFS und FAT.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "NTFS und FAT",
               "body": "• NTFS unterstützt Dateien mit einer Größe von bis zu 16 TByte.\n• FAT unterstützt Dateien mit einer Größe von bis zu 4 GB.\n• NTFS unterstützt Partitionen mit einer Größe von bis zu 256 TByte.\n• FAT unterstützt Partitionen mit einer Größe von bis zu 32 GB.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Speicherplatz und Cluster",
               "body": "• FAT verwendet teilweise größere Cluster als NTFS, wodurch kleine Dateien mehr Speicherplatz belegen können.\n• Bei FAT wird immer ein vollständiger Cluster für eine Datei belegt, auch wenn die Datei kleiner als der Cluster ist.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Dateiattribute und Sicherheit",
               "body": "• Der PC verwendet NTFS, da die Information über die Herkunft einer Datei zu den Dateiattributen gehört.\n• NTFS ermöglicht die Verschlüsselung von Dateien mithilfe des Encrypting File System (EFS).\n• NTFS ermöglicht die Einstellung von Zugriffsrechten für bestimmte Benutzer und Benutzergruppen.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Abkürzungen",
               "body": "• NTFS = New Technology File System\n• FAT = File Allocation Table\n• EFS = Encrypting File System",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -193,22 +193,22 @@
             {
               "heading": "Primäre und aktive Partitionen",
               "body": "• Eine primäre Partition ist ein abgegrenzter Bereich einer Festplatte, von dem ein Betriebssystem gestartet beziehungsweise gebootet werden kann.\n• Bei einer MBR-partitionierten Festplatte sind maximal vier primäre Partitionen möglich.\n• Eine aktive Partition enthält die Startdateien des Betriebssystems.\n• Die aktive Partition ermöglicht das Starten des PCs.\n• Bei einer MBR-partitionierten Festplatte kann eine primäre Partition als aktiv gekennzeichnet sein.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Erweiterte und logische Partitionen",
               "body": "• Eine erweiterte Partition ist nur bei der Partitionierung mit MBR vorgesehen.\n• Eine erweiterte Partition wird benötigt, wenn eine Festplatte in mehr als vier Partitionen aufgeteilt werden soll.\n• Eine erweiterte Partition kann in mehrere logische Partitionen aufgeteilt werden.\n• Die erweiterte Partition selbst ist nicht bootfähig.\n• Die erweiterte Partition dient als Container für logische Partitionen und wird nicht wie eine normale Datenpartition verwendet.\n• Eine logische Partition ist ein eigener Bereich innerhalb einer erweiterten Partition und kann ein eigenes Laufwerk bilden.\n• Eine logische Partition ist bei der hier behandelten MBR-Partitionierung nicht direkt bootfähig.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Weitere Partitionstypen",
               "body": "• Die Systempartition enthält die Dateien, die zum Starten des Betriebssystems benötigt werden.\n• Der Bootloader befindet sich auf der Systempartition.\n• Die Startpartition ist die Partition, auf der das Betriebssystem installiert ist.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "MBR und GPT",
               "body": "• MBR steht für Master Boot Record und unterstützt maximal vier primäre Partitionen.\n• MBR unterstützt Datenträger mit einer Größe von bis zu 2 TB.\n• MBR wird typischerweise zusammen mit BIOS verwendet.\n• GPT steht für GUID Partition Table und unterstützt unter Windows maximal 128 Partitionen.\n• GPT unterstützt Datenträger mit einer Größe von bis zu 18 EB.\n• GPT wird typischerweise zusammen mit UEFI verwendet.\n• GPT ist zuverlässiger als MBR.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -218,37 +218,37 @@
             {
               "heading": "Virtuelle PCs und Vorteile",
               "body": "• Ein virtueller PC ist ein softwarebasierter Computer, der innerhalb einer Virtualisierungssoftware ausgeführt wird.\n• Für einen virtuellen PC ist kein zusätzlicher physischer Computer erforderlich.\n• Durch Virtualisierung können Hardwarekosten eingespart werden, da mehrere virtuelle Server auf einer physischen Hardware betrieben werden können.\n• Die Hardwarekonfiguration einer virtuellen Maschine kann einfach geändert werden, ohne das Betriebssystem vollständig neu installieren zu müssen.\n• Ältere Betriebssysteme und Programme können mithilfe virtueller Maschinen auf neuer Hardware betrieben werden.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Virtualisierungsplattformen",
               "body": "• VirtualBox ist eine Virtualisierungsplattform zur Erstellung und Ausführung virtueller Maschinen.\n• VMware ist eine Virtualisierungsplattform zur Erstellung und Ausführung virtueller Maschinen.\n• Hyper-V ist eine Virtualisierungsplattform von Microsoft zur Erstellung und Ausführung virtueller Maschinen.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "VirtualBox-Funktionen",
               "body": "• VirtualBox unterstützt das Erstellen und Wiederherstellen von Snapshots virtueller Maschinen.\n• VirtualBox unterstützt Drag-and-drop zwischen Host und Guest.\n• VirtualBox unterstützt eine gemeinsame Zwischenablage zwischen Host und Guest.\n• VirtualBox unterstützt gemeinsam genutzte Ordner zwischen Host und Guest.\n• VirtualBox unterstützt das Einbinden von USB-Geräten in virtuelle Maschinen.\n• Ein Snapshot speichert den aktuellen Zustand einer virtuellen Maschine, sodass dieser Zustand später wiederhergestellt werden kann.\n• Shared Folders sind gemeinsam genutzte Ordner, über die Daten zwischen dem Host OS und dem Guest OS ausgetauscht werden können.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "VMware und Hyper-V",
               "body": "• VMware Workstation Player verzichtet im Vergleich zu VMware Workstation Pro auf die Snapshot-Funktion.\n• Bei Hyper-V ist kein flüssiger Wechsel des Mauszeigers zwischen dem Hauptbetriebssystem und der virtuellen Maschine möglich.\n• Ältere Betriebssysteme können Schwierigkeiten mit der von Hyper-V emulierten Hardware haben.\n• Hyper-V unterstützt eine dynamische Arbeitsspeicherverwaltung für virtuelle Maschinen.\n• Hyper-V bietet Skalierbarkeit und ermöglicht den parallelen Betrieb mehrerer virtueller Maschinen.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Host OS und Guest OS",
               "body": "• Das Host OS ist das Betriebssystem, das direkt auf der physischen Hardware läuft.\n• Das Guest OS ist das Betriebssystem, das innerhalb einer virtuellen Maschine auf der emulierten beziehungsweise virtualisierten Hardware läuft.\n• Gasterweiterungen (Guest Additions) sind zusätzliche Softwarekomponenten, die die Leistung und Integration einer virtuellen Maschine mit dem Host OS verbessern.\n• Gasterweiterungen werden innerhalb des Guest OS einer virtuellen Maschine installiert.\n• Shared Folders ermöglichen den gemeinsamen Zugriff auf Ordner zwischen Host und Guest OS.\n• Shared Clipboard ermöglicht die gemeinsame Nutzung der Zwischenablage zwischen Host und Guest OS.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "VM-Arbeitsspeicher und virtuelle Festplatten",
               "body": "• Der einer virtuellen Maschine zugewiesene Arbeitsspeicher steht dem Host OS während des Betriebs des Guest OS nicht zur Verfügung.\n• Eine feste virtuelle Festplatte ist etwas schneller als eine dynamisch allozierte virtuelle Festplatte.\n• Bei einer festen virtuellen Festplatte ist keine nachträgliche Vergrößerung der ursprünglich festgelegten Größe erforderlich.\n• Eine feste virtuelle Festplatte benötigt sofort den gesamten festgelegten Speicherplatz.\n• Eine dynamisch allozierte virtuelle Festplatte benötigt zunächst nur wenig Speicherplatz.\n• Eine dynamisch allozierte virtuelle Festplatte wächst mit dem tatsächlichen Speicherbedarf.\n• Eine dynamisch allozierte virtuelle Festplatte ist etwas langsamer als eine feste virtuelle Festplatte.\n• Der benötigte Speicherplatz einer dynamisch allozierten virtuellen Festplatte kann im Laufe der Zeit stark anwachsen.\n• Eine dynamisch allozierte virtuelle Festplatte wird bei geringerem Datenbestand nicht automatisch verkleinert.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "VM-Dateien und Festplattenformate",
               "body": "• Virtual Disk Image (VDI) ist das virtuelle Festplattenformat von VirtualBox.\n• Virtual Machine Disk (VMDK) ist ein virtuelles Festplattenformat von VMware.\n• Virtual Hard Disk (VHD) ist ein virtuelles Festplattenformat von Microsoft Hyper-V.\n• Die Datei mit der Endung .vbox enthält die Einstellungen des virtuellen PCs beziehungsweise des Guest OS.\n• Die Datei mit der Endung .vbox-prev enthält eine vorherige Version der zugehörigen .vbox-Datei.\n• Die Datei mit der Endung .vdi enthält die virtuelle Festplatte des virtuellen PCs.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -258,27 +258,27 @@
             {
               "heading": "Lokale Benutzerkonten",
               "body": "• Ein lokales Benutzerkonto kann über die Systemsteuerung unter Benutzerkonten hinzugefügt werden.\n• Ein lokales Benutzerkonto kann über die Computerverwaltung unter System, Lokale Benutzer und Gruppen und Benutzer hinzugefügt werden.\n• Ein lokales Benutzerkonto kann über die Windows-Einstellungen unter Konten hinzugefügt werden.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Kontotypen",
               "body": "• Ein Standardbenutzer kann die meisten Programme verwenden und Einstellungen ändern, die sich nur auf das eigene Benutzerkonto auswirken.\n• Ein Administrator besitzt weitreichende Verwaltungsrechte und kann die Einstellungen des gesamten Computers ändern.\n• Ein Administrator kann auf Dateien und Apps zugreifen, die auf dem PC gespeichert sind.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Benutzerkontensteuerung",
               "body": "• Die Benutzerkontensteuerung sorgt dafür, dass administrative Änderungen nur mit den entsprechenden Rechten durchgeführt werden können.\n• Die Ausführung administrativer Aktionen muss über ein Dialogfeld bestätigt werden.\n• Administrative Aktionen können dadurch nicht unbemerkt im Hintergrund ausgeführt werden.\n• Ältere Programme sind möglicherweise nicht entsprechend gekennzeichnet und werden deshalb von der Benutzerkontensteuerung nicht als Programme erkannt, die Administratorrechte benötigen.\n• Solche Programme werden dadurch möglicherweise nur mit Standardrechten ausgeführt.\n• Das Programm kann über einen Rechtsklick und die Auswahl von „Als Administrator ausführen“ mit Administratorrechten gestartet werden.\n• „Always notify me when“ benachrichtigt den Benutzer, wenn Apps versuchen, Software zu installieren oder Änderungen am Computer vorzunehmen.\n• „Always notify me when“ benachrichtigt den Benutzer auch, wenn er selbst Änderungen an den Windows-Einstellungen vornimmt.\n• „Notify me only when apps try to make changes to my computer (default)“ benachrichtigt den Benutzer nur, wenn Apps Änderungen am Computer vornehmen möchten.\n• Bei der Standardeinstellung wird der Benutzer nicht benachrichtigt, wenn er selbst Änderungen an den Windows-Einstellungen vornimmt.\n• „Notify me only when apps try to make changes to my computer (do not dim my desktop)“ benachrichtigt den Benutzer nur bei Änderungsversuchen durch Apps, ohne den Desktop abzudunkeln.\n• „Never notify me when“ deaktiviert Benachrichtigungen, wenn Apps Software installieren oder Änderungen am Computer vornehmen möchten.\n• Bei „Never notify me when“ erfolgen auch bei eigenen Änderungen an den Windows-Einstellungen keine Benachrichtigungen.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Benutzergruppen",
               "body": "• Benutzergruppen dienen dazu, Rechte, Zugriffsberechtigungen und die Zugehörigkeit von Benutzern zu Gruppen zu verwalten.\n• Berechtigungen können mehreren Benutzern gleichzeitig über eine Benutzergruppe zugewiesen werden.\n• Benutzergruppen vereinfachen die Verwaltung von Benutzern und deren Berechtigungen.\n• Lokale Gruppen sind Benutzergruppen, die nur auf einem bestimmten Computer existieren.\n• Lokale Gruppen haben keine Auswirkungen auf andere Computer.\n• Lokale Gruppen können nicht exportiert oder importiert werden.\n• Windows verfügt auf jedem Computer über lokale Gruppen.\n• Mitglieder der Gruppe Administratoren besitzen umfassende Verwaltungsrechte auf dem Computer.\n• Die Gruppe Administratoren verfügt über die höchsten regulären Verwaltungsrechte in Windows.\n• Administratoren können auf dem Computer grundsätzlich auch auf geschützte Daten zugreifen.\n• Ein lokaler oder Domänenbenutzer wird bei seiner Erstellung automatisch der Gruppe Benutzer zugeordnet.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Access-Token",
               "body": "• Ein Access-Token enthält die SID des Benutzers sowie die SIDs der Benutzergruppen, denen der Benutzer angehört.\n• Das Access-Token enthält Informationen über die Berechtigungen, die dem angemeldeten Benutzer zugeordnet sind.\n• Das Access-Token wird beim Anmelden eines Benutzers erstellt.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -288,17 +288,17 @@
             {
               "heading": "Grundlagen des Benutzerprofils",
               "body": "• Ein Benutzerprofil ist die individuelle Konfiguration und Benutzerumgebung eines Benutzerkontos.\n• Jeder Benutzer, der sich an einem Rechner anmeldet, besitzt eine eigene Benutzerumgebung.\n• Die Benutzerumgebung umfasst unter anderem den Desktop, das Hintergrundbild und die eigenen Dateien.\n• Zur Benutzerumgebung gehören außerdem Favoriten, das Aussehen der Fenster und der Bildschirmschoner.\n• Auch Einstellungen für E-Mailsoftware und weitere benutzerspezifische Konfigurationen gehören zum Benutzerprofil.\n• Der Sinn eines Benutzerprofils besteht darin, dass jeder Benutzer seine Umgebung nach den eigenen Bedürfnissen konfigurieren kann.\n• Änderungen eines Benutzers wirken sich nur auf dessen eigenes Benutzerprofil aus.\n• Andere Benutzerprofile bleiben von den Änderungen eines Benutzers unberührt.\n• Benutzer können grundsätzlich nur auf Dateien und E-Mails zugreifen, für die sie die entsprechenden Berechtigungen besitzen.\n• Ein Benutzerprofil wird bei der ersten Anmeldung des Benutzers am Rechner erstellt.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Lokale Benutzerprofile",
               "body": "• Lokale Benutzerprofile werden standardmäßig im Verzeichnis C:\\Users\\{Benutzername} gespeichert.\n• Der Ordner Desktop enthält die Dateien und Verknüpfungen des Benutzerdesktops.\n• Der Ordner Documents enthält die persönlichen Dokumente des Benutzers.\n• Der Ordner Downloads enthält heruntergeladene Dateien des Benutzers.\n• Der Ordner Pictures enthält die Bilder des Benutzers.\n• Der Ordner Videos enthält die Videos des Benutzers.\n• Der Ordner Music enthält die Musikdateien des Benutzers.\n• Der Ordner AppData enthält anwendungsbezogene und benutzerspezifische Einstellungen und Daten.\n• Der Ordner OneDrive kann die lokal eingebundenen beziehungsweise synchronisierten OneDrive-Dateien enthalten.\n• C:\\Users\\Public ist ein öffentliches Benutzerverzeichnis, das mehreren Benutzern zur Verfügung steht.\n• Die Umgebungsvariable %USERPROFILE% verweist auf das Profilverzeichnis des aktuell angemeldeten Benutzers.\n• Die Umgebungsvariable %APPDATA% verweist standardmäßig auf den Roaming-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %LOCALAPPDATA% verweist auf den Local-Unterordner AppData des Benutzerprofils.\n• Die Umgebungsvariable %TEMP% verweist auf das temporäre Verzeichnis des Benutzers.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Servergespeicherte Benutzerprofile",
               "body": "• Servergespeicherte Benutzerprofile werden auch als Roamingbenutzerprofile bezeichnet.\n• Das Benutzerprofil wird auf einem Server gespeichert.\n• Bei der Anmeldung wird das Profil auf den angemeldeten Computer heruntergeladen.\n• Änderungen am Benutzerprofil werden beim Abmelden automatisch mit dem Server synchronisiert.\n• Benutzer finden ihre Umgebung dadurch auf jedem Rechner vor, ohne sie neu einzurichten.",
-              "exam": true
+              "exam": false
             }
           ]
         }
@@ -689,27 +689,27 @@
             {
               "heading": "Inhalte des Arbeitsvertrags",
               "body": "• Name und Anschrift beider Vertragsparteien.\n• Beginn und Ende des Arbeitsverhältnisses.\n• Beschreibung der Tätigkeit und Arbeitsort.\n• Arbeitszeit, Urlaub und Probezeit.\n• Gehalt oder Gehaltsgruppe.\n• Sondervereinbarungen und Betriebsvereinbarungen.\n• Die Angaben werden spätestens einen Monat nach Arbeitsbeginn schriftlich festgehalten.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Formen des Arbeitsvertrags",
               "body": "• Unbefristeter Vertrag: zeitlich nicht begrenzt, endet nicht durch Zeitablauf.\n• Befristeter Vertrag: endet mit dem im Vertrag genannten Datum.\n• Bei einer Neueinstellung ist eine sachgrundlose Befristung bis zu zwei Jahren zulässig.\n• Eine Befristung aus besonderem Grund ist etwa eine Schwangerschaftsvertretung.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Probezeit",
               "body": "• Die Probezeit dient dazu, dass beide Seiten die Zusammenarbeit prüfen können.\n• Sie beträgt in der Regel zwischen einem und sechs Monaten.\n• Während der Probezeit gilt eine verkürzte Kündigungsfrist von zwei Wochen.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Kündigung",
               "body": "• Das Kündigungsschutzgesetz schützt vor grundloser, fristloser und sozial ungerechtfertigter Kündigung.\n• Änderungskündigung: Die Arbeitsbedingungen werden geändert, der Arbeitnehmer bleibt weiterbeschäftigt.\n• Ordentliche Kündigung: Das Arbeitsverhältnis endet zum Ende der Kündigungsfrist.\n• Außerordentliche Kündigung: Sie ist nur aus wichtigem Grund zulässig und beendet das Arbeitsverhältnis sofort.\n• Der wichtige Grund muss auf Verlangen schriftlich angegeben werden.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Kündigungsfristen",
               "body": "• Für Arbeitnehmer gilt eine gesetzliche Kündigungsfrist von 28 Tagen.\n• Für Arbeitgeber hängt die Frist von der Dauer der Beschäftigung ab.\n• Tarifverträge können eigene Fristen festlegen.\n• Wird der Arbeitsvertrag nicht eingehalten, kann Schadensersatz fällig werden.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -719,32 +719,32 @@
             {
               "heading": "Tägliche Arbeitszeit",
               "body": "• Die werktägliche Arbeitszeit darf acht Stunden nicht überschreiten.\n• Eine Verlängerung auf zehn Stunden ist zulässig, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen durchschnittlich acht Stunden erreicht werden.\n• Bei fünf Tagen mit zehn Stunden ist ein Ausgleich deshalb zwingend.\n• Pausen zählen nicht zur täglichen Arbeitszeit.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Ruhepausen",
               "body": "• Nach mehr als sechs Stunden Arbeit ist eine Pause von mindestens 30 Minuten vorgeschrieben.\n• Bei mehr als neun Stunden Arbeitszeit beträgt die Pause mindestens 45 Minuten.\n• Beispiel: 8,5 Stunden Arbeitszeit enthalten 30 Minuten Pause; der Aufenthalt im Betrieb beträgt mindestens 9 Stunden.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Ruhezeit",
               "body": "• Zwischen Arbeitsende und Arbeitsbeginn müssen mindestens elf Stunden Ruhezeit liegen.\n• In Ausnahmefällen kann die Ruhezeit auf zehn Stunden verkürzt werden.\n• Der Arbeitsweg liegt innerhalb dieser Zeitspanne.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Nacht- und Schichtarbeit",
               "body": "• Nachtarbeit findet zwischen 23 und 6 Uhr statt.\n• Für Nachtarbeit ist ein Ausgleich durch freie Tage oder Zuschläge zu gewähren.\n• Wer regelmäßig nachts arbeitet, hat Anspruch auf eine arbeitsmedizinische Untersuchung.\n• Der Schichtplan muss die Ruhezeiten zwischen den Schichten einhalten.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Teilzeit",
-              "body": "• In Betrieben ab 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.\n• Der Antrag muss drei Monate vor dem gewünschten Beginn gestellt werden.\n• Der Arbeitgeber kann den Antrag nur aus betrieblichen Gründen ablehnen.\n• Wer von acht auf sechs Stunden reduziert, arbeitet 25 Prozent weniger; das Gehalt darf höchstens im gleichen Verhältnis sinken.",
-              "exam": true
+              "body": "• In Betrieben mit mehr als 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.\n• Der Antrag muss drei Monate vor dem gewünschten Beginn gestellt werden.\n• Der Arbeitgeber kann den Antrag nur aus betrieblichen Gründen ablehnen.\n• Wer von acht auf sechs Stunden reduziert, arbeitet 25 Prozent weniger; das Gehalt darf höchstens im gleichen Verhältnis sinken.",
+              "exam": false
             },
             {
               "heading": "Sonn- und Feiertagsarbeit",
               "body": "• Sonntage und gesetzliche Feiertage sind grundsätzlich arbeitsfrei.\n• Ausnahmen gelten für bestimmte Branchen und erfordern einen Ausgleichstag.\n• Beispiele: Not- und Rettungsdienste, Krankenhäuser, Landwirtschaft, Seeleute, Gastronomie und Transportgewerbe.",
-              "exam": true
+              "exam": false
             }
           ]
         }

@@ -7,24 +7,7 @@ breaking the exam button.
 """
 from __future__ import annotations
 
-EXAM_BATCHES: dict[str, dict] = {
-    "BS": {
-        "topics": (
-            "Bootvorgang",
-            "Partitionierung",
-            "Dateisysteme",
-            "Virtualisierung",
-            "Benutzerkonten und Benutzergruppen",
-            "Benutzerprofile",
-        ),
-    },
-    "PuG": {
-        "topics": (
-            "Arbeitsvertrag",
-            "Arbeitszeitgesetz",
-        ),
-    },
-}
+EXAM_BATCHES: dict[str, dict] = {}
 
 
 def exam_batch(subject: str) -> dict | None:

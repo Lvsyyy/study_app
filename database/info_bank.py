@@ -124,7 +124,7 @@ PUG_INFOS = (
         "Der Schichtplan muss die Ruhezeiten zwischen den Schichten einhalten.",
     ))),
     ("PuG", "Arbeitszeitgesetz", "Teilzeit", _bullets((
-        "In Betrieben ab 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.",
+        "In Betrieben mit mehr als 15 Arbeitnehmern besteht ein Anspruch auf Verkürzung der Arbeitszeit.",
         "Der Antrag muss drei Monate vor dem gewünschten Beginn gestellt werden.",
         "Der Arbeitgeber kann den Antrag nur aus betrieblichen Gründen ablehnen.",
         "Wer von acht auf sechs Stunden reduziert, arbeitet 25 Prozent weniger; das Gehalt darf höchstens im gleichen Verhältnis sinken.",
