@@ -467,11 +467,66 @@
           ]
         },
         {
+          "name": "Ohmsches Gesetz",
+          "sections": [
+            {
+              "heading": "Der Zusammenhang der Größen",
+              "body": "Grundformel des Ohmschen Gesetzes:\n• U = R · I\n• R = U / I\n• I = U / R\n\nBei gleichbleibendem Widerstand steigen Spannung und Stromstärke im gleichen Verhältnis.\nBei gleichbleibender Spannung halbiert ein doppelt so großer Widerstand die Stromstärke.",
+              "exam": false
+            },
+            {
+              "heading": "Leistungsformeln",
+              "body": "Aus Spannung und Stromstärke:\n• P = U · I\n• U = P / I\n• I = P / U\n\nAus Spannung und Widerstand:\n• P = U² / R\n• R = U² / P\n• U = √(P · R)\n\nAus Stromstärke und Widerstand:\n• P = I² · R\n• R = P / I²\n• I = √(P / R)\n\nDas Quadrat der Spannung wird durch den Widerstand geteilt; mit dem Widerstand multipliziert ist die Formel falsch.",
+              "exam": false
+            },
+            {
+              "heading": "Formelübersicht",
+              "body": "Gesucht ist die Spannung:\n• U = R · I\n• U = P / I\n• U = √(P · R)\n\nGesucht ist die Stromstärke:\n• I = U / R\n• I = P / U\n• I = √(P / R)\n\nGesucht ist der Widerstand:\n• R = U / I\n• R = U² / P\n• R = P / I²\n\nGesucht ist die Leistung:\n• P = U · I\n• P = U² / R\n• P = I² · R",
+              "exam": false
+            }
+          ]
+        },
+        {
           "name": "Logikgatter",
           "sections": [
             {
               "heading": "Grundgatter",
               "body": "Die Grundgatter der Digitaltechnik sind:\n• NOT\n• AND\n• OR\n• NAND\n• NOR",
+              "exam": false
+            },
+            {
+              "heading": "Wahrheitstabellen",
+              "body": "NOT:\n• 0 wird zu 1\n• 1 wird zu 0\n\nAND:\n• Der Ausgang ist nur bei 1 und 1 eine Eins.\n• Sobald ein Eingang eine Null führt, ist der Ausgang Null.\n\nOR:\n• Der Ausgang ist eine Eins, sobald ein Eingang eine Eins führt.\n• Nur bei 0 und 0 ist der Ausgang Null.\n\nNAND:\n• Der Ausgang ist nur bei 1 und 1 eine Null.\n• In allen anderen Fällen ist der Ausgang eine Eins.\n\nNOR:\n• Der Ausgang ist nur bei 0 und 0 eine Eins.\n• In allen anderen Fällen ist der Ausgang eine Null.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Strom-, Spannungs- und Widerstandsmessung",
+          "sections": [
+            {
+              "heading": "Messgeräte und Anschluss",
+              "body": "Strommessung:\n• Das Amperemeter wird in Reihe zum Verbraucher geschaltet.\n• Der Stromkreis wird dafür aufgetrennt und das Messgerät dazwischengesetzt.\n• Ein parallel angeschlossenes Amperemeter verursacht einen Kurzschluss.\n\nSpannungsmessung:\n• Das Voltmeter wird parallel zum Bauteil angeschlossen.\n• Gemessen wird immer der Unterschied zwischen zwei Punkten.\n\nWiderstandsmessung:\n• Gemessen wird am stromlosen, vom Kreis getrennten Bauteil.\n• Alternativ lässt sich der Widerstand aus Spannung und Stromstärke berechnen.\n\nMultimeter und Messbereich:\n• Ein Multimeter vereint Strom-, Spannungs- und Widerstandsmessung.\n• Der Messbereich wird vor der Messung größer als der erwartete Wert eingestellt.\n• Ein zu kleiner Messbereich kann das Gerät beschädigen.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Reihenschaltung",
+          "sections": [
+            {
+              "heading": "Regeln der Reihenschaltung",
+              "body": "Stromstärke:\n• Iges = I1 = I2 = I3\n• Die Stromstärke ist an jeder Stelle gleich groß.\n\nSpannung:\n• Uges = U1 + U2 + U3\n• Die Teilspannungen addieren sich zur Gesamtspannung.\n\nErsatzwiderstand:\n• Rges = R1 + R2 + R3\n• Der Gesamtwiderstand ist die Summe der Einzelwiderstände.\n\nEin unterbrochenes Bauteil unterbricht den gesamten Stromkreis.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Parallelschaltung",
+          "sections": [
+            {
+              "heading": "Regeln der Parallelschaltung",
+              "body": "Stromstärke:\n• Iges = I1 + I2 + I3\n• Die Teilströme addieren sich zum Gesamtstrom.\n\nSpannung:\n• Uges = U1 = U2 = U3\n• Die Spannung ist an allen Zweigen gleich groß.\n\nErsatzwiderstand:\n• 1/Rges = 1/R1 + 1/R2 + 1/R3\n• Der Gesamtwiderstand ist kleiner als der kleinste Einzelwiderstand.\n\nJeder Zweig arbeitet unabhängig von den anderen Zweigen.",
               "exam": false
             }
           ]

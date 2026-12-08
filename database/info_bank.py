@@ -460,8 +460,11 @@ CS_INFOS = (
     ))),
 )
 
+# --- CS_P · Elektrotechnik ---------------------------------------------------
+# The reference chapter of the practical course. The wordings here are the
+# learner's own notes for the quantities, prefixes, formulas and circuits, so
+# the page and the practice bank describe the same facts.
 CS_P_INFOS = (
-    # --- CS_P · Elektrische Grundbasis --------------------------------------
     ("CS_P", "Elektrische Grundbasis", "Größen und Vorsätze", _block("Größen und Vorsätze", (
         "Vorsätze:",
         _bullets((
@@ -495,7 +498,71 @@ CS_P_INFOS = (
         )),
     ))),
 
-    # --- CS_P · Logikgatter -------------------------------------------------
+    ("CS_P", "Ohmsches Gesetz", "Der Zusammenhang der Größen", _block("Der Zusammenhang der Größen", (
+        "Grundformel des Ohmschen Gesetzes:",
+        _bullets((
+            "U = R · I",
+            "R = U / I",
+            "I = U / R",
+        )),
+        "",
+        "Bei gleichbleibendem Widerstand steigen Spannung und Stromstärke im gleichen Verhältnis.",
+        "Bei gleichbleibender Spannung halbiert ein doppelt so großer Widerstand die Stromstärke.",
+    ))),
+    ("CS_P", "Ohmsches Gesetz", "Leistungsformeln", _block("Leistungsformeln", (
+        "Aus Spannung und Stromstärke:",
+        _bullets((
+            "P = U · I",
+            "U = P / I",
+            "I = P / U",
+        )),
+        "",
+        "Aus Spannung und Widerstand:",
+        _bullets((
+            "P = U² / R",
+            "R = U² / P",
+            "U = √(P · R)",
+        )),
+        "",
+        "Aus Stromstärke und Widerstand:",
+        _bullets((
+            "P = I² · R",
+            "R = P / I²",
+            "I = √(P / R)",
+        )),
+        "",
+        "Das Quadrat der Spannung wird durch den Widerstand geteilt; mit dem Widerstand multipliziert ist die Formel falsch.",
+    ))),
+    ("CS_P", "Ohmsches Gesetz", "Formelübersicht", _block("Formelübersicht", (
+        "Gesucht ist die Spannung:",
+        _bullets((
+            "U = R · I",
+            "U = P / I",
+            "U = √(P · R)",
+        )),
+        "",
+        "Gesucht ist die Stromstärke:",
+        _bullets((
+            "I = U / R",
+            "I = P / U",
+            "I = √(P / R)",
+        )),
+        "",
+        "Gesucht ist der Widerstand:",
+        _bullets((
+            "R = U / I",
+            "R = U² / P",
+            "R = P / I²",
+        )),
+        "",
+        "Gesucht ist die Leistung:",
+        _bullets((
+            "P = U · I",
+            "P = U² / R",
+            "P = I² · R",
+        )),
+    ))),
+
     ("CS_P", "Logikgatter", "Grundgatter", _block("Grundgatter", (
         "Die Grundgatter der Digitaltechnik sind:",
         _bullets((
@@ -506,7 +573,111 @@ CS_P_INFOS = (
             "NOR",
         )),
     ))),
+    ("CS_P", "Logikgatter", "Wahrheitstabellen", _block("Wahrheitstabellen", (
+        "NOT:",
+        _bullets((
+            "0 wird zu 1",
+            "1 wird zu 0",
+        )),
+        "",
+        "AND:",
+        _bullets((
+            "Der Ausgang ist nur bei 1 und 1 eine Eins.",
+            "Sobald ein Eingang eine Null führt, ist der Ausgang Null.",
+        )),
+        "",
+        "OR:",
+        _bullets((
+            "Der Ausgang ist eine Eins, sobald ein Eingang eine Eins führt.",
+            "Nur bei 0 und 0 ist der Ausgang Null.",
+        )),
+        "",
+        "NAND:",
+        _bullets((
+            "Der Ausgang ist nur bei 1 und 1 eine Null.",
+            "In allen anderen Fällen ist der Ausgang eine Eins.",
+        )),
+        "",
+        "NOR:",
+        _bullets((
+            "Der Ausgang ist nur bei 0 und 0 eine Eins.",
+            "In allen anderen Fällen ist der Ausgang eine Null.",
+        )),
+    ))),
+
+    ("CS_P", "Strom-, Spannungs- und Widerstandsmessung", "Messgeräte und Anschluss", _block("Messgeräte und Anschluss", (
+        "Strommessung:",
+        _bullets((
+            "Das Amperemeter wird in Reihe zum Verbraucher geschaltet.",
+            "Der Stromkreis wird dafür aufgetrennt und das Messgerät dazwischengesetzt.",
+            "Ein parallel angeschlossenes Amperemeter verursacht einen Kurzschluss.",
+        )),
+        "",
+        "Spannungsmessung:",
+        _bullets((
+            "Das Voltmeter wird parallel zum Bauteil angeschlossen.",
+            "Gemessen wird immer der Unterschied zwischen zwei Punkten.",
+        )),
+        "",
+        "Widerstandsmessung:",
+        _bullets((
+            "Gemessen wird am stromlosen, vom Kreis getrennten Bauteil.",
+            "Alternativ lässt sich der Widerstand aus Spannung und Stromstärke berechnen.",
+        )),
+        "",
+        "Multimeter und Messbereich:",
+        _bullets((
+            "Ein Multimeter vereint Strom-, Spannungs- und Widerstandsmessung.",
+            "Der Messbereich wird vor der Messung größer als der erwartete Wert eingestellt.",
+            "Ein zu kleiner Messbereich kann das Gerät beschädigen.",
+        )),
+    ))),
+
+    ("CS_P", "Reihenschaltung", "Regeln der Reihenschaltung", _block("Regeln der Reihenschaltung", (
+        "Stromstärke:",
+        _bullets((
+            "Iges = I1 = I2 = I3",
+            "Die Stromstärke ist an jeder Stelle gleich groß.",
+        )),
+        "",
+        "Spannung:",
+        _bullets((
+            "Uges = U1 + U2 + U3",
+            "Die Teilspannungen addieren sich zur Gesamtspannung.",
+        )),
+        "",
+        "Ersatzwiderstand:",
+        _bullets((
+            "Rges = R1 + R2 + R3",
+            "Der Gesamtwiderstand ist die Summe der Einzelwiderstände.",
+        )),
+        "",
+        "Ein unterbrochenes Bauteil unterbricht den gesamten Stromkreis.",
+    ))),
+    ("CS_P", "Parallelschaltung", "Regeln der Parallelschaltung", _block("Regeln der Parallelschaltung", (
+        "Stromstärke:",
+        _bullets((
+            "Iges = I1 + I2 + I3",
+            "Die Teilströme addieren sich zum Gesamtstrom.",
+        )),
+        "",
+        "Spannung:",
+        _bullets((
+            "Uges = U1 = U2 = U3",
+            "Die Spannung ist an allen Zweigen gleich groß.",
+        )),
+        "",
+        "Ersatzwiderstand:",
+        _bullets((
+            "1/Rges = 1/R1 + 1/R2 + 1/R3",
+            "Der Gesamtwiderstand ist kleiner als der kleinste Einzelwiderstand.",
+        )),
+        "",
+        "Jeder Zweig arbeitet unabhängig von den anderen Zweigen.",
+    ))),
 )
+
+
 INFO_BANK = (
     # --- NT · Architekturen --------------------------------------------------
     ("NT", ARCH, "Architekturtypen", _bullets((

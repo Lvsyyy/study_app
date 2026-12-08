@@ -21,18 +21,11 @@ from core.question_engine import (
 )
 
 from .bs_statements import BS
+from .cs_p_basis import CS_P_BASIS
+from .cs_p_praxis import CS_P_PRAXIS
 from .cs_statements import CS
 from .nt_statements import NT
 from .statement_spec import S, ST, T, U
-
-# CS_P is reference material for now: the electrical basics and the logic gates
-# have notes but no claims yet. The topic rows exist so their information
-# sections have a chapter; they carry no units, and `subject_tree` skips
-# unit-less topics, so the practice menu is unchanged.
-CSP = (
-    T("Elektrische Grundbasis", ()),
-    T("Logikgatter", ()),
-)
 
 PUG = (
     T(
@@ -463,7 +456,7 @@ AE = (
 SUBJECTS = {
     "BS": BS,
     "CS": CS,
-    "CS_P": CSP,
+    "CS_P": CS_P_BASIS + CS_P_PRAXIS,
     "NT": NT,
     "PuG": PUG,
     "AE": AE,

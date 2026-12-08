@@ -1,16 +1,29 @@
 """Generate fresh, table-based math questions on demand."""
 import json
+import math
 import random
+from fractions import Fraction
 
 from database.question_repository import QuestionRepository
 
 DIGITS = "0123456789ABCDEF"
 BASE_NAMES = {2: "Binary", 8: "Octal", 10: "Decimal", 16: "Hexadecimal"}
 CONVERSION_PAIRS = [(s, t) for s in (2, 8, 10, 16) for t in (2, 8, 10, 16) if s != t]
+ELECTRO_TYPES = (
+    "electro_ohms_law",
+    "electro_power_law",
+    "electro_power_resistance",
+)
 MATH_QUESTION_TYPES = [
     (f"convert_{source}_{target}", f"{BASE_NAMES[source]} → {BASE_NAMES[target]}")
     for source, target in CONVERSION_PAIRS
-] + [("binary_add", "Binary addition"), ("binary_subtract", "Binary subtraction")]
+] + [
+    ("binary_add", "Binary addition"),
+    ("binary_subtract", "Binary subtraction"),
+    ("electro_ohms_law", "Ohm's law · U, R, I"),
+    ("electro_power_law", "Power · P, U, I"),
+    ("electro_power_resistance", "Power & resistance · P, U, I, R"),
+]
 
 
 def base_string(number, base):
@@ -25,6 +38,257 @@ def base_string(number, base):
 
 def base_subscript(base):
     return str(base).translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉"))
+
+
+# --- Electrical calculations -------------------------------------------------
+# The base formulas of the CS_P notes, solved for every variable. Only the
+# correct forms appear: P = U²/R and P = I²·R. The circuit laws (series,
+# parallel, mixed) and their schematics are deliberately not part of this.
+
+ELECTRO_UNITS = {
+    "U": ("V", "Volt"),
+    "R": ("Ω", "Ohm"),
+    "I": ("A", "Ampere"),
+    "P": ("W", "Watt"),
+}
+VOLTAGES = (2, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30, 40, 48, 50, 60, 100, 120, 230)
+RESISTANCES = (1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 25, 30, 40, 50, 60, 100, 120, 200, 230)
+CURRENTS = ("0.5", "1", "1.5", "2", "2.5", "3", "4", "5", "6", "8", "10", "12")
+
+
+def _exact(value):
+    """True when the value can be written with at most two decimals."""
+    return (value * 100).denominator == 1
+
+
+def _number(value):
+    """Write a fraction as a plain decimal string without trailing zeros."""
+    cents = value * 100
+    if cents.denominator != 1:
+        raise ValueError(f"Value {value} does not fit two decimals")
+    cents = cents.numerator
+    whole, rest = divmod(abs(cents), 100)
+    sign = "-" if cents < 0 else ""
+    if rest == 0:
+        return f"{sign}{whole}"
+    return f"{sign}{whole}.{rest:02d}".rstrip("0")
+
+
+def _german(value):
+    """The same number with the decimal comma used in the question text."""
+    return _number(value).replace(".", ",")
+
+
+def _root(value):
+    """The exact square root of a fraction, or None when it is not exact."""
+    numerator, denominator = value.numerator, value.denominator
+    top, bottom = math.isqrt(numerator), math.isqrt(denominator)
+    if top * top == numerator and bottom * bottom == denominator:
+        return Fraction(top, bottom)
+    return None
+
+
+def _alternatives(text, unit, long_unit, value):
+    """The same answer written with a unit, a comma or an exact prefix.
+
+    The plain number stays the stored answer; everything here is what the
+    learner may type instead. The long unit name and an exact milli/kilo form
+    are kept, so the no-space form drops out first when the list is full.
+    """
+    options = [f"{text} {unit}", f"{text}{unit}"]
+    if "." in text:
+        comma = text.replace(".", ",")
+        options.extend((f"{comma} {unit}", f"{comma} {long_unit}"))
+    else:
+        options.extend((f"{text},0 {unit}", f"{text} {long_unit}"))
+    if unit == "A" and value < 1 and (value * 1000).denominator == 1:
+        options.append(f"{(value * 1000).numerator} mA")
+    if unit in ("V", "W", "Ω") and value >= 1000 and _exact(value / 1000):
+        options.append(f"{_number(value / 1000)} k{unit}")
+    return list(dict.fromkeys(options))[:5]
+
+
+def _ohms_triple(rng):
+    """A voltage, resistance and current that all three formulas solve exactly."""
+    for _attempt in range(400):
+        resistance = Fraction(rng.choice(RESISTANCES))
+        current = Fraction(rng.choice(CURRENTS))
+        voltage = resistance * current
+        if 1 <= voltage <= 400 and _exact(voltage):
+            return voltage, resistance, current
+    return Fraction(24), Fraction(12), Fraction(2)
+
+
+def _power_triple(rng):
+    """A voltage, current and power that P = U · I solves exactly."""
+    for _attempt in range(400):
+        voltage = Fraction(rng.choice(VOLTAGES))
+        current = Fraction(rng.choice(CURRENTS))
+        power = voltage * current
+        if 2 <= power <= 3000 and _exact(power):
+            return voltage, current, power
+    return Fraction(230), Fraction(2), Fraction(460)
+
+
+def _power_resistance_triple(rng):
+    """Power with a resistance plus the voltage or the current behind it."""
+    for _attempt in range(400):
+        if rng.random() < 0.5:
+            voltage = Fraction(rng.choice(VOLTAGES))
+            resistance = Fraction(rng.choice(RESISTANCES))
+            power = voltage * voltage / resistance
+            if 1 <= power <= 3000 and _exact(power):
+                return "voltage", {"U": voltage, "R": resistance, "P": power}
+            continue
+        current = Fraction(rng.choice(CURRENTS))
+        resistance = Fraction(rng.choice(RESISTANCES))
+        power = current * current * resistance
+        if Fraction(1, 2) <= power <= 3000 and _exact(power):
+            return "current", {"I": current, "R": resistance, "P": power}
+    return "voltage", {"U": Fraction(24), "R": Fraction(12), "P": Fraction(48)}
+
+
+def _electro_question(target, value, text, hint, difficulty):
+    unit, long_unit = ELECTRO_UNITS[target]
+    number = _number(value)
+    return {
+        "subject_name": "Math",
+        "topic_name": "Elektrotechnik",
+        "question_text": text,
+        "answer": number,
+        "alt_answers": _alternatives(number, unit, long_unit, value),
+        "hint": hint,
+        "difficulty": difficulty,
+    }
+
+
+def _ohms_law_question(rng):
+    voltage, resistance, current = _ohms_triple(rng)
+    target = rng.choice(("U", "R", "I"))
+    if target == "U":
+        value = resistance * current
+        text = (
+            f"Ein Widerstand von {_german(resistance)} Ω wird von "
+            f"{_german(current)} A durchflossen. Berechne die Spannung in V."
+        )
+        hint = "Nutze U = R · I."
+    elif target == "R":
+        value = voltage / current
+        text = (
+            f"An einem Widerstand liegen {_german(voltage)} V, durch ihn "
+            f"fließen {_german(current)} A. Berechne den Widerstand in Ω."
+        )
+        hint = "Nutze R = U / I."
+    else:
+        value = voltage / resistance
+        text = (
+            f"Ein Widerstand von {_german(resistance)} Ω liegt an "
+            f"{_german(voltage)} V. Berechne die Stromstärke in A."
+        )
+        hint = "Nutze I = U / R."
+    return _electro_question(target, value, text, hint, 1)
+
+
+def _power_law_question(rng):
+    voltage, current, power = _power_triple(rng)
+    target = rng.choice(("P", "U", "I"))
+    if target == "P":
+        value = voltage * current
+        text = (
+            f"Ein Gerät liegt an {_german(voltage)} V und nimmt "
+            f"{_german(current)} A auf. Berechne die Leistung in W."
+        )
+        hint = "Nutze P = U · I."
+    elif target == "U":
+        value = power / current
+        text = (
+            f"Ein Gerät nimmt {_german(power)} W auf, dabei fließen "
+            f"{_german(current)} A. Berechne die Spannung in V."
+        )
+        hint = "Nutze U = P / I."
+    else:
+        value = power / voltage
+        text = (
+            f"Ein Gerät nimmt bei {_german(voltage)} V eine Leistung von "
+            f"{_german(power)} W auf. Berechne die Stromstärke in A."
+        )
+        hint = "Nutze I = P / U."
+    return _electro_question(target, value, text, hint, 1)
+
+
+def _power_resistance_question(rng):
+    for _attempt in range(20):
+        kind, values = _power_resistance_triple(rng)
+        voltage, current = values.get("U"), values.get("I")
+        resistance, power = values["R"], values["P"]
+        target = rng.choice(("P", "R", "U" if kind == "voltage" else "I"))
+
+        if target == "P" and kind == "voltage":
+            value = voltage * voltage / resistance
+            text = (
+                f"Ein Widerstand von {_german(resistance)} Ω liegt an "
+                f"{_german(voltage)} V. Berechne die Leistung in W."
+            )
+            hint = "Nutze P = U² / R."
+        elif target == "P":
+            value = current * current * resistance
+            text = (
+                f"Durch einen Widerstand von {_german(resistance)} Ω fließen "
+                f"{_german(current)} A. Berechne die Leistung in W."
+            )
+            hint = "Nutze P = I² · R."
+        elif target == "R" and kind == "voltage":
+            value = voltage * voltage / power
+            text = (
+                f"An einem Widerstand liegen {_german(voltage)} V, er nimmt "
+                f"{_german(power)} W auf. Berechne den Widerstand in Ω."
+            )
+            hint = "Nutze R = U² / P."
+        elif target == "R":
+            value = power / (current * current)
+            text = (
+                f"Ein Widerstand nimmt bei {_german(current)} A eine Leistung "
+                f"von {_german(power)} W auf. Berechne den Widerstand in Ω."
+            )
+            hint = "Nutze R = P / I²."
+        elif target == "U":
+            value = _root(power * resistance)
+            if value is None:
+                continue
+            text = (
+                f"Ein Widerstand von {_german(resistance)} Ω nimmt "
+                f"{_german(power)} W auf. Berechne die Spannung in V."
+            )
+            hint = "Nutze U = √(P · R)."
+        else:
+            value = _root(power / resistance)
+            if value is None:
+                continue
+            text = (
+                f"Ein Widerstand von {_german(resistance)} Ω nimmt "
+                f"{_german(power)} W auf. Berechne die Stromstärke in A."
+            )
+            hint = "Nutze I = √(P / R)."
+
+        if value > 0 and _exact(value):
+            return _electro_question(target, value, text, hint, 2)
+
+    # Exact by construction: 48 W over 12 Ω is 24 V and 2 A.
+    return _electro_question(
+        "U",
+        Fraction(24),
+        "Ein Widerstand von 12 Ω nimmt 48 W auf. Berechne die Spannung in V.",
+        "Nutze U = √(P · R).",
+        2,
+    )
+
+
+def _electro_question_for(question_type, rng):
+    if question_type == "electro_ohms_law":
+        return _ohms_law_question(rng)
+    if question_type == "electro_power_law":
+        return _power_law_question(rng)
+    return _power_resistance_question(rng)
 
 
 def table_data(headers, answer_rows, template_rows=None):
@@ -234,6 +498,9 @@ class MathQuestionGenerator:
                 "hint": "Complete each row, then read the final result in the target base.",
                 "difficulty": 2 if source == 10 or target == 10 else 3,
             }
+
+        if question_type in ELECTRO_TYPES:
+            return _electro_question_for(question_type, random)
 
         if question_type not in {"binary_add", "binary_subtract"}:
             raise ValueError(f"Unknown math question type: {question_type}")
