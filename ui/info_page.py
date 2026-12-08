@@ -17,6 +17,7 @@ from PySide6.QtCore import QEvent, QPoint, QRect, QTimer, QUrl, Qt
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QPainter, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -38,6 +39,7 @@ from PySide6.QtWidgets import (
 from core.i18n import tr
 from core.practice_batches import exam_covers
 from core.statement_rules import sequence_marks
+from core.tutor_prompt import build_prompt
 from core.theme_manager import ThemeManager
 from ui.widgets import clear_layout, muted_label
 
@@ -575,6 +577,23 @@ class InfoPage(QWidget):
         self.website.setCursor(Qt.CursorShape.PointingHandCursor)
         self.website.clicked.connect(self._open_website)
         crumb_layout.addWidget(self.website, 0)
+
+        # The learner keeps the chat, the app only composes the text: a subject
+        # is copied as one prompt, with or without the non-exam material.
+        self.tutor_prompt = QToolButton()
+        self.tutor_prompt.setText("✎  " + tr("Tutor prompt"))
+        self.tutor_prompt.setProperty("crumb", True)
+        self.tutor_prompt.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.tutor_prompt.clicked.connect(lambda: self._copy_prompt(False))
+        crumb_layout.addWidget(self.tutor_prompt, 0)
+
+        self.exam_prompt = QToolButton()
+        self.exam_prompt.setText("★  " + tr("Exam prompt"))
+        self.exam_prompt.setProperty("crumb", True)
+        self.exam_prompt.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.exam_prompt.clicked.connect(lambda: self._copy_prompt(True))
+        crumb_layout.addWidget(self.exam_prompt, 0)
+
         document_layout.addWidget(crumb_bar)
 
         self.scroll = QScrollArea()
@@ -756,6 +775,7 @@ class InfoPage(QWidget):
 
     # -- document building --------------------------------------------------
     def _start_document(self):
+        self._update_prompt_buttons()
         clear_layout(self.column_layout)
         self._nav_previous = None
         self._nav_next = None
@@ -896,6 +916,56 @@ class InfoPage(QWidget):
             self.column_layout.addWidget(self._hairline())
         self._finish_document()
         self._mark_active(None)
+
+    # -- tutor prompts ------------------------------------------------------
+
+    def _prompt_subject(self):
+        """The subject in view; the overview and the empty page have none."""
+        mode = self._mode or ()
+        if len(mode) > 1 and mode[0] != "overview":
+            return mode[1]
+        return None
+
+    def _prompt_sections(self, subject):
+        rows = []
+        for topic in self._topics_by_subject.get(subject, ()):
+            rows.extend(self._sections_by_topic.get((subject, topic), ()))
+        return rows
+
+    def _update_prompt_buttons(self):
+        subject = self._prompt_subject()
+        sections = self._prompt_sections(subject) if subject else []
+        has_exam = any(bool(row.get("exam")) for row in sections)
+        self.tutor_prompt.setEnabled(bool(sections))
+        self.exam_prompt.setEnabled(has_exam)
+        self.tutor_prompt.setToolTip(
+            tr("Copy a tutoring prompt with the material of {subject}", subject=subject)
+            if sections
+            else tr("Open a subject to copy its tutor prompt")
+        )
+        self.exam_prompt.setToolTip(
+            tr(
+                "Copy an exam prompt with only the exam material of {subject}",
+                subject=subject,
+            )
+            if has_exam
+            else tr("No exam material for this subject yet")
+        )
+
+    def _copy_prompt(self, exam_only=False):
+        subject = self._prompt_subject()
+        if not subject:
+            return
+        text = build_prompt(
+            subject, self._prompt_sections(subject), exam_only=exam_only
+        )
+        if not text:
+            return
+        QApplication.clipboard().setText(text)
+        button = self.exam_prompt if exam_only else self.tutor_prompt
+        original = button.text()
+        button.setText("✓  " + tr("Copied"))
+        QTimer.singleShot(1600, lambda: button.setText(original))
 
     def _open_subject(self, subject):
         topics = self._topics_by_subject.get(subject) or []

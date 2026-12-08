@@ -185,6 +185,22 @@ GERMAN = {
     "Collapse contents": "Inhalt einklappen",
     "Expand contents": "Inhalt ausklappen",
     "Open on the website": "Auf der Website öffnen",
+    # Tutor prompts
+    "Tutor prompt": "Tutor-Prompt",
+    "Exam prompt": "Prüfungs-Prompt",
+    "Copied": "Kopiert",
+    "Copy a tutoring prompt with the material of {subject}": (
+        "Tutor-Prompt mit dem Stoff von {subject} kopieren"
+    ),
+    "Open a subject to copy its tutor prompt": (
+        "Öffne ein Fach, um seinen Tutor-Prompt zu kopieren"
+    ),
+    "Copy an exam prompt with only the exam material of {subject}": (
+        "Prüfungs-Prompt nur mit dem Prüfungsstoff von {subject} kopieren"
+    ),
+    "No exam material for this subject yet": (
+        "Für dieses Fach gibt es noch keinen Prüfungsstoff"
+    ),
     "Previous topic": "Vorheriges Thema",
     "Next topic": "Nächstes Thema",
     "{count} sections": "{count} Abschnitte",
