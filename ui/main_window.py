@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (
 
 from core.i18n import tr
 from core.math_question_generator import (
+    ELECTRO_MIX,
+    ELECTRO_QUESTION_TYPES,
     ELECTRO_SUBJECT,
     ELECTRO_TOPIC,
     MathQuestionGenerator,
@@ -32,7 +34,7 @@ from database.statistics_repository import StatisticsRepository
 from database.vocab_repository import VocabPractice, VocabRepository
 from ui.dashboard import Dashboard
 from ui.info_page import InfoPage
-from ui.math_menu_page import MathMenuPage, electro_menu
+from ui.math_menu_page import MathMenuPage
 from ui.question_page import QuestionPage
 from ui.saved_page import SavedPage
 from ui.settings_dialog import SettingsDialog
@@ -117,7 +119,6 @@ class MainWindow(QMainWindow):
         )
         self.statement_page = StatementPage(self.statement_repository)
         self.math_menu_page = MathMenuPage()
-        self.electro_menu_page = electro_menu()
         self.subject_menu_page = SubjectMenuPage()
         self.subnetting_page = SubnettingPage()
         self.pages = {
@@ -129,7 +130,6 @@ class MainWindow(QMainWindow):
             "Question": self.question_page,
             "StatementPractice": self.statement_page,
             "MathMenu": self.math_menu_page,
-            "ElectroMenu": self.electro_menu_page,
             "SubjectMenu": self.subject_menu_page,
             "Subnetting": self.subnetting_page,
         }
@@ -138,9 +138,8 @@ class MainWindow(QMainWindow):
 
         self.subjects_page.subject_requested.connect(self.show_page)
         self.math_menu_page.back_requested.connect(lambda: self.show_page("Subjects"))
-        self.electro_menu_page.back_requested.connect(lambda: self.show_page(ELECTRO_SUBJECT))
-        self.math_menu_page.question_type_requested.connect(self.start_generator_practice)
-        self.electro_menu_page.question_type_requested.connect(self.start_generator_practice)
+        self.math_menu_page.question_type_requested.connect(self.start_math_practice)
+        self.subject_menu_page.generator_requested.connect(self.start_generator_practice)
         self.subject_menu_page.back_requested.connect(lambda: self.show_page("Subjects"))
         self.subject_menu_page.subtopic_requested.connect(self.start_subtopic_practice)
         self.subject_menu_page.topic_requested.connect(self.start_topic_practice)
@@ -171,8 +170,6 @@ class MainWindow(QMainWindow):
     def show_page(self, name):
         if name in ("Math", "MathMenu"):
             self.show_math_menu()
-        elif name == "ElectroMenu":
-            self.show_electro_menu()
         elif name == "SubjectMenu":
             self.stack.setCurrentWidget(self.subject_menu_page)
             self.sidebar.set_active(self._active_subject)
@@ -253,14 +250,6 @@ class MainWindow(QMainWindow):
         self.sidebar.set_active("Math")
         self._update_continue()
 
-    def show_electro_menu(self):
-        """The CS_P calculations menu; back returns to the subject's own page."""
-        self._return_page = ELECTRO_SUBJECT
-        self._active_subject = ELECTRO_SUBJECT
-        self.stack.setCurrentWidget(self.electro_menu_page)
-        self.sidebar.set_active(ELECTRO_SUBJECT)
-        self._update_continue()
-
     def show_subject_menu(self, subject):
         self._return_page = "Subjects"
         self._active_subject = subject
@@ -270,6 +259,7 @@ class MainWindow(QMainWindow):
             exercises=self._exercises_for(subject),
             exam_available=subject in self._subjects_with_upcoming_exams(),
             vocab_units=self._vocab_units_for(subject),
+            generator=self._generator_for(subject),
         )
         self.stack.setCurrentWidget(self.subject_menu_page)
         self.sidebar.set_active(subject)
@@ -280,12 +270,10 @@ class MainWindow(QMainWindow):
         entries = []
         if subject == "NT":
             entries.append({"label": tr("Subnetting"), "topic": "Subnetting"})
-        if subject == ELECTRO_SUBJECT:
-            entries.append({"label": tr("Berechnungen"), "topic": "Berechnungen"})
         known = {entry["topic"] for entry in entries}
         if subject == ELECTRO_SUBJECT:
-            # The generated calculations are stored in this topic; the card above
-            # opens their menu instead of a frozen queue of past questions.
+            # The generated calculations are stored in this topic; their own card
+            # starts them, so a frozen queue of past questions stays hidden.
             known.add(ELECTRO_TOPIC)
         entries.extend(
             {"label": row["name"], "topic": row["name"]}
@@ -293,6 +281,17 @@ class MainWindow(QMainWindow):
             if row["name"] not in known
         )
         return entries
+
+    def _generator_for(self, subject):
+        """Generated calculations that sit beside the topics like a topic card."""
+        if subject != ELECTRO_SUBJECT:
+            return None
+        return {
+            "title": tr("Berechnungen"),
+            "types": ELECTRO_QUESTION_TYPES,
+            "mix_key": ELECTRO_MIX,
+            "mix_label": tr("Start electrical practice"),
+        }
 
     def _vocab_units_for(self, subject):
         """Language subjects practise their word list beside the statements."""
@@ -457,10 +456,6 @@ class MainWindow(QMainWindow):
             self._enter_practice(subject, page=self.subnetting_page)
             return
 
-        if subject == ELECTRO_SUBJECT and topic == "Berechnungen":
-            self.show_electro_menu()
-            return
-
         def rebuild():
             return self.question_repository.get_topic_study_queue(subject, topic)
 
@@ -469,17 +464,20 @@ class MainWindow(QMainWindow):
         )
         self._enter_practice(subject)
 
-    def start_generator_practice(self, menu, question_type):
-        """Run one generated question type; the menu decides subject and return page."""
-        if menu == "ElectroMenu":
-            subject, heading = ELECTRO_SUBJECT, tr("Elektrotechnik")
-        else:
-            subject, heading = "Math", tr("Math")
+    def start_math_practice(self, question_type):
         self.question_page.set_generator(
-            heading,
+            tr("Math"),
             lambda: self.math_question_generator.generate_question_id(question_type),
         )
-        self._enter_practice(subject, return_page=menu)
+        self._enter_practice("Math", return_page="MathMenu")
+
+    def start_generator_practice(self, subject, question_type):
+        """Run one generated question type straight from the subject menu."""
+        self.question_page.set_generator(
+            f"{subject} · {tr('Berechnungen')}",
+            lambda: self.math_question_generator.generate_question_id(question_type),
+        )
+        self._enter_practice(subject, return_page="SubjectMenu")
 
     def practice_saved_units(self, ids):
         self.start_statement_practice(None, units=ids, label=tr("Saved units"))

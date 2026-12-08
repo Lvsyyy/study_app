@@ -139,12 +139,7 @@ GERMAN = {
     "Series circuit · schematic": "Reihenschaltung · Schaltbild",
     "Parallel circuit · schematic": "Parallelschaltung · Schaltbild",
     "Mixed circuit · schematic": "Mischschaltung · Schaltbild",
-    "Calculate voltages, currents, resistances and circuits.": (
-        "Berechne Spannungen, Ströme, Widerstände und Schaltungen."
-    ),
-    "All calculation types in random order": (
-        "Alle Rechenarten in zufälliger Reihenfolge"
-    ),
+    "{count} calculation type(s)": "{count} Rechenart(en)",
     "Start electrical practice": "Berechnungen starten",
     # Flowchart block kinds (DIN 66001 wording in German)
     "Start/End": "Start/Ende",

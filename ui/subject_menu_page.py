@@ -25,6 +25,7 @@ class SubjectMenuPage(QWidget):
     exercise_requested = Signal(str, str)
     exam_practice_requested = Signal(str)
     vocab_requested = Signal(str, str)
+    generator_requested = Signal(str, str)
 
     def __init__(self):
         super().__init__()
@@ -57,7 +58,13 @@ class SubjectMenuPage(QWidget):
         root.addWidget(scroll, 1)
 
     def set_subject(
-        self, subject, tree, exercises=(), exam_available=False, vocab_units=()
+        self,
+        subject,
+        tree,
+        exercises=(),
+        exam_available=False,
+        vocab_units=(),
+        generator=None,
     ):
         self.title.setText(subject)
         clear_layout(self.content)
@@ -92,6 +99,9 @@ class SubjectMenuPage(QWidget):
             box.addWidget(mix)
             self._add_subtopic_grid(box, subject, topic["subtopics"])
             self._insert(frame)
+
+        if generator:
+            self._add_generator_card(subject, generator)
 
         if vocab_units:
             self._add_vocab_card(subject, vocab_units)
@@ -145,6 +155,46 @@ class SubjectMenuPage(QWidget):
         buttons.setColumnStretch(0, 1)
         buttons.setColumnStretch(1, 1)
         box.addLayout(buttons)
+        self._insert(frame)
+
+    def _add_generator_card(self, subject, generator):
+        """Generated calculations, laid out like a topic card.
+
+        The types are buttons in the card itself; there is no page in between,
+        so picking one starts the round directly from the subject menu.
+        """
+        types = generator["types"]
+        frame, box = card(padding=18)
+        box.addWidget(section_title(generator["title"]))
+        box.addWidget(
+            muted_label(
+                tr("{count} calculation type(s)", count=len(types))
+            )
+        )
+        mix = action_button(generator["mix_label"], primary=True)
+        mix.setMinimumHeight(44)
+        mix.clicked.connect(
+            lambda _checked=False, name=subject, key=generator["mix_key"]:
+                self.generator_requested.emit(name, key)
+        )
+        box.addWidget(mix)
+
+        grid = QGridLayout()
+        grid.setSpacing(10)
+        for index, (key, label) in enumerate(types):
+            button = action_button(tr(label))
+            button.setMinimumHeight(48)
+            button.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            )
+            button.clicked.connect(
+                lambda _checked=False, name=subject, question_type=key:
+                    self.generator_requested.emit(name, question_type)
+            )
+            grid.addWidget(button, index // 2, index % 2)
+        for column in range(2):
+            grid.setColumnStretch(column, 1)
+        box.addLayout(grid)
         self._insert(frame)
 
     def _add_vocab_card(self, subject, vocab_units):
