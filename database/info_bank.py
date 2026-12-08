@@ -459,6 +459,54 @@ CS_INFOS = (
         )),
     ))),
 )
+
+CS_P_INFOS = (
+    # --- CS_P · Elektrische Grundbasis --------------------------------------
+    ("CS_P", "Elektrische Grundbasis", "Größen und Vorsätze", _block("Größen und Vorsätze", (
+        "Vorsätze:",
+        _bullets((
+            "M: Mega",
+            "k: Kilo",
+            "m: Milli",
+            "µ: Mikro",
+        )),
+        "",
+        "Elektrische Größen und ihre Einheiten:",
+        _bullets((
+            "I: Stromstärke in Ampere (A)",
+            "U: Spannung in Volt (V)",
+            "R: Widerstand in Ohm (Ω)",
+            "P: Leistung in Watt (W)",
+        )),
+    ))),
+    ("CS_P", "Elektrische Grundbasis", "Wechselstrom und Gleichstrom", _block("Wechselstrom und Gleichstrom", (
+        "AC:",
+        _bullets((
+            "Steht für Alternating current, auf Deutsch Wechselstrom.",
+            "Beschreibung: Ein stationärer elektrischer Strom, der seine Richtung periodisch ändert.",
+            "Einsatzgebiete: Energieversorgung, rotierende elektrische Maschinen, Beleuchtung und Steckdose.",
+        )),
+        "",
+        "DC:",
+        _bullets((
+            "Steht für Direct current, auf Deutsch Gleichstrom.",
+            "Beschreibung: Ein elektrischer Strom, dessen Stromstärke sich zeitlich nicht ändert.",
+            "Einsatzgebiete: Computer, Audio- und Videogeräte, Netzteile, Gewinn von Metall durch Elektrolyse, Galvanotechnik zum Ablösen von Rost und öffentlicher Verkehr.",
+        )),
+    ))),
+
+    # --- CS_P · Logikgatter -------------------------------------------------
+    ("CS_P", "Logikgatter", "Grundgatter", _block("Grundgatter", (
+        "Die Grundgatter der Digitaltechnik sind:",
+        _bullets((
+            "NOT",
+            "AND",
+            "OR",
+            "NAND",
+            "NOR",
+        )),
+    ))),
+)
 INFO_BANK = (
     # --- NT · Architekturen --------------------------------------------------
     ("NT", ARCH, "Architekturtypen", _bullets((
@@ -727,7 +775,7 @@ INFO_BANK = (
         "OSI steht für Open Systems Interconnection.",
         "Merksatz für die Schichten 1 bis 7: Please do not throw salami pizza away.",
     ))),
-) + PUG_INFOS + BS_INFOS + CS_INFOS + tuple(vocab_info_sections())
+) + PUG_INFOS + BS_INFOS + CS_INFOS + CS_P_INFOS + tuple(vocab_info_sections())
 
 
 def seed_infos(connection):

@@ -450,7 +450,33 @@
     },
     {
       "name": "CS_P",
-      "topics": []
+      "topics": [
+        {
+          "name": "Elektrische Grundbasis",
+          "sections": [
+            {
+              "heading": "Größen und Vorsätze",
+              "body": "Vorsätze:\n• M: Mega\n• k: Kilo\n• m: Milli\n• µ: Mikro\n\nElektrische Größen und ihre Einheiten:\n• I: Stromstärke in Ampere (A)\n• U: Spannung in Volt (V)\n• R: Widerstand in Ohm (Ω)\n• P: Leistung in Watt (W)",
+              "exam": false
+            },
+            {
+              "heading": "Wechselstrom und Gleichstrom",
+              "body": "AC:\n• Steht für Alternating current, auf Deutsch Wechselstrom.\n• Beschreibung: Ein stationärer elektrischer Strom, der seine Richtung periodisch ändert.\n• Einsatzgebiete: Energieversorgung, rotierende elektrische Maschinen, Beleuchtung und Steckdose.\n\nDC:\n• Steht für Direct current, auf Deutsch Gleichstrom.\n• Beschreibung: Ein elektrischer Strom, dessen Stromstärke sich zeitlich nicht ändert.\n• Einsatzgebiete: Computer, Audio- und Videogeräte, Netzteile, Gewinn von Metall durch Elektrolyse, Galvanotechnik zum Ablösen von Rost und öffentlicher Verkehr.",
+              "exam": false
+            }
+          ]
+        },
+        {
+          "name": "Logikgatter",
+          "sections": [
+            {
+              "heading": "Grundgatter",
+              "body": "Die Grundgatter der Digitaltechnik sind:\n• NOT\n• AND\n• OR\n• NAND\n• NOR",
+              "exam": false
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "English",

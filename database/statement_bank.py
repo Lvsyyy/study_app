@@ -25,6 +25,15 @@ from .cs_statements import CS
 from .nt_statements import NT
 from .statement_spec import S, ST, T, U
 
+# CS_P is reference material for now: the electrical basics and the logic gates
+# have notes but no claims yet. The topic rows exist so their information
+# sections have a chapter; they carry no units, and `subject_tree` skips
+# unit-less topics, so the practice menu is unchanged.
+CSP = (
+    T("Elektrische Grundbasis", ()),
+    T("Logikgatter", ()),
+)
+
 PUG = (
     T(
         "Arbeitsvertrag",
@@ -454,6 +463,7 @@ AE = (
 SUBJECTS = {
     "BS": BS,
     "CS": CS,
+    "CS_P": CSP,
     "NT": NT,
     "PuG": PUG,
     "AE": AE,
