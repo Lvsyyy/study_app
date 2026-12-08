@@ -2,6 +2,7 @@
 import json
 import math
 import random
+import secrets
 from fractions import Fraction
 
 from database.question_repository import QuestionRepository
@@ -14,6 +15,13 @@ ELECTRO_TYPES = (
     "electro_power_law",
     "electro_power_resistance",
 )
+CIRCUIT_TYPES = (
+    "circuit_series",
+    "circuit_parallel",
+    "circuit_mixed",
+)
+CIRCUIT_RESISTANCES = (10, 12, 15, 20, 24, 30, 40, 50, 60, 100, 120, 200)
+CIRCUIT_VOLTAGES = (6, 12, 24, 36, 48, 60, 110, 230)
 MATH_QUESTION_TYPES = [
     (f"convert_{source}_{target}", f"{BASE_NAMES[source]} → {BASE_NAMES[target]}")
     for source, target in CONVERSION_PAIRS
@@ -23,6 +31,9 @@ MATH_QUESTION_TYPES = [
     ("electro_ohms_law", "Ohm's law · U, R, I"),
     ("electro_power_law", "Power · P, U, I"),
     ("electro_power_resistance", "Power & resistance · P, U, I, R"),
+    ("circuit_series", "Series circuit · schematic"),
+    ("circuit_parallel", "Parallel circuit · schematic"),
+    ("circuit_mixed", "Mixed circuit · schematic"),
 ]
 
 
@@ -291,6 +302,282 @@ def _electro_question_for(question_type, rng):
     return _power_resistance_question(rng)
 
 
+# --- Circuits ---------------------------------------------------------------
+# The three circuit kinds of the CS_P notes. Every question draws its own random
+# schematic next to the text, so the values are visible in the picture and the
+# answer is still a single number.
+
+
+def _circuits_dir():
+    from .paths import app_data_dir
+
+    folder = app_data_dir() / "circuits"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _circuit_question(text, hint, unit_key, value, difficulty, circuit):
+    from .circuit_diagram import prune_images, render
+
+    folder = _circuits_dir()
+    image = render(circuit, folder / f"circuit-{secrets.token_hex(6)}.png")
+    prune_images(folder)
+    unit, long_unit = ELECTRO_UNITS[unit_key]
+    number = _number(value)
+    return {
+        "subject_name": "Math",
+        "topic_name": "Elektrotechnik",
+        "question_text": text,
+        "answer": number,
+        "alt_answers": _alternatives(number, unit, long_unit, value),
+        "hint": hint,
+        "difficulty": difficulty,
+        "question_image": str(image),
+    }
+
+
+def _resistor(label, value):
+    from .circuit_diagram import Resistor
+
+    return Resistor(label, f"{_german(Fraction(value))} Ω")
+
+
+def _labels(count):
+    return ["R" + base_subscript(position) for position in range(1, count + 1)]
+
+
+def _parallel_of(values):
+    return 1 / sum(1 / value for value in values)
+
+
+def _series_circuit(rng):
+    from .circuit_diagram import Circuit
+
+    for _attempt in range(80):
+        count = rng.randint(2, 4)
+        values = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(count)]
+        total = sum(values)
+        voltage = Fraction(rng.choice(CIRCUIT_VOLTAGES))
+        current = voltage / total
+        labels = _labels(count)
+
+        tasks = [
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
+             "In der Reihenschaltung addieren sich die Widerstände: Rges = R₁ + R₂ + …"),
+        ]
+        if _exact(current):
+            tasks.append(
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
+                 "Berechne zuerst Rges; für die Stromstärke gilt Iges = U / Rges.")
+            )
+        for label, value in zip(labels, values):
+            drop = current * value
+            if _exact(drop):
+                tasks.append(
+                    ("U", drop, f"Berechne die Spannung an {label} in V.",
+                     "Die Stromstärke ist an jeder Stelle gleich; nutze U = R · I.")
+                )
+
+        unit_key, value, text, hint = rng.choice(tasks)
+        circuit = Circuit(
+            prefix=tuple(_resistor(label, item) for label, item in zip(labels, values)),
+            source=f"U = {_german(voltage)} V",
+        )
+        spec = {
+            "total": total,
+            "voltage": voltage,
+            "current": current,
+            "labels": labels,
+            "values": values,
+        }
+        prefix = f"Die Schaltung zeigt {count} Widerstände in Reihe geschaltet."
+        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 2, circuit), spec
+
+    return _fallback_circuit("circuit_series")
+
+
+def _parallel_circuit(rng):
+    from .circuit_diagram import Circuit
+
+    for _attempt in range(200):
+        count = rng.randint(2, 3)
+        values = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(count)]
+        total = _parallel_of(values)
+        if not _exact(total):
+            continue
+        voltage = Fraction(rng.choice(CIRCUIT_VOLTAGES))
+        current = voltage / total
+        labels = _labels(count)
+
+        tasks = [
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
+             "Für die Parallelschaltung gilt 1/Rges = 1/R₁ + 1/R₂ + …"),
+        ]
+        if _exact(current):
+            tasks.append(
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
+                 "An jedem Zweig liegt die volle Spannung; Iges = I₁ + I₂ + …")
+            )
+        for label, value in zip(labels, values):
+            branch_current = voltage / value
+            if _exact(branch_current):
+                tasks.append(
+                    ("I", branch_current, f"Berechne die Stromstärke durch {label} in A.",
+                     "An jedem Zweig liegt die volle Spannung; nutze I = U / R.")
+                )
+
+        unit_key, value, text, hint = rng.choice(tasks)
+        circuit = Circuit(
+            branches=tuple((_resistor(label, item),) for label, item in zip(labels, values)),
+            source=f"U = {_german(voltage)} V",
+        )
+        spec = {
+            "total": total,
+            "voltage": voltage,
+            "current": current,
+            "labels": labels,
+            "values": values,
+        }
+        prefix = f"Die Schaltung zeigt {count} Widerstände parallel geschaltet."
+        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 2, circuit), spec
+
+    return _fallback_circuit("circuit_parallel")
+
+
+def _mixed_circuit(rng):
+    from .circuit_diagram import Circuit
+
+    for _attempt in range(200):
+        first = Fraction(rng.choice(CIRCUIT_RESISTANCES))
+        left_count, right_count = rng.choice(((1, 2), (2, 1), (1, 1), (2, 2)))
+        left = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(left_count)]
+        right = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(right_count)]
+        replacement = _parallel_of([sum(left), sum(right)])
+        total = first + replacement
+        if not _exact(total) or not _exact(replacement):
+            continue
+        voltage = Fraction(rng.choice(CIRCUIT_VOLTAGES))
+        current = voltage / total
+        across = current * replacement
+        labels = _labels(1 + left_count + right_count)
+        left_labels, right_labels = labels[1:1 + left_count], labels[1 + left_count:]
+
+        tasks = [
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
+             "Berechne zuerst den Ersatzwiderstand der Parallelgruppe, dann Rges = R₁ + Rp."),
+        ]
+        if _exact(current):
+            tasks.append(
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
+                 "Rges berechnen, dann Iges = U / Rges.")
+            )
+        if _exact(across):
+            tasks.append(
+                ("U", across, "Berechne die Spannung an der Parallelgruppe in V.",
+                 "U_p = Iges · Rp mit dem Ersatzwiderstand der Parallelgruppe.")
+            )
+        members = [(labels[0], first, current)]
+        for branch_labels, branch, branch_current in (
+            (left_labels, left, across / sum(left)),
+            (right_labels, right, across / sum(right)),
+        ):
+            members.extend(
+                (label, value, branch_current)
+                for label, value in zip(branch_labels, branch)
+            )
+        for label, value, branch_current in members[1:]:
+            drop = branch_current * value
+            if _exact(drop):
+                tasks.append(
+                    ("U", drop, f"Berechne die Spannung an {label} in V.",
+                     "Teilstrom im Zweig = U_p / R des Zweigs; dann U = R · I.")
+                )
+
+        unit_key, value, text, hint = rng.choice(tasks)
+        circuit = Circuit(
+            prefix=(_resistor(labels[0], first),),
+            branches=(
+                tuple(_resistor(label, item) for label, item in zip(left_labels, left)),
+                tuple(_resistor(label, item) for label, item in zip(right_labels, right)),
+            ),
+            source=f"U = {_german(voltage)} V",
+        )
+        spec = {
+            "total": total,
+            "voltage": voltage,
+            "current": current,
+            "replacement": replacement,
+            "across": across,
+            "prefix": [first],
+            "branches": (left, right),
+            "labels": labels,
+            "values": [first, *left, *right],
+        }
+        prefix = "Die Schaltung zeigt einen Widerstand in Reihe zu einer Parallelgruppe."
+        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 3, circuit), spec
+
+    return _fallback_circuit("circuit_mixed")
+
+
+def _fallback_circuit(question_type):
+    """An exact example for the rare case that no random draw fits the decimals."""
+    from .circuit_diagram import Circuit
+
+    if question_type == "circuit_parallel":
+        circuit = Circuit(
+            branches=((_resistor("R₁", 20),), (_resistor("R₂", 20),)),
+            source="U = 12 V",
+        )
+        text = (
+            "Die Schaltung zeigt 2 Widerstände parallel geschaltet. "
+            "Berechne den Gesamtwiderstand Rges in Ω."
+        )
+        question = _circuit_question(
+            text, "Für die Parallelschaltung gilt 1/Rges = 1/R₁ + 1/R₂.",
+            "R", Fraction(10), 2, circuit,
+        )
+        return question, {"total": Fraction(10), "voltage": Fraction(12), "current": Fraction(6, 5), "values": [Fraction(20), Fraction(20)]}
+
+    if question_type == "circuit_mixed":
+        circuit = Circuit(
+            prefix=(_resistor("R₁", 20),),
+            branches=((_resistor("R₂", 60),), (_resistor("R₃", 30), _resistor("R₄", 10))),
+            source="U = 24 V",
+        )
+        text = (
+            "Die Schaltung zeigt einen Widerstand in Reihe zu einer Parallelgruppe. "
+            "Berechne den Gesamtwiderstand Rges in Ω."
+        )
+        question = _circuit_question(
+            text,
+            "Berechne zuerst den Ersatzwiderstand der Parallelgruppe, dann Rges = R₁ + Rp.",
+            "R", Fraction(44), 3, circuit,
+        )
+        return question, {"total": Fraction(44), "voltage": Fraction(24), "current": Fraction(6, 11), "replacement": Fraction(24), "across": Fraction(144, 11), "values": [Fraction(20), Fraction(60), Fraction(30), Fraction(10)]}
+
+    circuit = Circuit(
+        prefix=(_resistor("R₁", 10), _resistor("R₂", 20), _resistor("R₃", 30)),
+        source="U = 12 V",
+    )
+    text = (
+        "Die Schaltung zeigt 3 Widerstände in Reihe geschaltet. "
+        "Berechne den Gesamtwiderstand Rges in Ω."
+    )
+    question = _circuit_question(
+        text, "In der Reihenschaltung addieren sich die Widerstände: Rges = R₁ + R₂ + …",
+        "R", Fraction(60), 2, circuit,
+    )
+    return question, {"total": Fraction(60), "voltage": Fraction(12), "current": Fraction(1, 5), "values": [Fraction(10), Fraction(20), Fraction(30)]}
+
+
+def _circuit_question_for(question_type, rng):
+    if question_type == "circuit_series":
+        return _series_circuit(rng)[0]
+    if question_type == "circuit_parallel":
+        return _parallel_circuit(rng)[0]
+    return _mixed_circuit(rng)[0]
+
+
 def table_data(headers, answer_rows, template_rows=None):
     """Store a table schema in the existing text fields without a DB migration."""
     answer = {"headers": headers, "rows": answer_rows}
@@ -501,6 +788,9 @@ class MathQuestionGenerator:
 
         if question_type in ELECTRO_TYPES:
             return _electro_question_for(question_type, random)
+
+        if question_type in CIRCUIT_TYPES:
+            return _circuit_question_for(question_type, random)
 
         if question_type not in {"binary_add", "binary_subtract"}:
             raise ValueError(f"Unknown math question type: {question_type}")
