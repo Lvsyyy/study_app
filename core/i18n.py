@@ -130,6 +130,22 @@ GERMAN = {
     "Hexadecimal → Decimal": "Hexadezimal → Dezimal",
     "Binary addition": "Binäre Addition",
     "Binary subtraction": "Binäre Subtraktion",
+    # CS_P electrical calculations
+    "Elektrotechnik": "Elektrotechnik",
+    "Berechnungen": "Berechnungen",
+    "Ohm's law · U, R, I": "Ohmsches Gesetz · U, R, I",
+    "Power · P, U, I": "Leistung · P, U, I",
+    "Power & resistance · P, U, I, R": "Leistung & Widerstand · P, U, I, R",
+    "Series circuit · schematic": "Reihenschaltung · Schaltbild",
+    "Parallel circuit · schematic": "Parallelschaltung · Schaltbild",
+    "Mixed circuit · schematic": "Mischschaltung · Schaltbild",
+    "Calculate voltages, currents, resistances and circuits.": (
+        "Berechne Spannungen, Ströme, Widerstände und Schaltungen."
+    ),
+    "All calculation types in random order": (
+        "Alle Rechenarten in zufälliger Reihenfolge"
+    ),
+    "Start electrical practice": "Berechnungen starten",
     # Flowchart block kinds (DIN 66001 wording in German)
     "Start/End": "Start/Ende",
     "Process": "Operation",

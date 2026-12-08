@@ -28,6 +28,9 @@ MATH_QUESTION_TYPES = [
 ] + [
     ("binary_add", "Binary addition"),
     ("binary_subtract", "Binary subtraction"),
+]
+# The electrical calculations belong to the CS_P subject, not to Math.
+ELECTRO_QUESTION_TYPES = [
     ("electro_ohms_law", "Ohm's law · U, R, I"),
     ("electro_power_law", "Power · P, U, I"),
     ("electro_power_resistance", "Power & resistance · P, U, I, R"),
@@ -35,6 +38,9 @@ MATH_QUESTION_TYPES = [
     ("circuit_parallel", "Parallel circuit · schematic"),
     ("circuit_mixed", "Mixed circuit · schematic"),
 ]
+ELECTRO_MIX = "electro_mix"
+ELECTRO_SUBJECT = "CS_P"
+ELECTRO_TOPIC = "Elektrotechnik"
 
 
 def base_string(number, base):
@@ -163,8 +169,8 @@ def _electro_question(target, value, text, hint, difficulty):
     unit, long_unit = ELECTRO_UNITS[target]
     number = _number(value)
     return {
-        "subject_name": "Math",
-        "topic_name": "Elektrotechnik",
+        "subject_name": ELECTRO_SUBJECT,
+        "topic_name": ELECTRO_TOPIC,
         "question_text": text,
         "answer": number,
         "alt_answers": _alternatives(number, unit, long_unit, value),
@@ -325,8 +331,8 @@ def _circuit_question(text, hint, unit_key, value, difficulty, circuit):
     unit, long_unit = ELECTRO_UNITS[unit_key]
     number = _number(value)
     return {
-        "subject_name": "Math",
-        "topic_name": "Elektrotechnik",
+        "subject_name": ELECTRO_SUBJECT,
+        "topic_name": ELECTRO_TOPIC,
         "question_text": text,
         "answer": number,
         "alt_answers": _alternatives(number, unit, long_unit, value),
@@ -762,9 +768,10 @@ class MathQuestionGenerator:
         return self.questions.add_question(**question)
 
     def _generate(self, question_type="mix"):
-        available_types = [key for key, _label in MATH_QUESTION_TYPES]
         if question_type == "mix":
-            question_type = random.choice(available_types)
+            question_type = random.choice([key for key, _label in MATH_QUESTION_TYPES])
+        elif question_type == ELECTRO_MIX:
+            question_type = random.choice([key for key, _label in ELECTRO_QUESTION_TYPES])
 
         if question_type.startswith("convert_"):
             _, source, target = question_type.split("_")
