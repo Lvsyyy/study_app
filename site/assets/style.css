@@ -451,6 +451,103 @@ body.rail-collapsed .rail-strip {
   white-space: nowrap;
 }
 
+/* Word list: a table with a notes column and two exclusive hide buttons */
+
+.vocab {
+  margin-top: 6px;
+}
+
+.vocab-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vocab-btn {
+  padding: 6px 11px;
+  border: 1px solid var(--surface1);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--subtext0);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.vocab-btn:hover {
+  border-color: var(--mauve);
+  color: var(--text);
+}
+
+.vocab-btn.active {
+  border-color: var(--mauve);
+  background: var(--surface0);
+  color: var(--text);
+}
+
+.vocab-scroll {
+  overflow-x: auto;
+}
+
+.vocab-table {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.vocab-table th {
+  padding: 0 10px 7px;
+  border-bottom: 1px solid var(--line);
+  color: var(--overlay1);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.vocab-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--subtext1);
+  vertical-align: top;
+}
+
+.vocab-table tr:last-child td {
+  border-bottom: none;
+}
+
+.vocab-table td.cell-en {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.vocab-note {
+  min-width: 120px;
+  border-radius: 4px;
+  outline: none;
+}
+
+.vocab-note:focus {
+  background: var(--surface0);
+  box-shadow: inset 0 0 0 1px var(--surface1);
+}
+
+/* The hidden side keeps its row height, so the table never jumps. */
+.vocab-table.hide-en td.cell-en,
+.vocab-table.hide-de td.cell-de {
+  background: var(--surface0);
+  border-radius: 4px;
+}
+
+.vocab-table.hide-en td.cell-en .cell-text,
+.vocab-table.hide-de td.cell-de .cell-text {
+  visibility: hidden;
+}
+
 /* Tutor prompts: two copy buttons beside the counter */
 
 .doc-actions {

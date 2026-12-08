@@ -7,6 +7,7 @@ of a hand-maintained copy.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,8 +19,23 @@ from core.practice_batches import exam_covers  # noqa: E402
 from core.tutor_prompt import EXAM_TEMPLATE, TUTOR_TEMPLATE  # noqa: E402
 from database.database import Database  # noqa: E402
 from database.info_repository import InfoRepository  # noqa: E402
+from database.vocab_repository import VocabRepository  # noqa: E402
 
 OUTPUT = ROOT / "site" / "data" / "info.json"
+
+# A word-list section is headed after the book page it came from, so its table
+# can be filled from the stored pairs instead of parsing the bullet text.
+PAGE_HEADING = re.compile(r"^Buchseite (\d+)$")
+
+
+def vocab_by_section(infos) -> dict[tuple[str, int], list[dict]]:
+    entries: dict[tuple[str, int], list[dict]] = {}
+    for row in VocabRepository(infos.db).entries():
+        key = (row["unit"], row["book_page"])
+        entries.setdefault(key, []).append(
+            {"english": row["english"], "german": row["german"]}
+        )
+    return entries
 
 
 def build() -> dict:
@@ -28,6 +44,7 @@ def build() -> dict:
         infos = InfoRepository(db)
         subjects = [dict(row) for row in infos.list_subjects()]
         sections = [dict(row) for row in infos.all_sections()]
+        vocab = vocab_by_section(infos)
     finally:
         db.close()
 
@@ -36,15 +53,19 @@ def build() -> dict:
         bucket = topics.setdefault(row["subject"], [])
         if not bucket or bucket[-1]["name"] != row["topic"]:
             bucket.append({"name": row["topic"], "sections": []})
-        bucket[-1]["sections"].append(
-            {
-                "heading": row["heading"],
-                "body": row["body"],
-                "exam": exam_covers(
-                    row["subject"], row["topic"], row["heading"]
-                ),
-            }
-        )
+        section = {
+            "heading": row["heading"],
+            "body": row["body"],
+            "exam": exam_covers(
+                row["subject"], row["topic"], row["heading"]
+            ),
+        }
+        page = PAGE_HEADING.match(row["heading"])
+        if page:
+            words = vocab.get((row["topic"], int(page.group(1))))
+            if words:
+                section["vocab"] = words
+        bucket[-1]["sections"].append(section)
 
     return {
         # The website offers the same two prompts as the app. Only the templates

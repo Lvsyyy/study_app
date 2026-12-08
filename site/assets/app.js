@@ -9,6 +9,7 @@
 
 const OFFSET = 76;
 const RAIL_KEY = "studyapp.info.railCollapsed";
+const NOTES_KEY = "studyapp.vocab.notes";
 const BULLET = /^[•\-*]\s+/;
 const NUMBERED = /^\d+[.)]\s+/;
 const DEFINITION = /^(.{2,48}?)\s=\s(.+)$/;
@@ -348,6 +349,106 @@ function bodyNodes(text) {
   return fragment;
 }
 
+// -- word list ---------------------------------------------------------------
+// A word-list section arrives as pairs, so the site shows a table with a notes
+// column instead of the bullet list the app renders. The two hide buttons are
+// exclusive: blanking one side always shows the other.
+
+function notesRead() {
+  try {
+    return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function notesWrite(key, value) {
+  const store = notesRead();
+  if (value) store[key] = value;
+  else delete store[key];
+  try {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(store));
+  } catch {
+    /* Storage can be full or blocked; the note still shows for this visit. */
+  }
+}
+
+function noteKey(subject, topic, heading, english) {
+  return [subject, topic, heading, english].join("|");
+}
+
+function vocabCell(text, className) {
+  const cell = el("td", className);
+  cell.append(el("span", "cell-text", text));
+  return cell;
+}
+
+function vocabTable(subject, topic, section) {
+  const store = notesRead();
+  const table = el("table", "vocab-table");
+
+  const headRow = el("tr");
+  for (const [label, width] of [["English", 38], ["German", 42], ["Notes", 20]]) {
+    const cell = el("th", null, label);
+    cell.style.width = width + "%";
+    headRow.append(cell);
+  }
+  const head = el("thead");
+  head.append(headRow);
+  table.append(head);
+
+  const body = el("tbody");
+  for (const word of section.vocab) {
+    const row = el("tr");
+    row.append(
+      vocabCell(word.english, "cell-en"),
+      vocabCell(word.german, "cell-de"),
+    );
+    const note = el("td", "vocab-note");
+    note.contentEditable = "true";
+    note.spellcheck = false;
+    note.setAttribute("aria-label", "Note for " + word.english);
+    const key = noteKey(subject, topic, section.heading, word.english);
+    note.textContent = store[key] || "";
+    note.addEventListener("input", () => notesWrite(key, note.textContent));
+    row.append(note);
+    body.append(row);
+  }
+  table.append(body);
+
+  const hideEn = el("button", "vocab-btn", "Hide English");
+  const hideDe = el("button", "vocab-btn", "Hide German");
+  hideEn.type = "button";
+  hideDe.type = "button";
+
+  const apply = (mode) => {
+    table.classList.toggle("hide-en", mode === "en");
+    table.classList.toggle("hide-de", mode === "de");
+    for (const [button, active] of [
+      [hideEn, mode === "en"],
+      [hideDe, mode === "de"],
+    ]) {
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+  };
+
+  hideEn.addEventListener("click", () =>
+    apply(table.classList.contains("hide-en") ? "" : "en"),
+  );
+  hideDe.addEventListener("click", () =>
+    apply(table.classList.contains("hide-de") ? "" : "de"),
+  );
+
+  const tools = el("div", "vocab-tools");
+  tools.append(hideEn, hideDe);
+  const scroller = el("div", "vocab-scroll");
+  scroller.append(table);
+  const wrap = el("div", "vocab");
+  wrap.append(tools, scroller);
+  return wrap;
+}
+
 function sectionBlock(subject, topic, number, section) {
   const block = el("section", "section");
   block.id = `sec-${number}`;
@@ -357,7 +458,10 @@ function sectionBlock(subject, topic, number, section) {
   gutter.append(el("span", "sec-no", pad(number)));
 
   const content = el("div", "section-content");
-  content.append(el("h3", "entry", section.heading), bodyNodes(section.body));
+  content.append(el("h3", "entry", section.heading));
+  content.append(
+    section.vocab ? vocabTable(subject, topic, section) : bodyNodes(section.body),
+  );
 
   block.append(gutter, content);
   state.spy.push({
