@@ -1,14 +1,21 @@
-"""Stores the word list and turns it into translation cards.
+"""Stores the word list and turns it into practice items.
 
-A card is one headword with its direction fixed, so the practice page never has
-to know where a word came from. Answer matching lives here too: a card is
-correct when the learner types any of the stored glosses, which is what the
-comma-separated translations in the book already are.
+A word is asked as one typed-recall activity, so the statement practice page
+runs it unchanged: the same header, hint ladder, counter, solution panel and
+resume pill as every other subject. Only the format differs, because a
+translation has no options to choose from.
+
+Answer matching lives here too: an item is correct when the learner types any
+of the stored glosses, which is what the comma-separated translations in the
+book already are.
 """
 from __future__ import annotations
 
 import random
 import re
+
+from core.i18n import tr
+from core.question_engine import KIND_TYPED_RECALL, Activity, Unit
 
 from .vocab_bank import VOCAB_UNITS
 
@@ -115,7 +122,8 @@ class VocabRepository:
 
     def entries(self, unit=None):
         params: list = [SUBJECT]
-        sql = """SELECT v.unit AS unit,
+        sql = """SELECT v.id AS id,
+                        v.unit AS unit,
                         v.book_page AS book_page,
                         v.english AS english,
                         v.german AS german
@@ -129,19 +137,98 @@ class VocabRepository:
         return self.db.fetch_all(sql, tuple(params))
 
     def build_round(self, unit=None, rng=None):
-        """A shuffled round with the direction decided per card."""
+        """A shuffled round of typed items, one direction per word."""
         rng = rng or random.Random()
         rows = [dict(row) for row in self.entries(unit)]
         rng.shuffle(rows)
-        cards = []
+        activities = []
         for row in rows:
-            cards.append(
-                {
-                    "unit": row["unit"],
-                    "page": row["book_page"],
-                    "english": row["english"],
-                    "german": row["german"],
-                    "direction": TO_GERMAN if rng.random() < 0.5 else TO_ENGLISH,
-                }
+            to_german = rng.random() < 0.5
+            side = row["german"] if to_german else row["english"]
+            asked = row["english"] if to_german else glosses(row["german"])[0]
+            forms = _answer_parts(side)
+            answer = forms[0] if forms else str(side)
+            activities.append(
+                Activity(
+                    kind=KIND_TYPED_RECALL,
+                    prompt=(
+                        tr("Translate into German")
+                        if to_german
+                        else tr("Translate into English")
+                    ),
+                    body=asked,
+                    payload={"sentence": "", "answer": answer, "accepted": []},
+                    unit=Unit(id=row["id"], name=row["english"]),
+                    answer=answer,
+                    accepted=tuple(forms[1:]),
+                    hints=_hints(answer),
+                    checker=lambda typed, value=side: accepts(value, typed),
+                )
             )
-        return cards
+        return activities
+
+
+def _answer_parts(value):
+    """The readable forms of one side, the main one first.
+
+    The book writes alternatives with commas, optional parts in brackets and
+either/or with a slash. The list is only for display — the solution panel
+and the accepted answers — because the comparison itself lives in `accepts`.
+    """
+    parts: list[str] = []
+
+    def add(form):
+        form = " ".join(str(form or "").split())
+        if form and form not in parts:
+            parts.append(form)
+
+    for gloss in glosses(value) or (str(value or ""),):
+        # The book's notation folds away: "CEO (Chief Executive Officer)" is
+        # asked and solved as "CEO", and "to employ sb" as "to employ".
+        add(_PLACEHOLDERS.sub(" ", _BRACKETS.sub(" ", gloss)))
+        add(gloss)
+        for content in _BRACKET_CONTENT.findall(gloss):
+            add(content)
+    return parts
+
+
+def _hints(answer):
+    """Two hints that describe the answer without ever spelling it out."""
+    terms = [part for part in str(answer).split() if part]
+    first = terms[0][0] if terms else "?"
+    return (
+        tr(
+            "The answer has {count} word(s) and starts with “{letter}”.",
+            count=len(terms),
+            letter=first,
+        ),
+        tr("The answer is {count} character(s) long.", count=len(answer.strip())),
+    )
+
+
+class VocabPractice:
+    """The word list behind the statement practice page.
+
+    The page asks this object for a round and reports every first attempt back
+to it, exactly as it does with the statement repository. A word is not a
+unit, so it is never starred and leaves no attempt row: the round only feeds
+the session counters, like every other practice round.
+    """
+
+    # A word has no unit row, so the page hides its save button.
+    saves_units = False
+
+    def __init__(self, repository):
+        self.repository = repository
+
+    def build_round(self, unit=None, rng=None):
+        return self.repository.build_round(unit, rng)
+
+    def record(self, unit_id, statement_id, user_answer, is_correct, time_taken=None):
+        return None
+
+    def is_unit_saved(self, unit_id):
+        return False
+
+    def set_saved_unit(self, unit_id, saved=True):
+        return None

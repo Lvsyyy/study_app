@@ -25,7 +25,7 @@ from database.question_repository import QuestionRepository
 from database.session_repository import SessionRepository
 from database.statement_repository import StatementRepository
 from database.statistics_repository import StatisticsRepository
-from database.vocab_repository import VocabRepository
+from database.vocab_repository import VocabPractice, VocabRepository
 from ui.dashboard import Dashboard
 from ui.info_page import InfoPage
 from ui.math_menu_page import MathMenuPage
@@ -38,7 +38,6 @@ from ui.statistics_page import StatisticsPage
 from ui.subject_menu_page import SubjectMenuPage
 from ui.subjects_page import SubjectsPage
 from ui.subnetting_page import SubnettingPage
-from ui.vocab_page import VocabPage
 
 class MainWindow(QMainWindow):
     theme_changed = Signal(str)
@@ -53,6 +52,7 @@ class MainWindow(QMainWindow):
         self.question_repository = QuestionRepository(self.db)
         self.statement_repository = StatementRepository(self.db)
         self.vocab_repository = VocabRepository(self.db)
+        self.vocab_practice = VocabPractice(self.vocab_repository)
         self.math_question_generator = MathQuestionGenerator(self.question_repository)
         self.attempt_repository = AttemptRepository(self.db)
         self.statistics_repository = StatisticsRepository(self.db)
@@ -112,7 +112,6 @@ class MainWindow(QMainWindow):
             self.question_repository, self.attempt_repository
         )
         self.statement_page = StatementPage(self.statement_repository)
-        self.vocab_page = VocabPage(self.vocab_repository)
         self.math_menu_page = MathMenuPage()
         self.subject_menu_page = SubjectMenuPage()
         self.subnetting_page = SubnettingPage()
@@ -124,7 +123,6 @@ class MainWindow(QMainWindow):
             "Saved": self.saved_page,
             "Question": self.question_page,
             "StatementPractice": self.statement_page,
-            "Vocabulary": self.vocab_page,
             "MathMenu": self.math_menu_page,
             "SubjectMenu": self.subject_menu_page,
             "Subnetting": self.subnetting_page,
@@ -146,13 +144,10 @@ class MainWindow(QMainWindow):
         self.saved_page.question_practice_requested.connect(self.practice_saved_questions)
         self.question_page.back_requested.connect(lambda: self.show_page(self._return_page))
         self.statement_page.back_requested.connect(lambda: self.show_page(self._return_page))
-        self.vocab_page.back_requested.connect(lambda: self.show_page(self._return_page))
         self.question_page.answered.connect(lambda _correct: self.session.record_question())
         self.statement_page.answered.connect(lambda _correct: self.session.record_question())
-        self.vocab_page.answered.connect(lambda _correct: self.session.record_question())
         self.question_page.state_changed.connect(self._update_continue)
         self.statement_page.state_changed.connect(self._update_continue)
-        self.vocab_page.state_changed.connect(self._update_continue)
         self.theme_changed.connect(self.dashboard.apply_theme)
         self.theme_changed.connect(self.question_page.apply_theme)
         self.theme_changed.connect(self.statement_page.apply_theme)
@@ -280,16 +275,23 @@ class MainWindow(QMainWindow):
         return self.vocab_repository.units() if subject == "English" else ()
 
     def start_vocab_practice(self, subject, unit=""):
-        cards = self.vocab_repository.build_round(unit or None)
-        if not cards:
+        """Run the word list on the page every other subject practises on.
+
+        A word becomes a typed-recall item, so the round has the same header,
+        hint ladder, counter and resume pill; only the format differs.
+        """
+
+        def rebuild():
+            return self.vocab_practice.build_round(unit or None)
+
+        activities = rebuild()
+        if not activities:
             return
         heading = f"{subject} · {unit}" if unit else f"{subject} · {tr('Vocabulary')}"
-        self.vocab_page.set_round(
-            heading,
-            cards,
-            rebuild=lambda: self.vocab_repository.build_round(unit or None),
+        self.statement_page.set_round(
+            heading, activities, rebuild=rebuild, source=self.vocab_practice
         )
-        self._enter_practice(subject, page=self.vocab_page)
+        self._enter_practice(subject, page=self.statement_page)
 
     @staticmethod
     def _exam_subject_code(exam):
@@ -328,7 +330,7 @@ class MainWindow(QMainWindow):
         self.sidebar.set_active(subject)
         # Only statement rounds and question queues can be resumed; other
         # exercises (subnetting) hold no comparable position.
-        if target in (self.statement_page, self.question_page, self.vocab_page):
+        if target in (self.statement_page, self.question_page):
             self._practice_page = target
             self._practice_subject = subject
         else:

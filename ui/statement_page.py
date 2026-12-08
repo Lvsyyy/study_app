@@ -95,6 +95,9 @@ class StatementPage(QWidget):
     def __init__(self, statement_repository):
         super().__init__()
         self.repository = statement_repository
+        # A round may come from another repository (the word list), which then
+        # also receives the attempts. Statement rounds keep the default.
+        self.source = statement_repository
         self.heading = "Practice"
         self.queue: list[Activity] = []
         self.index = 0
@@ -217,9 +220,10 @@ class StatementPage(QWidget):
 
     # -- rounds -------------------------------------------------------------
 
-    def set_round(self, heading, activities, rebuild=None):
+    def set_round(self, heading, activities, rebuild=None, source=None):
         self.heading = heading
         self._rebuild = rebuild
+        self.source = source or self.repository
         self.subject_label.setText(_safe_heading(heading, activities))
         self.queue = list(activities)
         self.index = 0
@@ -285,7 +289,8 @@ class StatementPage(QWidget):
                 answered=self._round_answered,
             )
         )
-        self._set_saved_button(self.repository.is_unit_saved(activity.unit_id))
+        self._set_saved_button(self.source.is_unit_saved(activity.unit_id))
+        self.save_button.setVisible(getattr(self.source, "saves_units", True))
         self.state_changed.emit()
 
     def _reset_views(self):
@@ -358,13 +363,17 @@ class StatementPage(QWidget):
         if activity is None:
             return False
         if activity.kind == KIND_TYPED_RECALL:
+            if activity.checker is not None:
+                return bool(activity.checker(self.answer.text()))
             return is_correct(self.answer.text(), activity.answer, activity.accepted)
         return self.interactive.is_correct()
 
     def _primary_action(self):
         if self.current is None:
             if self._finished and self._rebuild is not None:
-                self.set_round(self.heading, self._rebuild(), self._rebuild)
+                self.set_round(
+                    self.heading, self._rebuild(), self._rebuild, source=self.source
+                )
             return
         if self._solved:
             self.next_item()
@@ -376,7 +385,7 @@ class StatementPage(QWidget):
             return None
         self._attempted = True
         elapsed = time.monotonic() - self._started
-        self.repository.record(
+        self.source.record(
             self.current.unit_id,
             self.current.statement_id,
             text,
@@ -455,10 +464,10 @@ class StatementPage(QWidget):
             self.hint_button.setEnabled(False)
 
     def toggle_saved(self):
-        if self.current is None:
+        if self.current is None or not getattr(self.source, "saves_units", True):
             return
-        saved = not self.repository.is_unit_saved(self.current.unit_id)
-        self.repository.set_saved_unit(self.current.unit_id, saved)
+        saved = not self.source.is_unit_saved(self.current.unit_id)
+        self.source.set_saved_unit(self.current.unit_id, saved)
         self._set_saved_button(saved)
 
     def _set_saved_button(self, saved):

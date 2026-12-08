@@ -472,19 +472,11 @@ GERMAN = {
     "Translate into German": "Übersetze ins Deutsche",
     "Translate into English": "Übersetze ins Englische",
     "Mixed vocabulary": "Vokabeln gemischt",
-    "Card {number} of {total}": "Karte {number} von {total}",
     "{unit} · {entries} words": "{unit} · {entries} Vokabeln",
     "{entries} word(s), both directions": "{entries} Vokabel(n), beide Richtungen",
     "{words} word(s)  ·  {attempts} attempt(s)": (
         "{words} Vokabel(n)  ·  {attempts} Versuch(e)"
     ),
-    "{correct} of {answered} correct": "{correct} von {answered} richtig",
-    "You answered {answered} card(s): {correct} correct.": (
-        "Du hast {answered} Karte(n) beantwortet: {correct} richtig."
-    ),
-    "Type the translation…": "Übersetzung eingeben…",
-    "Choose English to practise vocabulary.": "Wähle Englisch, um Vokabeln zu üben.",
-    "No vocabulary for {heading} yet.": "Noch keine Vokabeln für {heading}.",
 }
 
 _current = DEFAULT_LANGUAGE

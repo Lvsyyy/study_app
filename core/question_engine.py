@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
 
@@ -217,6 +218,10 @@ class Activity:
     accepted: tuple[str, ...] = ()
     hints: tuple[str, ...] = ()
     support: tuple[str, ...] = field(default=())
+    # Content whose answers need a comparison of its own (the word list folds
+    # brackets, slashes and placeholders away) judges the typed text here. It
+    # is never built from statements; the page calls it instead of `answer`.
+    checker: Callable[[str], bool] | None = None
 
     @property
     def unit_id(self) -> int:
