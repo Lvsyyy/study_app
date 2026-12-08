@@ -25,10 +25,14 @@ const ui = {
   scrim: document.getElementById("scrim"),
   mobileToggle: document.getElementById("mobileToggle"),
   collapseRail: document.getElementById("collapseRail"),
+  docActions: document.getElementById("docActions"),
+  tutorPrompt: document.getElementById("tutorPrompt"),
+  examPrompt: document.getElementById("examPrompt"),
 };
 
 const state = {
   subjects: [],
+  prompts: {},
   subjectByName: new Map(),
   routeKey: null,
   spy: [],
@@ -632,6 +636,101 @@ function updateActive() {
   ui.progress.style.width = `${max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0}%`;
 }
 
+// -- tutor prompts ----------------------------------------------------------
+// The app composes the same two prompts from core/tutor_prompt.py; the site
+// receives those templates with the data and only fills in the subject.
+
+function promptMaterial(subject, examOnly) {
+  const lines = [];
+  for (const topic of subject.topics) {
+    const rows = topic.sections.filter((section) => !examOnly || section.exam);
+    if (!rows.length) continue;
+    if (lines.length) lines.push("");
+    lines.push(`## ${topic.name}`);
+    for (const section of rows) {
+      lines.push("");
+      lines.push(`### ${section.heading}`);
+      lines.push((section.body || "").trim());
+    }
+  }
+  return lines.join("\n").trim();
+}
+
+function promptSubject() {
+  const [subjectName] = parseRoute();
+  if (!subjectName || subjectName === "all") return null;
+  const subject = state.subjectByName.get(subjectName);
+  return subject && subject.topics.length ? subject : null;
+}
+
+function promptText(subject, examOnly) {
+  const template = examOnly ? state.prompts.exam : state.prompts.tutor;
+  if (!subject || !template) return "";
+  const material = promptMaterial(subject, examOnly);
+  if (!material) return "";
+  return template
+    .replace("{subject}", subject.name)
+    .replace("{material}", material);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    /* Older or insecure contexts have no clipboard API; the textarea does. */
+  }
+  const area = el("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  // Browsers disagree on the return value: Chromium copies but reports false
+  // in some contexts, so only a thrown error counts as a failed copy.
+  let failed = false;
+  try {
+    document.execCommand("copy");
+  } catch {
+    failed = true;
+  }
+  area.remove();
+  return !failed;
+}
+
+function flashCopied(button) {
+  if (button.dataset.original) return;
+  button.dataset.original = button.textContent;
+  button.textContent = "✓ Copied";
+  setTimeout(() => {
+    button.textContent = button.dataset.original;
+    delete button.dataset.original;
+  }, 1600);
+}
+
+function updatePromptButtons() {
+  const subject = promptSubject();
+  const exam = subject ? promptMaterial(subject, true) : "";
+  const everything = subject ? promptMaterial(subject, false) : "";
+
+  ui.docActions.hidden = !subject;
+  ui.tutorPrompt.disabled = !everything;
+  ui.examPrompt.disabled = !exam;
+  ui.tutorPrompt.title = everything
+    ? `Copy a tutoring prompt for ${subject.name}`
+    : "No material for this subject yet";
+  ui.examPrompt.title = exam
+    ? `Copy a prompt with only the exam material of ${subject.name}`
+    : "No exam material for this subject yet";
+}
+
+async function copyPrompt(button, examOnly) {
+  const text = promptText(promptSubject(), examOnly);
+  if (!text) return;
+  if (await copyText(text)) flashCopied(button);
+}
+
 // -- routing ----------------------------------------------------------------
 
 function goTo(parts) {
@@ -656,6 +755,7 @@ function prepare(data) {
   state.subjectByName = new Map(
     state.subjects.map((subject) => [subject.name, subject]),
   );
+  state.prompts = data.prompts || {};
 }
 
 function render() {
@@ -699,6 +799,7 @@ function render() {
 
   buildStrip();
   updateNavButtons();
+  updatePromptButtons();
 
   const saved = state.positions.get(routeKey);
   requestAnimationFrame(() => {
@@ -751,6 +852,9 @@ async function boot() {
   });
 
   ui.scrim.addEventListener("click", () => setNav(false));
+
+  ui.tutorPrompt.addEventListener("click", () => copyPrompt(ui.tutorPrompt, false));
+  ui.examPrompt.addEventListener("click", () => copyPrompt(ui.examPrompt, true));
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setNav(false);

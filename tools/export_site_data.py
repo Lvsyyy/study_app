@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.practice_batches import exam_covers  # noqa: E402
+from core.tutor_prompt import EXAM_TEMPLATE, TUTOR_TEMPLATE  # noqa: E402
 from database.database import Database  # noqa: E402
 from database.info_repository import InfoRepository  # noqa: E402
 
@@ -46,6 +47,9 @@ def build() -> dict:
         )
 
     return {
+        # The website offers the same two prompts as the app. Only the templates
+        # ship with the data: the site fills in the subject and its material.
+        "prompts": {"tutor": TUTOR_TEMPLATE, "exam": EXAM_TEMPLATE},
         "subjects": [
             {
                 "name": subject["name"],

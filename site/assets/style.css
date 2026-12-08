@@ -451,6 +451,39 @@ body.rail-collapsed .rail-strip {
   white-space: nowrap;
 }
 
+/* Tutor prompts: two copy buttons beside the counter */
+
+.doc-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 7px;
+  margin-left: 12px;
+}
+
+.prompt-btn {
+  padding: 6px 11px;
+  border: 1px solid var(--surface1);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--subtext0);
+  font-family: inherit;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.prompt-btn:hover:not(:disabled) {
+  border-color: var(--mauve);
+  background: var(--surface0);
+  color: var(--text);
+}
+
+.prompt-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .mobile-toggle {
   display: none;
   width: 30px;
@@ -846,5 +879,17 @@ body.rail-collapsed .rail-strip {
 
   .counter {
     padding-left: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .doc-actions {
+    margin-left: 0;
+    gap: 5px;
+  }
+
+  .prompt-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
   }
 }
