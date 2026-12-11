@@ -372,22 +372,22 @@
             {
               "heading": "Aufgaben des Mainboards",
               "body": "• Verbindet die Hardwarekomponenten miteinander – über Leiterbahnen elektrisch und mechanisch über die Aufnahme der Bauteile.\n• Ermöglicht den Datenaustausch zwischen den Komponenten.\n• Legt den Funktionsumfang des Systems fest.\n• Stellt Firmware und weitere Systemkomponenten bereit, zum Beispiel BIOS und Chipsatz.\n• Übernimmt die Stromversorgung und die Stromverteilung.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Formfaktoren",
               "body": "Der Formfaktor beschreibt:\n• die Größe\n• die Anzahl und Anordnung der Bauteile\n• die Anzahl der Steckplätze, vor allem PCIe und RAM\n• die Position der Verschraubung\n• die Kompatibilität mit anderen Bauteilen, zum Beispiel CPU-Kühler mit RAM\n\nFormfaktoren von Mainboards: BTX, E-ATX, ATX, Micro-ATX, Mini-ITX, Nano-ITX.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Multilayer-PCB",
               "body": "Multilayer bedeutet mehrere Schichten; PCB steht für Printed Circuit Board und damit für Leiterplatte.\n\nGründe für Multilayer:\n• mehr Strom\n• weniger Signalstörungen\n• mehr Verbindungen",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Chipsatzarchitektur",
               "body": "Die klassische Chipsatzarchitektur besteht aus zwei Bausteinen.\n\nNorthbridge:\n• Verbindet Arbeitsspeicher (RAM), Prozessor und Grafikkarte (AGP / PCIe).\n• Hat eine eigene Verbindung zur CPU.\n• Hat eine Verbindung zur Southbridge.\n\nSouthbridge:\n• Verbindet alle anderen Komponenten über den DMI-Bus mit dem Hauptsystem an der Northbridge.\n• Verantwortet USB-Anschlüsse, SATA (Festplatten, SSDs), BIOS / UEFI und die PCI-Steckplätze.\n\nModerne Chipsätze:\n• Bei Intel heißt der verbleibende Chipsatz PCH (Platform Controller Hub).\n• Bei AMD heißt er FCH (Fusion Controller Hub).\n• Die Aufgaben der Northbridge übernimmt heute die CPU.\n• Die Aufgaben der Southbridge übernimmt der Plattform-Chipsatz.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -422,17 +422,17 @@
             {
               "heading": "BIOS",
               "body": "• Das BIOS ist eine Firmware.\n• Es verwaltet und steuert das System.\n• Es legt die Bootreihenfolge fest.\n• Das BIOS-Setup ist beim Systemstart über eine Tastenkombination erreichbar.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "CMOS und CMOS-RAM",
               "body": "• Der CMOS-Speicher benötigt dauerhaft Stromversorgung, um Informationen zu speichern; sonst gehen diese verloren.\n• Das CMOS-RAM speichert Systeminformationen: Bootreihenfolge, Uhrzeit, Energieeinstellung und CPU-Taktraten.\n• Eine Batterie auf dem Mainboard versorgt den Speicher auch ohne Netzstrom.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "UEFI",
               "body": "• UEFI ist der Nachfolger des BIOS.\n• Es bietet eine moderne, grafische Oberfläche.\n• Es verkürzt den Bootvorgang.\n• Es unterstützt mehr Speicher, mehr Partitionen und mehr RAM.\n• Sicherheitsfunktionen, zum Beispiel ein RAM-Test, sind enthalten.\n• Es stellt Standardtreiber für die Netzwerkkarte bereit, sodass deren Grundfunktionen sofort verfügbar sind.\n• Dadurch kann der PC auch über das Netzwerk gebootet werden.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -442,7 +442,7 @@
             {
               "heading": "Elektrostatische Entladung",
               "body": "ESD steht für Electrostatic Discharge, also elektrostatische Entladung.\n• Durch große Potenzialunterschiede entstehen Spannungsüberschläge und infolgedessen Spannungsdurchschläge.\n• Ein Symbol weist auf Bauteile hin, die durch ESD gefährdet sind.\n\nSchutzmaßnahmen:\n• Ohne Verpackung muss immer ein Erdungsarmband getragen werden; es stellt den Potenzialausgleich zwischen Hand (Körper) und Erde her.\n• Die elektronischen Bauteile müssen auf ESD-Matten liegen, die die Bauteile erden.",
-              "exam": true
+              "exam": false
             }
           ]
         }
@@ -457,12 +457,12 @@
             {
               "heading": "Größen und Vorsätze",
               "body": "Vorsätze:\n• M: Mega\n• k: Kilo\n• m: Milli\n• µ: Mikro\n\nElektrische Größen und ihre Einheiten:\n• I: Stromstärke in Ampere (A)\n• U: Spannung in Volt (V)\n• R: Widerstand in Ohm (Ω)\n• P: Leistung in Watt (W)",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Wechselstrom und Gleichstrom",
               "body": "AC:\n• Steht für Alternating current, auf Deutsch Wechselstrom.\n• Beschreibung: Ein stationärer elektrischer Strom, der seine Richtung periodisch ändert.\n• Einsatzgebiete: Energieversorgung, rotierende elektrische Maschinen, Beleuchtung und Steckdose.\n\nDC:\n• Steht für Direct current, auf Deutsch Gleichstrom.\n• Beschreibung: Ein elektrischer Strom, dessen Stromstärke sich zeitlich nicht ändert.\n• Einsatzgebiete: Computer, Audio- und Videogeräte, Netzteile, Gewinn von Metall durch Elektrolyse, Galvanotechnik zum Ablösen von Rost und öffentlicher Verkehr.",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -472,17 +472,17 @@
             {
               "heading": "Der Zusammenhang der Größen",
               "body": "Grundformel des Ohmschen Gesetzes:\n• U = R · I\n• R = U / I\n• I = U / R\n\nBei gleichbleibendem Widerstand steigen Spannung und Stromstärke im gleichen Verhältnis.\nBei gleichbleibender Spannung halbiert ein doppelt so großer Widerstand die Stromstärke.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Leistungsformeln",
               "body": "Aus Spannung und Stromstärke:\n• P = U · I\n• U = P / I\n• I = P / U\n\nAus Spannung und Widerstand:\n• P = U² / R\n• R = U² / P\n• U = √(P · R)\n\nAus Stromstärke und Widerstand:\n• P = I² · R\n• R = P / I²\n• I = √(P / R)\n\nDas Quadrat der Spannung wird durch den Widerstand geteilt; mit dem Widerstand multipliziert ist die Formel falsch.",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Formelübersicht",
               "body": "Gesucht ist die Spannung:\n• U = R · I\n• U = P / I\n• U = √(P · R)\n\nGesucht ist die Stromstärke:\n• I = U / R\n• I = P / U\n• I = √(P / R)\n\nGesucht ist der Widerstand:\n• R = U / I\n• R = U² / P\n• R = P / I²\n\nGesucht ist die Leistung:\n• P = U · I\n• P = U² / R\n• P = I² · R",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -492,12 +492,12 @@
             {
               "heading": "Grundgatter",
               "body": "Die Grundgatter der Digitaltechnik sind:\n• NOT\n• AND\n• OR\n• NAND\n• NOR",
-              "exam": false
+              "exam": true
             },
             {
               "heading": "Wahrheitstabellen",
               "body": "NOT:\n• 0 wird zu 1\n• 1 wird zu 0\n\nAND:\n• Der Ausgang ist nur bei 1 und 1 eine Eins.\n• Sobald ein Eingang eine Null führt, ist der Ausgang Null.\n\nOR:\n• Der Ausgang ist eine Eins, sobald ein Eingang eine Eins führt.\n• Nur bei 0 und 0 ist der Ausgang Null.\n\nNAND:\n• Der Ausgang ist nur bei 1 und 1 eine Null.\n• In allen anderen Fällen ist der Ausgang eine Eins.\n\nNOR:\n• Der Ausgang ist nur bei 0 und 0 eine Eins.\n• In allen anderen Fällen ist der Ausgang eine Null.",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -507,7 +507,7 @@
             {
               "heading": "Messgeräte und Anschluss",
               "body": "Strommessung:\n• Das Amperemeter wird in Reihe zum Verbraucher geschaltet.\n• Der Stromkreis wird dafür aufgetrennt und das Messgerät dazwischengesetzt.\n• Ein parallel angeschlossenes Amperemeter verursacht einen Kurzschluss.\n\nSpannungsmessung:\n• Das Voltmeter wird parallel zum Bauteil angeschlossen.\n• Gemessen wird immer der Unterschied zwischen zwei Punkten.\n\nWiderstandsmessung:\n• Gemessen wird am stromlosen, vom Kreis getrennten Bauteil.\n• Alternativ lässt sich der Widerstand aus Spannung und Stromstärke berechnen.\n\nMultimeter und Messbereich:\n• Ein Multimeter vereint Strom-, Spannungs- und Widerstandsmessung.\n• Der Messbereich wird vor der Messung größer als der erwartete Wert eingestellt.\n• Ein zu kleiner Messbereich kann das Gerät beschädigen.",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -517,7 +517,7 @@
             {
               "heading": "Regeln der Reihenschaltung",
               "body": "Stromstärke:\n• Iges = I1 = I2 = I3\n• Die Stromstärke ist an jeder Stelle gleich groß.\n\nSpannung:\n• Uges = U1 + U2 + U3\n• Die Teilspannungen addieren sich zur Gesamtspannung.\n\nErsatzwiderstand:\n• Rges = R1 + R2 + R3\n• Der Gesamtwiderstand ist die Summe der Einzelwiderstände.\n\nEin unterbrochenes Bauteil unterbricht den gesamten Stromkreis.",
-              "exam": false
+              "exam": true
             }
           ]
         },
@@ -527,7 +527,7 @@
             {
               "heading": "Regeln der Parallelschaltung",
               "body": "Stromstärke:\n• Iges = I1 + I2 + I3\n• Die Teilströme addieren sich zum Gesamtstrom.\n\nSpannung:\n• Uges = U1 = U2 = U3\n• Die Spannung ist an allen Zweigen gleich groß.\n\nErsatzwiderstand:\n• 1/Rges = 1/R1 + 1/R2 + 1/R3\n• Der Gesamtwiderstand ist kleiner als der kleinste Einzelwiderstand.\n\nJeder Zweig arbeitet unabhängig von den anderen Zweigen.",
-              "exam": false
+              "exam": true
             }
           ]
         }

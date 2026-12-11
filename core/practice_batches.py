@@ -8,13 +8,9 @@ breaking the exam button.
 from __future__ import annotations
 
 EXAM_BATCHES: dict[str, dict] = {
-    "CS": {
-        "topics": (
-            "Mainboard und Chipsatz",
-            "BIOS, CMOS und UEFI",
-            "ESD-Schutz",
-        ),
-    },
+    # Every topic of CS_P is exam material, so the whole subject is covered
+    # instead of a hand-picked list that goes stale when a topic is added.
+    "CS_P": {"all_topics": True},
     # The English word list is always exam material, and the units are simply
     # replaced with whatever words the next test needs. Naming units here
     # would go stale on every swap, so the whole subject stays highlighted.
