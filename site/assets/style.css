@@ -990,3 +990,139 @@ body.rail-collapsed .rail-strip {
     font-size: 10.5px;
   }
 }
+
+/* -- marks on the information page ---------------------------------------- */
+
+.mark {
+  --c: #f38ba8;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  box-shadow: inset 0 -2px 0 0 color-mix(in srgb, var(--c) 78%, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.mark:hover {
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.mark-bar {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--surface1);
+  border-radius: 999px;
+  background: var(--surface0);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mark-bar[hidden] {
+  display: none;
+}
+
+.mark-dot {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c, var(--surface2));
+  cursor: pointer;
+}
+
+.mark-dot:hover {
+  filter: brightness(1.12);
+}
+
+.mark-dot.on {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.mark-bubble {
+  position: fixed;
+  z-index: 70;
+  width: min(300px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--surface1);
+  border-radius: 12px;
+  background: var(--mantle);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.mark-bubble[hidden] {
+  display: none;
+}
+
+.mark-quote {
+  margin-bottom: 8px;
+  overflow: hidden;
+  max-height: 3.4em;
+  color: var(--overlay1);
+  font-size: 11.5px;
+}
+
+.mark-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.mark-label {
+  color: var(--overlay1);
+  font-size: 10.5px;
+}
+
+.mark-bubble textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 7px 8px;
+  border: 1px solid var(--surface1);
+  border-radius: 8px;
+  background: var(--crust);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.mark-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mark-row button {
+  padding: 5px 9px;
+  border: 1px solid var(--surface1);
+  border-radius: 8px;
+  background: var(--surface0);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.mark-row button.primary {
+  border-color: var(--mauve);
+  background: var(--mauve);
+  color: var(--crust);
+  font-weight: 700;
+}
+
+.mark-note {
+  --c: #f38ba8;
+  display: flex;
+  gap: 8px;
+  margin: 3px 0 5px;
+  padding-left: 19px;
+  color: var(--subtext0);
+  opacity: 0.75;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.mark-note .nb {
+  color: var(--c);
+}

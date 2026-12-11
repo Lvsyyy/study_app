@@ -15,6 +15,13 @@ const NUMBERED = /^\d+[.)]\s+/;
 const DEFINITION = /^(.{2,48}?)\s=\s(.+)$/;
 const SEQUENCE =
   /(?<![\w-])(zuerst|zunächst|anschließend|danach|schließlich|zum schluss|als nächstes|erste|zweite|dritte|vierte|fünfte)(?![\w-])/i;
+const MARKS_KEY = "studyapp.marks.v1";
+const MARKS_BLOCK = "p.row-text, .def .term, .def .value";
+const MARK_GROUPS = {
+  w: { label: "Wichtig", color: "#f38ba8" },
+  f: { label: "Frage", color: "#f9e2af" },
+  m: { label: "Merken", color: "#a6e3a1" },
+};
 
 const ui = {
   toc: document.getElementById("toc"),
@@ -449,9 +456,392 @@ function vocabTable(subject, topic, section) {
   return wrap;
 }
 
+// -- marks ------------------------------------------------------------------
+// A mark is a colored piece of a text block with an optional note. Blocks are
+// identified by subject, topic, heading and their position in the section, so
+// a mark survives a reload and shows on both the topic and the All topics page.
+
+let markData = loadMarks();
+let markPending = null;
+let markBar = null;
+let markBubble = null;
+let markSpans = new Map();
+let markHosts = new Map();
+
+function loadMarks() {
+  try {
+    const value = JSON.parse(localStorage.getItem(MARKS_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMarks() {
+  try {
+    localStorage.setItem(MARKS_KEY, JSON.stringify(markData));
+  } catch {
+    /* Storage can be blocked; the mark still shows for this visit. */
+  }
+}
+
+function markGroup(id) {
+  return MARK_GROUPS[id] || MARK_GROUPS.w;
+}
+
+function markUid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function createMarkUI() {
+  if (markBar) return;
+
+  markBar = el("div", "mark-bar");
+  markBar.hidden = true;
+  markBar.setAttribute("role", "toolbar");
+  markBar.setAttribute("aria-label", "Mark color");
+  markBar.addEventListener("mousedown", (event) => event.preventDefault());
+  for (const [id, group] of Object.entries(MARK_GROUPS)) {
+    const button = el("button", "mark-dot");
+    button.type = "button";
+    button.style.setProperty("--c", group.color);
+    button.title = group.label;
+    button.setAttribute("aria-label", group.label);
+    button.addEventListener("click", () => applyMarkGroup(id));
+    markBar.append(button);
+  }
+
+  markBubble = el("div", "mark-bubble");
+  markBubble.hidden = true;
+  markBubble.setAttribute("role", "dialog");
+  markBubble.setAttribute("aria-label", "Marked text");
+
+  document.body.append(markBar, markBubble);
+  wireMarkEvents();
+}
+
+function wireMarkEvents() {
+  document.addEventListener("mouseup", () => setTimeout(pickMarkSelection, 10));
+  document.addEventListener("selectionchange", () => {
+    if (!markBar || markBar.hidden) return;
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) hideMarkBar();
+  });
+  document.addEventListener("mousedown", (event) => {
+    const target = event.target;
+    if (markBar && !markBar.hidden && !markBar.contains(target)) hideMarkBar();
+    if (!markBubble || markBubble.hidden) return;
+    if (markBubble.contains(target)) return;
+    if (target.closest(".mark")) return;
+    closeMarkBubble();
+  });
+}
+
+function renderMarks() {
+  markSpans = new Map();
+  markHosts = new Map();
+  const blocks = [];
+
+  for (const section of ui.document.querySelectorAll("section.section")) {
+    const base = [
+      section.dataset.subject,
+      section.dataset.topic,
+      section.dataset.heading,
+    ].join("\u0000");
+    section.querySelectorAll(MARKS_BLOCK).forEach((block, index) => {
+      block.dataset.markKey = base + "\u0000" + index;
+      block.dataset.markText = block.textContent;
+      blocks.push(block);
+    });
+  }
+
+  const byKey = new Map();
+  for (const mark of markData) {
+    if (!byKey.has(mark.block)) byKey.set(mark.block, []);
+    byKey.get(mark.block).push(mark);
+  }
+
+  for (const block of blocks) {
+    const list = byKey.get(block.dataset.markKey);
+    block.textContent = block.dataset.markText;
+    if (!list || !list.length) continue;
+    paintMarks(block, list);
+  }
+
+  renderMarkNotes();
+}
+
+function paintMarks(block, list) {
+  const text = block.dataset.markText;
+  const nodes = [];
+  let position = 0;
+
+  for (const mark of list.slice().sort((a, b) => a.start - b.start)) {
+    let start = clamp(mark.start, 0, text.length);
+    let end = clamp(mark.end, 0, text.length);
+    if (end <= start || text.slice(start, end) !== mark.text) {
+      const found = mark.text ? text.indexOf(mark.text) : -1;
+      if (found < 0) continue;
+      start = found;
+      end = found + mark.text.length;
+    }
+    if (start < position) continue;
+    if (start > position) {
+      nodes.push(document.createTextNode(text.slice(position, start)));
+    }
+    const span = el("span", "mark", text.slice(start, end));
+    span.style.setProperty("--c", markGroup(mark.group).color);
+    span.dataset.markId = mark.id;
+    span.setAttribute("role", "button");
+    span.tabIndex = 0;
+    span.addEventListener("click", () => openMarkBubble(mark.id));
+    span.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openMarkBubble(mark.id);
+      }
+    });
+    nodes.push(span);
+    markSpans.set(mark.id, span);
+    markHosts.set(mark.id, block.closest(".bullet, .step, .def") || block);
+    position = end;
+  }
+
+  if (position < text.length) {
+    nodes.push(document.createTextNode(text.slice(position)));
+  }
+  block.replaceChildren(...nodes);
+}
+
+function renderMarkNotes() {
+  ui.document.querySelectorAll(".mark-note").forEach((node) => node.remove());
+  const placed = new Map();
+
+  for (const mark of markData) {
+    const note = (mark.note || "").trim();
+    if (!note) continue;
+    const host = markHosts.get(mark.id);
+    if (!host) continue;
+    const line = el("div", "mark-note");
+    line.style.setProperty("--c", markGroup(mark.group).color);
+    line.append(el("span", "nb", "•"), el("span", "nb-text", note));
+    const previous = placed.get(host);
+    if (previous) previous.after(line);
+    else host.after(line);
+    placed.set(host, line);
+  }
+}
+
+function markOffsetIn(block, node, offset) {
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let total = 0;
+  while (walker.nextNode()) {
+    if (walker.currentNode === node) return total + offset;
+    total += walker.currentNode.textContent.length;
+  }
+  return node === block ? offset : null;
+}
+
+function markSegments(range) {
+  const out = [];
+  for (const block of ui.document.querySelectorAll("[data-mark-key]")) {
+    if (!range.intersectsNode(block)) continue;
+    const length = block.dataset.markText.length;
+    let start = 0;
+    let end = length;
+    if (block.contains(range.startContainer)) {
+      start = markOffsetIn(block, range.startContainer, range.startOffset);
+    }
+    if (block.contains(range.endContainer)) {
+      end = markOffsetIn(block, range.endContainer, range.endOffset);
+    }
+    if (start === null || end === null || end <= start) continue;
+    const text = block.dataset.markText.slice(start, end);
+    if (!text.trim()) continue;
+    out.push({ block: block.dataset.markKey, start, end, text });
+  }
+  return out;
+}
+
+function pickMarkSelection() {
+  if (!markBar) return;
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || !selection.rangeCount) {
+    hideMarkBar();
+    return;
+  }
+  const range = selection.getRangeAt(0);
+  if (!ui.document.contains(range.commonAncestorContainer)) {
+    hideMarkBar();
+    return;
+  }
+  const found = markSegments(range);
+  if (!found.length) {
+    hideMarkBar();
+    return;
+  }
+
+  markPending = found;
+  markBar.hidden = false;
+  const rect = range.getBoundingClientRect();
+  const width = markBar.offsetWidth || 90;
+  const height = markBar.offsetHeight || 26;
+  markBar.style.left = clamp(
+    rect.left + rect.width / 2 - width / 2,
+    8,
+    window.innerWidth - width - 8,
+  ) + "px";
+  markBar.style.top = Math.max(8, rect.top - height - 8) + "px";
+}
+
+function hideMarkBar() {
+  if (!markBar) return;
+  markBar.hidden = true;
+  markPending = null;
+}
+
+function addMarkSegment(segment, group, note, id) {
+  const keep = [];
+  for (const mark of markData) {
+    if (mark.block !== segment.block) {
+      keep.push(mark);
+      continue;
+    }
+    const overlaps = mark.end > segment.start && mark.start < segment.end;
+    if (!overlaps) {
+      keep.push(mark);
+      continue;
+    }
+    if (mark.start < segment.start) {
+      keep.push({
+        ...mark,
+        end: segment.start,
+        text: mark.text.slice(0, segment.start - mark.start),
+      });
+    }
+    if (mark.end > segment.end) {
+      keep.push({
+        ...mark,
+        id: markUid(),
+        start: segment.end,
+        text: mark.text.slice(segment.end - mark.start),
+        note: "",
+      });
+    }
+  }
+  keep.push({
+    id,
+    block: segment.block,
+    start: segment.start,
+    end: segment.end,
+    text: segment.text,
+    group,
+    note,
+  });
+  markData = keep;
+}
+
+function applyMarkGroup(group) {
+  if (!markPending || !markPending.length) return;
+  const first = markUid();
+  markPending.forEach((segment, index) => {
+    addMarkSegment(segment, group, "", index === 0 ? first : markUid());
+  });
+  window.getSelection()?.removeAllRanges();
+  hideMarkBar();
+  saveMarks();
+  renderMarks();
+  openMarkBubble(first);
+}
+
+function closeMarkBubble() {
+  if (markBubble) markBubble.hidden = true;
+}
+
+function openMarkBubble(id) {
+  if (!markBubble) return;
+  const mark = markData.find((item) => item.id === id);
+  const span = markSpans.get(id);
+  if (!mark || !span) return;
+  const rect = span.getBoundingClientRect();
+
+  markBubble.replaceChildren();
+  markBubble.append(
+    el("div", "mark-quote", "„" + (mark.text || "").trim() + "“"),
+  );
+
+  const dots = el("div", "mark-dots");
+  for (const [groupId, group] of Object.entries(MARK_GROUPS)) {
+    const button = el("button", "mark-dot" + (groupId === mark.group ? " on" : ""));
+    button.type = "button";
+    button.style.setProperty("--c", group.color);
+    button.title = group.label;
+    button.setAttribute("aria-label", group.label);
+    button.addEventListener("click", () => {
+      mark.group = groupId;
+      saveMarks();
+      renderMarks();
+      openMarkBubble(mark.id);
+    });
+    dots.append(button);
+  }
+  dots.append(el("span", "mark-label", markGroup(mark.group).label));
+
+  const area = el("textarea");
+  area.rows = 3;
+  area.placeholder = "Note for this mark…";
+  area.value = mark.note || "";
+
+  const row = el("div", "mark-row");
+  const save = el("button", "primary", "Save");
+  save.type = "button";
+  save.addEventListener("click", () => {
+    mark.note = area.value.trim();
+    saveMarks();
+    closeMarkBubble();
+    renderMarks();
+  });
+  const remove = el("button", null, "Delete mark");
+  remove.type = "button";
+  remove.addEventListener("click", () => {
+    markData = markData.filter((item) => item.id !== mark.id);
+    saveMarks();
+    closeMarkBubble();
+    renderMarks();
+  });
+  const close = el("button", null, "Close");
+  close.type = "button";
+  close.addEventListener("click", closeMarkBubble);
+  row.append(save, remove, close);
+
+  markBubble.append(dots, area, row);
+  markBubble.hidden = false;
+
+  const width = markBubble.offsetWidth || 300;
+  const height = markBubble.offsetHeight || 180;
+  markBubble.style.left = clamp(
+    rect.left,
+    8,
+    window.innerWidth - width - 8,
+  ) + "px";
+  const below = rect.bottom + 8;
+  markBubble.style.top =
+    (below + height <= window.innerHeight
+      ? below
+      : Math.max(8, rect.top - height - 8)) + "px";
+  area.focus();
+}
+
 function sectionBlock(subject, topic, number, section) {
   const block = el("section", "section");
   block.id = `sec-${number}`;
+  block.dataset.subject = subject;
+  block.dataset.topic = topic;
+  block.dataset.heading = section.heading;
   if (section.exam) block.classList.add("is-exam");
 
   const gutter = el("div", "gutter");
@@ -865,6 +1255,9 @@ function prepare(data) {
 function render() {
   if (!state.subjects.length) return;
 
+  closeMarkBubble();
+  hideMarkBar();
+
   const parts = parseRoute();
   const routeKey = parts.join("/");
   if (state.routeKey !== null) {
@@ -904,6 +1297,7 @@ function render() {
   buildStrip();
   updateNavButtons();
   updatePromptButtons();
+  renderMarks();
 
   const saved = state.positions.get(routeKey);
   requestAnimationFrame(() => {
@@ -939,6 +1333,7 @@ async function boot() {
   }
 
   buildToc();
+  createMarkUI();
 
   try {
     setCollapsed(localStorage.getItem(RAIL_KEY) === "1");
@@ -961,7 +1356,11 @@ async function boot() {
   ui.examPrompt.addEventListener("click", () => copyPrompt(ui.examPrompt, true));
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setNav(false);
+    if (event.key === "Escape") {
+      hideMarkBar();
+      closeMarkBubble();
+      setNav(false);
+    }
   });
 
   window.addEventListener("hashchange", render);
