@@ -7,6 +7,9 @@ from fractions import Fraction
 
 from database.question_repository import QuestionRepository
 
+from .circuit_diagram import Circuit, Resistor, prune_images, render
+from .paths import app_data_dir
+
 DIGITS = "0123456789ABCDEF"
 BASE_NAMES = {2: "Binary", 8: "Octal", 10: "Decimal", 16: "Hexadecimal"}
 CONVERSION_PAIRS = [(s, t) for s in (2, 8, 10, 16) for t in (2, 8, 10, 16) if s != t]
@@ -41,6 +44,9 @@ ELECTRO_QUESTION_TYPES = [
 ELECTRO_MIX = "electro_mix"
 ELECTRO_SUBJECT = "CS_P"
 ELECTRO_TOPIC = "Elektrotechnik"
+
+MATH_QUESTION_KEYS = tuple(key for key, _label in MATH_QUESTION_TYPES)
+ELECTRO_QUESTION_KEYS = tuple(key for key, _label in ELECTRO_QUESTION_TYPES)
 
 
 def base_string(number, base):
@@ -165,18 +171,32 @@ def _power_resistance_triple(rng):
     return "voltage", {"U": Fraction(24), "R": Fraction(12), "P": Fraction(48)}
 
 
-def _electro_question(target, value, text, hint, difficulty):
-    unit, long_unit = ELECTRO_UNITS[target]
-    number = _number(value)
-    return {
+def _question_payload(text, answer, alternatives, hint, difficulty, image=None):
+    """The stored fields shared by every generated electrical question."""
+    question = {
         "subject_name": ELECTRO_SUBJECT,
         "topic_name": ELECTRO_TOPIC,
         "question_text": text,
-        "answer": number,
-        "alt_answers": _alternatives(number, unit, long_unit, value),
+        "answer": answer,
+        "alt_answers": alternatives,
         "hint": hint,
         "difficulty": difficulty,
     }
+    if image is not None:
+        question["question_image"] = str(image)
+    return question
+
+
+def _electro_question(target, value, text, hint, difficulty):
+    unit, long_unit = ELECTRO_UNITS[target]
+    number = _number(value)
+    return _question_payload(
+        text,
+        number,
+        _alternatives(number, unit, long_unit, value),
+        hint,
+        difficulty,
+    )
 
 
 def _ohms_law_question(rng):
@@ -315,36 +335,28 @@ def _electro_question_for(question_type, rng):
 
 
 def _circuits_dir():
-    from .paths import app_data_dir
-
     folder = app_data_dir() / "circuits"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
 
 def _circuit_question(text, hint, unit_key, value, difficulty, circuit):
-    from .circuit_diagram import prune_images, render
-
     folder = _circuits_dir()
     image = render(circuit, folder / f"circuit-{secrets.token_hex(6)}.png")
     prune_images(folder)
     unit, long_unit = ELECTRO_UNITS[unit_key]
     number = _number(value)
-    return {
-        "subject_name": ELECTRO_SUBJECT,
-        "topic_name": ELECTRO_TOPIC,
-        "question_text": text,
-        "answer": number,
-        "alt_answers": _alternatives(number, unit, long_unit, value),
-        "hint": hint,
-        "difficulty": difficulty,
-        "question_image": str(image),
-    }
+    return _question_payload(
+        text,
+        number,
+        _alternatives(number, unit, long_unit, value),
+        hint,
+        difficulty,
+        image,
+    )
 
 
 def _resistor(label, value):
-    from .circuit_diagram import Resistor
-
     return Resistor(label, f"{_german(Fraction(value))} Ω")
 
 
@@ -356,9 +368,16 @@ def _parallel_of(values):
     return 1 / sum(1 / value for value in values)
 
 
-def _series_circuit(rng):
-    from .circuit_diagram import Circuit
+def _finish_circuit(rng, circuit, spec, prefix, tasks, difficulty):
+    """Pick one task for the drawn circuit and build its question."""
+    unit_key, value, text, hint = rng.choice(tasks)
+    return (
+        _circuit_question(f"{prefix} {text}", hint, unit_key, value, difficulty, circuit),
+        spec,
+    )
 
+
+def _series_circuit(rng):
     for _attempt in range(80):
         count = rng.randint(2, 4)
         values = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(count)]
@@ -384,7 +403,6 @@ def _series_circuit(rng):
                      "Die Stromstärke ist an jeder Stelle gleich; nutze U = R · I.")
                 )
 
-        unit_key, value, text, hint = rng.choice(tasks)
         circuit = Circuit(
             prefix=tuple(_resistor(label, item) for label, item in zip(labels, values)),
             source=f"U = {_german(voltage)} V",
@@ -397,14 +415,12 @@ def _series_circuit(rng):
             "values": values,
         }
         prefix = f"Die Schaltung zeigt {count} Widerstände in Reihe geschaltet."
-        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 2, circuit), spec
+        return _finish_circuit(rng, circuit, spec, prefix, tasks, 2)
 
     return _fallback_circuit("circuit_series")
 
 
 def _parallel_circuit(rng):
-    from .circuit_diagram import Circuit
-
     for _attempt in range(200):
         count = rng.randint(2, 3)
         values = [Fraction(rng.choice(CIRCUIT_RESISTANCES)) for _ in range(count)]
@@ -432,7 +448,6 @@ def _parallel_circuit(rng):
                      "An jedem Zweig liegt die volle Spannung; nutze I = U / R.")
                 )
 
-        unit_key, value, text, hint = rng.choice(tasks)
         circuit = Circuit(
             branches=tuple((_resistor(label, item),) for label, item in zip(labels, values)),
             source=f"U = {_german(voltage)} V",
@@ -445,14 +460,12 @@ def _parallel_circuit(rng):
             "values": values,
         }
         prefix = f"Die Schaltung zeigt {count} Widerstände parallel geschaltet."
-        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 2, circuit), spec
+        return _finish_circuit(rng, circuit, spec, prefix, tasks, 2)
 
     return _fallback_circuit("circuit_parallel")
 
 
 def _mixed_circuit(rng):
-    from .circuit_diagram import Circuit
-
     for _attempt in range(200):
         first = Fraction(rng.choice(CIRCUIT_RESISTANCES))
         left_count, right_count = rng.choice(((1, 2), (2, 1), (1, 1), (2, 2)))
@@ -499,7 +512,6 @@ def _mixed_circuit(rng):
                      "Teilstrom im Zweig = U_p / R des Zweigs; dann U = R · I.")
                 )
 
-        unit_key, value, text, hint = rng.choice(tasks)
         circuit = Circuit(
             prefix=(_resistor(labels[0], first),),
             branches=(
@@ -520,15 +532,13 @@ def _mixed_circuit(rng):
             "values": [first, *left, *right],
         }
         prefix = "Die Schaltung zeigt einen Widerstand in Reihe zu einer Parallelgruppe."
-        return _circuit_question(f"{prefix} {text}", hint, unit_key, value, 3, circuit), spec
+        return _finish_circuit(rng, circuit, spec, prefix, tasks, 3)
 
     return _fallback_circuit("circuit_mixed")
 
 
 def _fallback_circuit(question_type):
     """An exact example for the rare case that no random draw fits the decimals."""
-    from .circuit_diagram import Circuit
-
     if question_type == "circuit_parallel":
         circuit = Circuit(
             branches=((_resistor("R₁", 20),), (_resistor("R₂", 20),)),
@@ -542,7 +552,12 @@ def _fallback_circuit(question_type):
             text, "Für die Parallelschaltung gilt 1/Rges = 1/R₁ + 1/R₂.",
             "R", Fraction(10), 2, circuit,
         )
-        return question, {"total": Fraction(10), "voltage": Fraction(12), "current": Fraction(6, 5), "values": [Fraction(20), Fraction(20)]}
+        return question, {
+            "total": Fraction(10),
+            "voltage": Fraction(12),
+            "current": Fraction(6, 5),
+            "values": [Fraction(20), Fraction(20)],
+        }
 
     if question_type == "circuit_mixed":
         circuit = Circuit(
@@ -559,7 +574,14 @@ def _fallback_circuit(question_type):
             "Berechne zuerst den Ersatzwiderstand der Parallelgruppe, dann Rges = R₁ + Rp.",
             "R", Fraction(44), 3, circuit,
         )
-        return question, {"total": Fraction(44), "voltage": Fraction(24), "current": Fraction(6, 11), "replacement": Fraction(24), "across": Fraction(144, 11), "values": [Fraction(20), Fraction(60), Fraction(30), Fraction(10)]}
+        return question, {
+            "total": Fraction(44),
+            "voltage": Fraction(24),
+            "current": Fraction(6, 11),
+            "replacement": Fraction(24),
+            "across": Fraction(144, 11),
+            "values": [Fraction(20), Fraction(60), Fraction(30), Fraction(10)],
+        }
 
     circuit = Circuit(
         prefix=(_resistor("R₁", 10), _resistor("R₂", 20), _resistor("R₃", 30)),
@@ -573,7 +595,12 @@ def _fallback_circuit(question_type):
         text, "In der Reihenschaltung addieren sich die Widerstände: Rges = R₁ + R₂ + …",
         "R", Fraction(60), 2, circuit,
     )
-    return question, {"total": Fraction(60), "voltage": Fraction(12), "current": Fraction(1, 5), "values": [Fraction(10), Fraction(20), Fraction(30)]}
+    return question, {
+        "total": Fraction(60),
+        "voltage": Fraction(12),
+        "current": Fraction(1, 5),
+        "values": [Fraction(10), Fraction(20), Fraction(30)],
+    }
 
 
 def _circuit_question_for(question_type, rng):
@@ -584,14 +611,27 @@ def _circuit_question_for(question_type, rng):
     return _mixed_circuit(rng)[0]
 
 
+def _table_payload(headers, answer_rows, template_rows=None):
+    """The answer and template tables as dictionaries, before JSON encoding."""
+    answer = {"headers": headers, "rows": answer_rows}
+    template = {
+        "headers": headers,
+        "rows": template_rows if template_rows is not None else answer_rows,
+    }
+    return answer, template
+
+
+def _dump_table(payload):
+    return json.dumps(payload, ensure_ascii=False)
+
+
 def table_data(headers, answer_rows, template_rows=None):
     """Store a table schema in the existing text fields without a DB migration."""
-    answer = {"headers": headers, "rows": answer_rows}
-    template = {"headers": headers, "rows": template_rows if template_rows is not None else answer_rows}
-    return json.dumps(answer, ensure_ascii=False), json.dumps(template, ensure_ascii=False)
+    answer, template = _table_payload(headers, answer_rows, template_rows)
+    return _dump_table(answer), _dump_table(template)
 
 
-def decimal_division_table(number, base):
+def _decimal_division_payload(number, base):
     answer_rows, template_rows = [], []
     value, accumulated = number, ""
     while value:
@@ -601,20 +641,34 @@ def decimal_division_table(number, base):
         answer_rows.append([f"{value} / {base} = {quotient}", digit, accumulated])
         template_rows.append(["", "", ""])
         value = quotient
-    return table_data(["Rechnung", "R", "GQ"], answer_rows, template_rows)
+    return _table_payload(["Rechnung", "R", "GQ"], answer_rows, template_rows)
 
 
-def positional_table(number, source):
+def decimal_division_table(number, base):
+    answer, template = _decimal_division_payload(number, base)
+    return _dump_table(answer), _dump_table(template)
+
+
+def _positional_payload(number, source):
     digits = base_string(number, source)
     answer_rows, template_rows = [], []
     for index, digit in enumerate(digits):
         power = len(digits) - index - 1
         value = int(digit, source) * source ** power
-        answer_rows.append([digit, f"{source}^{power}", f"{int(digit, source)} × {source}^{power}", str(value)])
+        answer_rows.append(
+            [digit, f"{source}^{power}", f"{int(digit, source)} × {source}^{power}", str(value)]
+        )
         template_rows.append([digit, f"{source}^{power}", "", ""])
     answer_rows.append(["", "", "Summe", str(number)])
     template_rows.append(["", "", "Summe", ""])
-    return table_data(["Ziffer", "Stellenwert", "Rechnung", "Ergebnis"], answer_rows, template_rows)
+    return _table_payload(
+        ["Ziffer", "Stellenwert", "Rechnung", "Ergebnis"], answer_rows, template_rows
+    )
+
+
+def positional_table(number, source):
+    answer, template = _positional_payload(number, source)
+    return _dump_table(answer), _dump_table(template)
 
 
 def conversion_table(number, source, target):
@@ -623,33 +677,27 @@ def conversion_table(number, source, target):
     if target == 10:
         return positional_table(number, source)
 
-    first_answer, first_template = positional_table(number, source)
-    second_answer, second_template = decimal_division_table(number, target)
+    first_answer, first_template = _positional_payload(number, source)
+    second_answer, second_template = _decimal_division_payload(number, target)
     return (
-        json.dumps({
-            "tables": [
-                {
-                    "title": f"{BASE_NAMES[source]} → Decimal",
-                    **json.loads(first_answer),
-                },
-                {
-                    "title": f"Decimal → {BASE_NAMES[target]}",
-                    **json.loads(second_answer),
-                },
-            ]
-        }, ensure_ascii=False),
-        json.dumps({
-            "tables": [
-                {
-                    "title": f"{BASE_NAMES[source]} → Decimal",
-                    **json.loads(first_template),
-                },
-                {
-                    "title": f"Decimal → {BASE_NAMES[target]}",
-                    **json.loads(second_template),
-                },
-            ]
-        }, ensure_ascii=False),
+        json.dumps(
+            {
+                "tables": [
+                    {"title": f"{BASE_NAMES[source]} → Decimal", **first_answer},
+                    {"title": f"Decimal → {BASE_NAMES[target]}", **second_answer},
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        json.dumps(
+            {
+                "tables": [
+                    {"title": f"{BASE_NAMES[source]} → Decimal", **first_template},
+                    {"title": f"Decimal → {BASE_NAMES[target]}", **second_template},
+                ]
+            },
+            ensure_ascii=False,
+        ),
     )
 
 
@@ -663,23 +711,34 @@ def _binary_separator(width):
     return ["__SEPARATOR__", *[""] * (width + 1)]
 
 
+def _add_columns(aa, bb):
+    """Add two equal-width bit strings from the right; return sum and carries."""
+    carry = 0
+    carry_outs = []
+    result_reversed = []
+    for left, right in zip(reversed(aa), reversed(bb), strict=True):
+        total = int(left) + int(right) + carry
+        result_reversed.append(str(total & 1))
+        carry = total >> 1
+        carry_outs.append(str(carry) if carry else "")
+    return "".join(reversed(result_reversed)), carry, carry_outs
+
+
+def _carry_row(carry_outs, width):
+    if not carry_outs:
+        return [""] * (width + 1)
+    return [carry_outs[-1], *reversed(carry_outs[:-1]), ""]
+
+
 def binary_arithmetic_table(a, b, operator):
     width = max(len(a), len(b))
     aa, bb = a.zfill(width), b.zfill(width)
     answer_rows, template_rows = [], []
 
     if operator == "+":
-        carry = 0
-        carry_outs = []
-        result_reversed = []
-        for left, right in zip(reversed(aa), reversed(bb), strict=True):
-            total = int(left) + int(right) + carry
-            result_reversed.append(str(total & 1))
-            carry = total >> 1
-            carry_outs.append(str(carry) if carry else "")
-
-        result = (str(carry) if carry else "") + "".join(reversed(result_reversed))
-        carry_row = [carry_outs[-1], *reversed(carry_outs[:-1]), ""] if carry_outs else [""] * (width + 1)
+        result_body, carry, carry_outs = _add_columns(aa, bb)
+        result = (str(carry) if carry else "") + result_body
+        carry_row = _carry_row(carry_outs, width)
 
         answer_rows.extend([
             _binary_layout_row("", aa, width),
@@ -705,18 +764,9 @@ def binary_arithmetic_table(a, b, operator):
         b2_value = ((int(b1, 2) + 1) & mask)
         b2 = format(b2_value, f"0{width}b")
 
-        carry = 0
-        carry_outs = []
-        result_reversed = []
-        for left, right in zip(reversed(aa), reversed(b2), strict=True):
-            total = int(left) + int(right) + carry
-            result_reversed.append(str(total & 1))
-            carry = total >> 1
-            carry_outs.append(str(carry) if carry else "")
-
         # Two's-complement subtraction discards the final carry-out.
-        final_sum = "".join(reversed(result_reversed))
-        carry_row = [carry_outs[-1], *reversed(carry_outs[:-1]), ""] if carry_outs else [""] * (width + 1)
+        final_sum, _carry, carry_outs = _add_columns(aa, b2)
+        carry_row = _carry_row(carry_outs, width)
         one = "0" * (width - 1) + "1"
 
         answer_rows.extend([
@@ -769,9 +819,9 @@ class MathQuestionGenerator:
 
     def _generate(self, question_type="mix"):
         if question_type == "mix":
-            question_type = random.choice([key for key, _label in MATH_QUESTION_TYPES])
+            question_type = random.choice(MATH_QUESTION_KEYS)
         elif question_type == ELECTRO_MIX:
-            question_type = random.choice([key for key, _label in ELECTRO_QUESTION_TYPES])
+            question_type = random.choice(ELECTRO_QUESTION_KEYS)
 
         if question_type.startswith("convert_"):
             _, source, target = question_type.split("_")
@@ -779,13 +829,18 @@ class MathQuestionGenerator:
             number = random.randint(12, 4095)
             source_value = base_string(number, source)
             answer, template = conversion_table(number, source, target)
+            two_steps = source != 10 and target != 10
+            suffix = (
+                " First convert to decimal, then to the target base. Complete both tables."
+                if two_steps
+                else " Complete the table."
+            )
             return {
                 "subject_name": "Math",
                 "topic_name": "Number Systems",
                 "question_text": (
                     f"Convert {source_value}₍{base_subscript(source)}₎ from {BASE_NAMES[source]} "
-                    f"to {BASE_NAMES[target]}."
-                    + (" First convert to decimal, then to the target base. Complete both tables." if source != 10 and target != 10 else " Complete the table.")
+                    f"to {BASE_NAMES[target]}." + suffix
                 ),
                 "answer": answer,
                 "answer_template": template,

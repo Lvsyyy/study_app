@@ -3,6 +3,17 @@ from PySide6.QtCore import QByteArray, QSettings
 from core.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from core.icons import ICON_PACKS
 
+RAIL_WIDTH_DEFAULT = 280
+RAIL_WIDTH_MIN = 220
+RAIL_WIDTH_MAX = 380
+
+
+def _as_bool(value) -> bool:
+    """QSettings returns bools as bools or as the strings "true"/"false"."""
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1")
+    return bool(value)
+
 
 class SettingsStore:
     THEMES = ("Rose Pine", "Catppuccin Mocha", "Dracula")
@@ -30,10 +41,9 @@ class SettingsStore:
 
     @property
     def language(self):
-        value = self._settings.value(
-            self.LANGUAGE_KEY,
-            self._settings.value("general/language", DEFAULT_LANGUAGE),
-        )
+        value = self._settings.value(self.LANGUAGE_KEY)
+        if value is None:
+            value = self._settings.value("general/language", DEFAULT_LANGUAGE)
         return value if value in self.LANGUAGES else DEFAULT_LANGUAGE
 
     @property
@@ -59,17 +69,14 @@ class SettingsStore:
     @property
     def info_rail_width(self):
         try:
-            width = int(self._settings.value("ui/info_rail_width", 280))
+            width = int(self._settings.value("ui/info_rail_width", RAIL_WIDTH_DEFAULT))
         except (TypeError, ValueError):
-            return 280
-        return max(220, min(380, width))
+            return RAIL_WIDTH_DEFAULT
+        return max(RAIL_WIDTH_MIN, min(RAIL_WIDTH_MAX, width))
 
     @property
     def info_rail_collapsed(self):
-        value = self._settings.value("ui/info_rail_collapsed", False)
-        if isinstance(value, str):
-            return value.strip().lower() in ("true", "1")
-        return bool(value)
+        return _as_bool(self._settings.value("ui/info_rail_collapsed", False))
 
     @property
     def info_location(self):
@@ -78,7 +85,8 @@ class SettingsStore:
         return subject, topic
 
     def set_info_rail_width(self, value):
-        self._settings.setValue("ui/info_rail_width", int(value))
+        width = max(RAIL_WIDTH_MIN, min(RAIL_WIDTH_MAX, int(value)))
+        self._settings.setValue("ui/info_rail_width", width)
 
     def set_info_rail_collapsed(self, value):
         self._settings.setValue("ui/info_rail_collapsed", bool(value))

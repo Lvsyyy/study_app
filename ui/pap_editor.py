@@ -22,6 +22,22 @@ from PySide6.QtWidgets import (
 
 from core.i18n import tr
 
+# Pens and brushes are immutable in this editor, so one shared instance per
+# style avoids rebuilding them on every paint and hover.
+_NODE_PEN = QPen(QColor("#718096"), 2)
+_NODE_SELECTED_PEN = QPen(QColor("#70b7f0"), 2)
+_NODE_BRUSH = QBrush(QColor("#263449"))
+_TEXT_COLOR = QColor("#f1f5f9")
+_PORT_BRUSH = QBrush(QColor("#54a6e8"))
+_PORT_PEN = QPen(QColor("#dceeff"), 1.5)
+_EDGE_PEN = QPen(QColor("#9bb8d4"), 2)
+_PREVIEW_PEN = QPen(QColor(110, 190, 255, 145), 3, Qt.PenStyle.DashLine)
+_LABEL_COLOR = QColor("#e6edf5")
+
+
+def _normalized_label(text):
+    return " ".join(str(text or "").casefold().split())
+
 
 def _node_key(node):
     """Node identity for grading: type plus normalized text, ignoring position."""
@@ -44,8 +60,8 @@ class ConnectionPort(QGraphicsEllipseItem):
         super().__init__(-6, -6, 12, 12, node)
         self.node = node
         self.side = side
-        self.setBrush(QBrush(QColor("#54a6e8")))
-        self.setPen(QPen(QColor("#dceeff"), 1.5))
+        self.setBrush(_PORT_BRUSH)
+        self.setPen(_PORT_PEN)
         self.setZValue(5)
         self.setCursor(Qt.CursorShape.CrossCursor)
         self.setVisible(False)
@@ -70,7 +86,7 @@ class ConnectionLine(QGraphicsLineItem):
     def __init__(self, editor, edge, key):
         super().__init__()
         self.editor, self.edge, self.key = editor, edge, key
-        self.setPen(QPen(QColor("#9bb8d4"), 2))
+        self.setPen(_EDGE_PEN)
         self.setZValue(1)
         self.setAcceptedMouseButtons(Qt.MouseButton.LeftButton)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -123,8 +139,8 @@ class FlowNode(QGraphicsObject):
 
     def paint(self, painter, option, widget=None):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(QColor("#70b7f0") if self.isSelected() else QColor("#718096"), 2))
-        painter.setBrush(QBrush(QColor("#263449")))
+        painter.setPen(_NODE_SELECTED_PEN if self.isSelected() else _NODE_PEN)
+        painter.setBrush(_NODE_BRUSH)
         rect = self.boundingRect().adjusted(1, 1, -1, -1)
         if self.editor.is_endpoint_node(self.node_id):
             painter.drawRoundedRect(rect, 38, 38)
@@ -138,7 +154,7 @@ class FlowNode(QGraphicsObject):
             painter.drawPath(path)
         else:
             painter.drawRoundedRect(rect, 8, 8)
-        painter.setPen(QColor("#f1f5f9"))
+        painter.setPen(_TEXT_COLOR)
         painter.drawText(
             rect.adjusted(18, 10, -18, -10),
             Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
@@ -164,7 +180,9 @@ class FlowNode(QGraphicsObject):
             return QPointF(round(value.x() / grid) * grid, round(value.y() / grid) * grid)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             self.data["x"], self.data["y"] = value.x(), value.y()
-            self.editor.update_connections()
+            # Only the edges of the moved node can change; repainting every
+            # edge on each drag step is wasted work.
+            self.editor.update_connections(self.node_id)
         return super().itemChange(change, value)
 
     def mouseDoubleClickEvent(self, event):
@@ -241,6 +259,7 @@ class PapEditor(QWidget):
         self._next_id = 1
         self._graphics_nodes = {}
         self._graphics_edges = {}
+        self._nodes_by_id = {}
         self._preview_line = None
         self._connection_source = None
         self._editing_enabled = True
@@ -300,10 +319,10 @@ class PapEditor(QWidget):
         ]
 
     def is_endpoint_node(self, node_id):
-        node = next((n for n in self.nodes if n["id"] == node_id), None)
+        node = self._nodes_by_id.get(node_id)
         if not node:
             return False
-        label = " ".join(node.get("text", "").casefold().split())
+        label = _normalized_label(node.get("text", ""))
         return label.startswith("start des bootvorgangs") or label == "betriebssystem geladen"
 
     def set_editing_enabled(self, enabled):
@@ -369,40 +388,9 @@ class PapEditor(QWidget):
             if source in by_id and target in by_id:
                 outgoing[source].append(edge)
                 incoming[target] += 1
-        starts = [
-            n["id"] for n in self.nodes
-            if incoming[n["id"]] == 0
-            and " ".join(n.get("text", "").casefold().split()).startswith("start des bootvorgangs")
-        ]
-        if not starts:
-            starts = [
-                n["id"] for n in self.nodes
-                if n.get("type") == "Start/End" and incoming[n["id"]] == 0
-            ]
-        start = starts[0] if starts else self.nodes[0]["id"]
-        main, branches, seen = [], [], set()
-        current = start
-        while current in by_id and current not in seen:
-            seen.add(current)
-            main.append(current)
-            next_edges = [e for e in outgoing[current] if e.get("label", "Normal") != "Nein"]
-            if not next_edges:
-                break
-            current = next_edges[0]["to"]
-        for node_id in main:
-            for edge in outgoing[node_id]:
-                branch_start = edge.get("to")
-                if edge.get("label") != "Nein" or branch_start in seen:
-                    continue
-                branch, cursor = [], branch_start
-                while cursor in by_id and cursor not in seen and cursor not in branch:
-                    branch.append(cursor)
-                    next_edges = [e for e in outgoing[cursor] if e.get("label", "Normal") != "Nein"]
-                    if not next_edges:
-                        break
-                    cursor = next_edges[0]["to"]
-                branches.extend(branch)
-                seen.update(branch)
+        start = self._solution_start(incoming)
+        main, seen = self._main_path(start, outgoing, by_id)
+        branches = self._branch_paths(main, outgoing, by_id, seen)
         remaining = [n["id"] for n in self.nodes if n["id"] not in seen]
         main.extend(remaining)
         for index, node_id in enumerate(main):
@@ -421,6 +409,52 @@ class PapEditor(QWidget):
         for node in self.nodes:
             node["x"] = round((node["x"] - offset_x) / self.GRID) * self.GRID
             node["y"] = round((node["y"] - offset_y) / self.GRID) * self.GRID
+
+    def _solution_start(self, incoming):
+        """The first block of the main path, preferring the boot start."""
+        starts = [
+            n["id"] for n in self.nodes
+            if incoming[n["id"]] == 0
+            and _normalized_label(n.get("text", "")).startswith("start des bootvorgangs")
+        ]
+        if not starts:
+            starts = [
+                n["id"] for n in self.nodes
+                if n.get("type") == "Start/End" and incoming[n["id"]] == 0
+            ]
+        return starts[0] if starts else self.nodes[0]["id"]
+
+    def _main_path(self, start, outgoing, by_id):
+        """Follow the non-error edges from the start block."""
+        main, seen = [], set()
+        current = start
+        while current in by_id and current not in seen:
+            seen.add(current)
+            main.append(current)
+            next_edges = [e for e in outgoing[current] if e.get("label", "Normal") != "Nein"]
+            if not next_edges:
+                break
+            current = next_edges[0]["to"]
+        return main, seen
+
+    def _branch_paths(self, main, outgoing, by_id, seen):
+        """Collect the error branches that hang off the main path."""
+        branches = []
+        for node_id in main:
+            for edge in outgoing[node_id]:
+                branch_start = edge.get("to")
+                if edge.get("label") != "Nein" or branch_start in seen:
+                    continue
+                branch, cursor = [], branch_start
+                while cursor in by_id and cursor not in seen and cursor not in branch:
+                    branch.append(cursor)
+                    next_edges = [e for e in outgoing[cursor] if e.get("label", "Normal") != "Nein"]
+                    if not next_edges:
+                        break
+                    cursor = next_edges[0]["to"]
+                branches.extend(branch)
+                seen.update(branch)
+        return branches
 
     def reset(self):
         self.nodes.clear()
@@ -446,14 +480,14 @@ class PapEditor(QWidget):
 
     def sync_node(self, node_id):
         item = self._graphics_nodes.get(node_id)
-        data = next((n for n in self.nodes if n["id"] == node_id), None)
+        data = self._nodes_by_id.get(node_id)
         if item and data:
             data["text"] = item.label
 
     def begin_connection(self, node_id, side, pos):
         self._connection_source = (node_id, side)
         self._preview_line = QGraphicsLineItem(pos.x(), pos.y(), pos.x(), pos.y())
-        self._preview_line.setPen(QPen(QColor(110, 190, 255, 145), 3, Qt.PenStyle.DashLine))
+        self._preview_line.setPen(_PREVIEW_PEN)
         self._preview_line.setZValue(8)
         self.scene.addItem(self._preview_line)
         self.status.setText(tr("Drag a connection and release it on another circle."))
@@ -498,8 +532,11 @@ class PapEditor(QWidget):
         self.refresh()
         self.status.setText(tr("Connection created."))
 
-    def update_connections(self):
+    def update_connections(self, node_id=None):
+        """Redraw edges, or only the edges attached to one moved node."""
         for edge in self.edges:
+            if node_id is not None and node_id not in (edge["from"], edge["to"]):
+                continue
             key = (edge["from"], edge["to"], edge.get("label", "Normal"))
             line = self._graphics_edges.get(key)
             source = self._graphics_nodes.get(edge["from"])
@@ -528,6 +565,7 @@ class PapEditor(QWidget):
         self.scene.clear()
         self._graphics_nodes.clear()
         self._graphics_edges.clear()
+        self._nodes_by_id = {node["id"]: node for node in self.nodes}
         self._preview_line = None
         for node in self.nodes:
             item = FlowNode(self, node)
@@ -543,7 +581,7 @@ class PapEditor(QWidget):
             edge_type = edge.get("label", "Normal")
             if edge_type in ("Ja", "Nein"):
                 label = QGraphicsTextItem(edge_type)
-                label.setDefaultTextColor(QColor("#e6edf5"))
+                label.setDefaultTextColor(_LABEL_COLOR)
                 label.setZValue(3)
                 self.scene.addItem(label)
                 self._graphics_edges[("label",) + key] = label

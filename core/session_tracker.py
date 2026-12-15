@@ -25,6 +25,8 @@ class SessionTracker(QObject):
         self._timer.timeout.connect(self.tick)
 
     def start(self):
+        if self.session_id is not None:
+            self.stop()
         self.session_id = self.repo.start()
         self._last_tick = time.monotonic()
         self._timer.start()
@@ -32,11 +34,15 @@ class SessionTracker(QObject):
     def record_question(self):
         self.questions += 1
 
-    def tick(self):
+    def _accumulate(self):
+        """Add the time since the last tick, but only while the app is active."""
         now = time.monotonic()
         if self._last_tick is not None and self._is_active():
             self.active_seconds += now - self._last_tick
         self._last_tick = now
+
+    def tick(self):
+        self._accumulate()
         if self.active_seconds - self._last_save >= self.SAVE_INTERVAL_S:
             self._save()
 
@@ -54,6 +60,8 @@ class SessionTracker(QObject):
         if self.session_id is None:
             return
         self._timer.stop()
-        self.tick()
+        # Finish with the current totals instead of writing a periodic update
+        # and then the final row in two separate statements.
+        self._accumulate()
         self.repo.finish(self.session_id, self.active_seconds, self.questions)
         self.session_id = None

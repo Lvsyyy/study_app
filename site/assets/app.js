@@ -56,6 +56,8 @@ const state = {
   navPrev: null,
   navNext: null,
   collapsed: false,
+  topicRoutes: [],
+  sectionTops: [],
 };
 
 // -- small helpers ----------------------------------------------------------
@@ -127,7 +129,7 @@ function buildToc() {
 
     const topics = el("div", "toc-topics");
     topics.hidden = true;
-    const node = { button, topics, chevron, open: false };
+    const node = { button, panel: topics, chevron, open: false };
     state.subjectNodes.set(subject.name, node);
 
     button.addEventListener("click", () => {
@@ -153,7 +155,7 @@ function buildToc() {
       sections.hidden = true;
       const topicNode = {
         button: topicButton,
-        sections,
+        panel: sections,
         chevron: topicButton.firstChild,
         open: false,
         subject: subject.name,
@@ -191,23 +193,23 @@ function buildToc() {
   }
 }
 
-function setSubjectOpen(name, open) {
-  const node = state.subjectNodes.get(name);
+function setOpen(node, open) {
   if (!node) return;
   node.open = open;
-  node.topics.hidden = !open;
+  node.panel.hidden = !open;
   node.button.setAttribute("aria-expanded", String(open));
   node.chevron.textContent = open ? "▾" : "▸";
+}
+
+function setSubjectOpen(name, open) {
+  setOpen(state.subjectNodes.get(name), open);
 }
 
 function setTopicOpen(subject, topic, open, navigate = false) {
   const node = state.topicNodes.get(keyOf(subject, topic, ""));
   if (!node) return;
   if (navigate) goTo([subject, topic]);
-  node.open = open;
-  node.sections.hidden = !open;
-  node.button.setAttribute("aria-expanded", String(open));
-  node.chevron.textContent = open ? "▾" : "▸";
+  setOpen(node, open);
   if (open) setSubjectOpen(subject, true);
 }
 
@@ -276,6 +278,9 @@ function setCollapsed(collapsed) {
     /* Storage can be unavailable; collapsing still works for this visit. */
   }
   buildStrip();
+  cacheLayout();
+  // The rail width animates, so measure again after it settles.
+  setTimeout(cacheLayout, 220);
 }
 
 function setNav(open) {
@@ -418,6 +423,7 @@ function vocabTable(subject, topic, section) {
     const key = noteKey(subject, topic, section.heading, word.english);
     note.textContent = store[key] || "";
     note.addEventListener("input", () => notesWrite(key, note.textContent));
+    note.addEventListener("blur", cacheLayout);
     row.append(note);
     body.append(row);
   }
@@ -567,9 +573,13 @@ function renderMarks() {
 
   for (const block of blocks) {
     const list = byKey.get(block.dataset.markKey);
-    block.textContent = block.dataset.markText;
-    if (!list || !list.length) continue;
-    paintMarks(block, list);
+    if (list && list.length) {
+      block.textContent = block.dataset.markText;
+      paintMarks(block, list);
+    } else if (block.querySelector(".mark")) {
+      // A deleted mark leaves its span behind; only those blocks need a reset.
+      block.textContent = block.dataset.markText;
+    }
   }
 
   renderMarkNotes();
@@ -634,6 +644,14 @@ function renderMarkNotes() {
     else host.after(line);
     placed.set(host, line);
   }
+}
+
+function refreshMarkStyle(id) {
+  const mark = markData.find((item) => item.id === id);
+  const span = markSpans.get(id);
+  if (!mark || !span) return;
+  span.style.setProperty("--c", markGroup(mark.group).color);
+  renderMarkNotes();
 }
 
 function markOffsetIn(block, node, offset) {
@@ -784,7 +802,7 @@ function openMarkBubble(id) {
     button.addEventListener("click", () => {
       mark.group = groupId;
       saveMarks();
-      renderMarks();
+      refreshMarkStyle(mark.id);
       openMarkBubble(mark.id);
     });
     dots.append(button);
@@ -803,7 +821,8 @@ function openMarkBubble(id) {
     mark.note = area.value.trim();
     saveMarks();
     closeMarkBubble();
-    renderMarks();
+    renderMarkNotes();
+    cacheLayout();
   });
   const remove = el("button", null, "Delete mark");
   remove.type = "button";
@@ -812,6 +831,7 @@ function openMarkBubble(id) {
     saveMarks();
     closeMarkBubble();
     renderMarks();
+    cacheLayout();
   });
   const close = el("button", null, "Close");
   close.type = "button";
@@ -909,25 +929,14 @@ function sectionFooter() {
   return nav;
 }
 
-function topicRoutes() {
-  const routes = [];
-  for (const subject of state.subjects) {
-    for (const topic of subject.topics) {
-      routes.push([subject.name, topic.name]);
-    }
-  }
-  return routes;
-}
-
 function adjacentTopic(step) {
   if (!state.currentTopic) return null;
-  const routes = topicRoutes();
-  const index = routes.findIndex(
+  const index = state.topicRoutes.findIndex(
     ([subject, topic]) =>
       subject === state.currentTopic[0] && topic === state.currentTopic[1],
   );
   if (index < 0) return null;
-  return routes[index + step] || null;
+  return state.topicRoutes[index + step] || null;
 }
 
 function goToAdjacentTopic(step) {
@@ -985,6 +994,14 @@ function renderEmpty(subject, topic) {
   document.title = `${title} · Study App`;
 }
 
+function appendSections(subject, topic) {
+  topic.sections.forEach((section, index) => {
+    ui.document.append(
+      sectionBlock(subject.name, topic.name, index + 1, section),
+    );
+  });
+}
+
 function renderTopic(subject, topic, anchor) {
   state.currentTopic = [subject.name, topic.name];
   const first = subject.topics[0];
@@ -994,11 +1011,7 @@ function renderTopic(subject, topic, anchor) {
   head.append(el("p", "lede", sectionCount(topic.sections.length)));
   ui.document.append(head);
 
-  topic.sections.forEach((section, index) => {
-    ui.document.append(
-      sectionBlock(subject.name, topic.name, index + 1, section),
-    );
-  });
+  appendSections(subject, topic);
   ui.document.append(sectionFooter());
 
   setCrumbs([
@@ -1038,11 +1051,7 @@ function renderAll() {
       topicHead.append(el("p", "lede", sectionCount(topic.sections.length)));
       ui.document.append(topicHead);
 
-      topic.sections.forEach((section, index) => {
-        ui.document.append(
-          sectionBlock(subject.name, topic.name, index + 1, section),
-        );
-      });
+      appendSections(subject, topic);
     }
   }
 
@@ -1076,14 +1085,14 @@ function updateNavButtons() {
 
 function setActive(index) {
   if (index === state.activeIndex) return;
+  const previous = state.spy[state.activeIndex];
+  if (previous) previous.el.classList.remove("is-active");
   state.activeIndex = index;
 
-  state.spy.forEach((entry, position) => {
-    entry.el.classList.toggle("is-active", position === index);
-  });
+  const entry = state.spy[index];
+  if (entry) entry.el.classList.add("is-active");
 
   if (state.activeLink) state.activeLink.classList.remove("active");
-  const entry = state.spy[index];
   if (entry) {
     const link = state.links.get(entry.key);
     if (link) {
@@ -1101,28 +1110,40 @@ function setActive(index) {
   updateNavButtons();
 }
 
+function cacheLayout() {
+  // Section offsets only change when the document or the viewport changes, so
+  // the scroll handler compares against these numbers instead of measuring
+  // every section on every frame.
+  state.sectionTops = state.spy.map(
+    (entry) => entry.el.getBoundingClientRect().top + window.scrollY,
+  );
+}
+
 function updateActive() {
   if (!state.spy.length) {
     ui.counter.textContent = "";
     ui.progress.style.width = "0%";
     return;
   }
+  if (!state.sectionTops.length) cacheLayout();
 
   // A few pixels of tolerance keep the section that was scrolled to active,
   // even when the browser rounds its fractional offset.
   const line = window.scrollY + OFFSET + 4;
   let index = 0;
-  state.spy.forEach((entry, position) => {
-    const top = entry.el.getBoundingClientRect().top + window.scrollY;
-    if (top <= line) index = position;
-  });
+  for (let position = 0; position < state.sectionTops.length; position += 1) {
+    if (state.sectionTops[position] > line) break;
+    index = position;
+  }
 
   // At the very bottom the last section should read as active even when it is
   // too short to reach the reading line. A page that cannot scroll at all has
   // no bottom to be at, so it keeps its first section active.
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const bottom = window.scrollY + window.innerHeight;
-  if (max > 0 && bottom >= document.documentElement.scrollHeight - 2) {
+  const max = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight,
+  );
+  if (max > 0 && window.scrollY >= max - 2) {
     index = state.spy.length - 1;
   }
 
@@ -1203,10 +1224,16 @@ function flashCopied(button) {
   }, 1600);
 }
 
+function hasPromptMaterial(subject, examOnly) {
+  return subject.topics.some((topic) =>
+    topic.sections.some((section) => !examOnly || section.exam),
+  );
+}
+
 function updatePromptButtons() {
   const subject = promptSubject();
-  const exam = subject ? promptMaterial(subject, true) : "";
-  const everything = subject ? promptMaterial(subject, false) : "";
+  const exam = subject ? hasPromptMaterial(subject, true) : false;
+  const everything = subject ? hasPromptMaterial(subject, false) : false;
 
   ui.docActions.hidden = !subject;
   ui.tutorPrompt.disabled = !everything;
@@ -1248,6 +1275,9 @@ function prepare(data) {
   });
   state.subjectByName = new Map(
     state.subjects.map((subject) => [subject.name, subject]),
+  );
+  state.topicRoutes = state.subjects.flatMap((subject) =>
+    subject.topics.map((topic) => [subject.name, topic.name]),
   );
   state.prompts = data.prompts || {};
 }
@@ -1298,6 +1328,7 @@ function render() {
   updateNavButtons();
   updatePromptButtons();
   renderMarks();
+  cacheLayout();
 
   const saved = state.positions.get(routeKey);
   requestAnimationFrame(() => {
@@ -1380,9 +1411,17 @@ async function boot() {
     },
     { passive: true },
   );
-  window.addEventListener("resize", updateActive, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      cacheLayout();
+      updateActive();
+    },
+    { passive: true },
+  );
 
   render();
+  document.fonts?.ready.then(cacheLayout);
 }
 
 boot();

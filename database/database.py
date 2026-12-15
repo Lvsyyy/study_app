@@ -81,4 +81,11 @@ class Database:
         return self.execute(sql, params).fetchall()
 
     def close(self):
+        # Let SQLite refresh its query planner statistics before the file is
+        # closed; it is a no-op when there is nothing to optimize.
+        if self.path is not None:
+            try:
+                self.connection.execute("PRAGMA optimize")
+            except sqlite3.Error:
+                pass
         self.connection.close()

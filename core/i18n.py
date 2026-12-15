@@ -493,7 +493,8 @@ GERMAN = {
     "Practice all exercises": "Alle Aufgaben üben",
     "Nothing saved yet. Press “☆ Save” on an item to keep its unit here.": (
         "Noch nichts gespeichert. Drücke bei einer Aufgabe „☆ Speichern“."
-    ),    # Vocabulary practice
+    ),
+    # Vocabulary practice
     "Vocabulary": "Vokabeln",
     "Vocabulary · English ↔ German": "Vokabeln · Englisch ↔ Deutsch",
     "Translate into German": "Übersetze ins Deutsche",
@@ -509,25 +510,25 @@ GERMAN = {
 _current = DEFAULT_LANGUAGE
 
 
-def set_language(name):
+def set_language(name: str) -> None:
     """Select the active UI language; unknown names fall back to English."""
     global _current
     _current = name if name in LANGUAGES else DEFAULT_LANGUAGE
 
 
-def tr(text, **values):
+def tr(text: str, **values) -> str:
     """Translate UI text, formatting `{placeholders}` when values are given."""
     translated = GERMAN.get(text, text) if _current == "Deutsch" else text
     return translated.format(**values) if values else translated
 
 
-def weekday_short(index):
+def weekday_short(index: int) -> str:
     return _WEEKDAYS[_current][index % 7]
 
 
-def weekday_long(index):
+def weekday_long(index: int) -> str:
     return _WEEKDAYS_LONG[_current][index % 7]
 
 
-def month_name(number):
+def month_name(number: int) -> str:
     return _MONTHS[_current][(int(number) - 1) % 12]

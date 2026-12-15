@@ -1,5 +1,9 @@
 from PySide6.QtWidgets import QApplication
 
+# The stylesheet is large and only depends on the palette name, so it is built
+# once per theme instead of on every settings change.
+_STYLESHEETS: dict[str, str] = {}
+
 PALETTES = {
     "Rose Pine": {
         "bg": "#191724", "panel": "#1f1d2e", "card": "#26233a",
@@ -32,8 +36,17 @@ class ThemeManager:
 
     @classmethod
     def apply(cls, app: QApplication, name: str):
-        p = cls.palette(name)
-        app.setStyleSheet(f"""
+        key = name if name in PALETTES else "Rose Pine"
+        stylesheet = _STYLESHEETS.get(key)
+        if stylesheet is None:
+            stylesheet = cls._stylesheet(key)
+            _STYLESHEETS[key] = stylesheet
+        app.setStyleSheet(stylesheet)
+
+    @staticmethod
+    def _stylesheet(name: str) -> str:
+        p = PALETTES[name]
+        return f"""
             * {{ color: {p['text']}; font-family: 'Inter', 'Noto Sans', sans-serif; font-size: 13px; }}
             QMainWindow, QDialog {{ background: {p['bg']}; }}
             QWidget#Sidebar {{ background: {p['panel']}; }}
@@ -147,4 +160,4 @@ class ThemeManager:
             QProgressBar#ReadingProgress {{ background: transparent; border: none; border-radius: 0; max-height: 3px; }}
             QProgressBar#ReadingProgress::chunk {{ background: {p['accent']}; border-radius: 0; }}
             QToolTip {{ background: {p['panel']}; color: {p['text']}; border: 1px solid {p['border']}; padding: 5px; }}
-        """)
+        """

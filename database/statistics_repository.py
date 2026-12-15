@@ -86,39 +86,65 @@ class StatisticsRepository:
         )
 
     def subject_stats(self):
-        """Counts per subject, from both statement units and exercises."""
+        """Counts per subject, from both statement units and exercises.
+
+        Each table is grouped once and joined to the subject list, so the
+        number of scans stays constant when subjects are added.
+        """
         return self.db.fetch_all(
-            """SELECT s.name AS name,
-                      (SELECT COUNT(*) FROM units u
-                       JOIN subtopics st ON st.id = u.subtopic_id
-                       JOIN topics t2 ON t2.id = st.topic_id
-                       WHERE t2.subject_id = s.id AND u.retired = 0) AS units,
-                      (SELECT COUNT(*) FROM statements stm
-                       JOIN units u ON u.id = stm.unit_id
-                       JOIN subtopics st ON st.id = u.subtopic_id
-                       JOIN topics t2 ON t2.id = st.topic_id
-                       WHERE t2.subject_id = s.id AND stm.retired = 0) AS statements,
-                      (SELECT COUNT(*) FROM questions q2
-                       JOIN topics t3 ON t3.id = q2.topic_id
-                       WHERE t3.subject_id = s.id) AS questions,
-                      (SELECT COUNT(*) FROM vocab v
-                       WHERE v.subject_id = s.id) AS vocab,
-                      (SELECT COUNT(*) FROM attempts a
-                       LEFT JOIN questions q ON q.id = a.question_id
-                       LEFT JOIN topics tq ON tq.id = q.topic_id
-                       LEFT JOIN units u2 ON u2.id = a.unit_id
-                       LEFT JOIN subtopics st2 ON st2.id = u2.subtopic_id
-                       LEFT JOIN topics tu ON tu.id = st2.topic_id
-                       WHERE COALESCE(tq.subject_id, tu.subject_id) = s.id)
-                          AS attempts,
-                      (SELECT COUNT(*) FROM attempts a
-                       LEFT JOIN questions q ON q.id = a.question_id
-                       LEFT JOIN topics tq ON tq.id = q.topic_id
-                       LEFT JOIN units u2 ON u2.id = a.unit_id
-                       LEFT JOIN subtopics st2 ON st2.id = u2.subtopic_id
-                       LEFT JOIN topics tu ON tu.id = st2.topic_id
-                       WHERE COALESCE(tq.subject_id, tu.subject_id) = s.id
-                         AND a.is_correct = 1) AS correct
+            """WITH unit_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS units
+                   FROM units u
+                   JOIN subtopics st ON st.id = u.subtopic_id
+                   JOIN topics t ON t.id = st.topic_id
+                   WHERE u.retired = 0
+                   GROUP BY t.subject_id
+               ),
+               statement_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS statements
+                   FROM statements stm
+                   JOIN units u ON u.id = stm.unit_id
+                   JOIN subtopics st ON st.id = u.subtopic_id
+                   JOIN topics t ON t.id = st.topic_id
+                   WHERE stm.retired = 0
+                   GROUP BY t.subject_id
+               ),
+               question_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS questions
+                   FROM questions q
+                   JOIN topics t ON t.id = q.topic_id
+                   GROUP BY t.subject_id
+               ),
+               vocab_counts AS (
+                   SELECT v.subject_id AS subject_id, COUNT(*) AS vocab
+                   FROM vocab v
+                   GROUP BY v.subject_id
+               ),
+               attempt_counts AS (
+                   SELECT COALESCE(tq.subject_id, tu.subject_id) AS subject_id,
+                          COUNT(*) AS attempts,
+                          COALESCE(SUM(a.is_correct), 0) AS correct
+                   FROM attempts a
+                   LEFT JOIN questions q ON q.id = a.question_id
+                   LEFT JOIN topics tq ON tq.id = q.topic_id
+                   LEFT JOIN units u ON u.id = a.unit_id
+                   LEFT JOIN subtopics st ON st.id = u.subtopic_id
+                   LEFT JOIN topics tu ON tu.id = st.topic_id
+                   WHERE COALESCE(tq.subject_id, tu.subject_id) IS NOT NULL
+                   GROUP BY COALESCE(tq.subject_id, tu.subject_id)
+               )
+               SELECT s.name AS name,
+                      COALESCE(uc.units, 0) AS units,
+                      COALESCE(sc.statements, 0) AS statements,
+                      COALESCE(qc.questions, 0) AS questions,
+                      COALESCE(vc.vocab, 0) AS vocab,
+                      COALESCE(ac.attempts, 0) AS attempts,
+                      COALESCE(ac.correct, 0) AS correct
                FROM subjects s
+               LEFT JOIN unit_counts uc ON uc.subject_id = s.id
+               LEFT JOIN statement_counts sc ON sc.subject_id = s.id
+               LEFT JOIN question_counts qc ON qc.subject_id = s.id
+               LEFT JOIN vocab_counts vc ON vc.subject_id = s.id
+               LEFT JOIN attempt_counts ac ON ac.subject_id = s.id
                ORDER BY s.name"""
         )

@@ -9,6 +9,7 @@ The module is Qt-free and SQL-free, so the rules can be exercised directly.
 """
 from __future__ import annotations
 
+import heapq
 import random
 import re
 import unicodedata
@@ -78,6 +79,7 @@ MAX_TYPED_PER_UNIT = 3
 MAX_SINGLE_BEST_PER_UNIT = 3
 
 
+@lru_cache(maxsize=8192)
 def normalize(text: str) -> str:
     """Case and whitespace insensitive form used for duplicate/lookup checks."""
     text = unicodedata.normalize("NFKC", text or "")
@@ -104,19 +106,34 @@ def mentions_text(text: str, name: str) -> bool:
     return bool(needle) and needle in _squash(text)
 
 
+@lru_cache(maxsize=4096)
+def _aliases(
+    name: str,
+    abbreviation: str | None,
+    spelled_out: str | None,
+    accepted: tuple[str, ...],
+) -> tuple[str, ...]:
+    """Deduplicated names for one unit, cached by value, not by object."""
+    seen: set[str] = set()
+    aliases: list[str] = []
+    for value in (name, abbreviation, spelled_out, *accepted):
+        if not value:
+            continue
+        key = normalize(value)
+        if key not in seen:
+            seen.add(key)
+            aliases.append(value)
+    return tuple(aliases)
+
+
 def unit_aliases(unit: Unit) -> tuple[str, ...]:
     """Every way the content names this unit, in one deduplicated tuple."""
-    values = (
+    return _aliases(
         unit.name,
         unit.abbreviation,
         unit.spelled_out,
-        *unit.accepted_spellings,
+        tuple(unit.accepted_spellings),
     )
-    seen: list[str] = []
-    for value in values:
-        if value and normalize(value) not in {normalize(item) for item in seen}:
-            seen.append(value)
-    return tuple(seen)
 
 
 def reveals(statement: Statement, unit: Unit) -> bool:
@@ -293,13 +310,14 @@ def typed_recall(unit: Unit) -> list[Activity]:
         # A gap on the unit ("des Arbeitsspeichers") must accept the base form
         # and the other names of the same thing — but never a form the sentence
         # itself still shows, because that would give the answer away.
-        if any(normalize(alias) in normalize(answer) for alias in aliases):
+        normalized_answer = normalize(answer)
+        normalized_aliases = tuple((alias, normalize(alias)) for alias in aliases)
+        if any(key in normalized_answer for _alias, key in normalized_aliases):
             visible = normalize(statement.blanked())
             accepted = tuple(
                 alias
-                for alias in aliases
-                if normalize(alias) != normalize(answer)
-                and normalize(alias) not in visible
+                for alias, key in normalized_aliases
+                if key != normalized_answer and key not in visible
             )
         activities.append(
             Activity(
@@ -396,8 +414,10 @@ class DecoyPicker:
         self.rng = rng or random.Random()
         self._used: dict[str, int] = {}
 
-    def _rank(self, items, key):
-        return sorted(
+    def _rank(self, items, key, count):
+        # Only the first `count` items are used, so a full sort is wasted work.
+        return heapq.nsmallest(
+            count,
             items,
             key=lambda item: (self._used.get(key(item), 0), self.rng.random()),
         )
@@ -411,8 +431,8 @@ class DecoyPicker:
         for unit in candidates:
             unique.setdefault(unit.id, unit)
         picked = self._rank(
-            list(unique.values()), lambda unit: f"u{unit.id}"
-        )[:count]
+            list(unique.values()), lambda unit: f"u{unit.id}", count
+        )
         self._remember(picked, lambda unit: f"u{unit.id}")
         return picked
 
@@ -422,7 +442,7 @@ class DecoyPicker:
         for unit, statement in candidates:
             by_unit.setdefault(unit.id, []).append((unit, statement))
         options = [self.rng.choice(items) for items in by_unit.values()]
-        picked = self._rank(options, lambda pair: f"s{pair[1].id}")[:count]
+        picked = self._rank(options, lambda pair: f"s{pair[1].id}", count)
         self._remember(picked, lambda pair: f"s{pair[1].id}")
         return [statement for _unit, statement in picked]
 
@@ -706,17 +726,34 @@ def comparisons_for(pool: tuple[Unit, ...]) -> list[Activity]:
     if len(units) < 2:
         return []
 
+    # The property keys of a unit never change during a round, so compute them
+    # once instead of rebuilding both sets for every pair.
+    key_sets = [
+        frozenset(
+            statement.property_key
+            for statement in unit.askable()
+            if statement.property_key
+        )
+        for unit in units
+    ]
+
     groups: list[tuple[Unit, ...]] = []
+    group_ids: list[set[int]] = []
     for index, unit in enumerate(units):
-        for other in units[index + 1:]:
-            if len(_shared_property_keys((unit, other))) >= 2:
-                for group in groups:
-                    if unit in group or other in group:
-                        merged = tuple(dict.fromkeys((*group, unit, other)))
-                        groups[groups.index(group)] = merged
-                        break
-                else:
-                    groups.append((unit, other))
+        for other_index in range(index + 1, len(units)):
+            other = units[other_index]
+            if len(key_sets[index] & key_sets[other_index]) < 2:
+                continue
+            for group_index, ids in enumerate(group_ids):
+                if unit.id in ids or other.id in ids:
+                    groups[group_index] = tuple(
+                        dict.fromkeys((*groups[group_index], unit, other))
+                    )
+                    ids.update((unit.id, other.id))
+                    break
+            else:
+                groups.append((unit, other))
+                group_ids.append({unit.id, other.id})
 
     activities = []
     for group in groups:
@@ -878,10 +915,13 @@ def build_round(
     order = list(buckets)
     rng.shuffle(order)
     round_items: list[Activity] = []
-    while any(buckets[unit_id] for unit_id in order):
-        for unit_id in list(order):
+    while order:
+        remaining = []
+        for unit_id in order:
             if buckets[unit_id]:
                 round_items.append(buckets[unit_id].pop())
+                remaining.append(unit_id)
+        order = remaining
 
     for activity in extras:
         position = rng.randint(0, len(round_items)) if round_items else 0

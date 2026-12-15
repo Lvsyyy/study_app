@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from core.i18n import tr
 from core.net import ssl_context
 from core.paths import app_data_dir
+from core.relaunch import app_root, launch_command, start_detached
 
 # The commit feed is a normal GitHub page, so checking for updates no longer
 # spends the 60 requests per hour that the REST API allows each address. The
@@ -97,13 +98,9 @@ subprocess.Popen(launch_command, cwd=app_root)
 """
 
 
-def project_root() -> Path:
-    return Path(__file__).resolve().parent.parent
-
-
 def local_commit():
     """Commit of the running copy: the update marker, else the git checkout."""
-    marker = project_root() / ".study_app_commit"
+    marker = app_root() / ".study_app_commit"
     try:
         if marker.is_file():
             return marker.read_text(encoding="utf-8").strip() or None
@@ -111,7 +108,7 @@ def local_commit():
         return None
     try:
         result = subprocess.run(
-            ["git", "-C", str(project_root()), "rev-parse", "HEAD"],
+            ["git", "-C", str(app_root()), "rev-parse", "HEAD"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -308,8 +305,6 @@ def apply_archive(window, archive, commit):
 
     Returns an error message, or None once the helper was launched.
     """
-    launch_script = Path(sys.argv[0]).resolve()
-    launch_command = [sys.executable, str(launch_script), *sys.argv[1:]]
     folder = Path(archive).parent
     helper = folder / "apply_update.py"
     try:
@@ -317,24 +312,18 @@ def apply_archive(window, archive, commit):
     except OSError as error:
         return str(error)
 
-    flags = 0
-    if sys.platform == "win32":
-        flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
-
     try:
-        subprocess.Popen(
+        start_detached(
             [
                 sys.executable,
                 str(helper),
                 archive,
-                str(project_root()),
+                str(app_root()),
                 str(os.getpid()),
-                json.dumps(launch_command),
+                json.dumps(launch_command()),
                 commit,
             ],
-            cwd=folder,
-            creationflags=flags,
-            start_new_session=(sys.platform == "darwin"),
+            folder,
         )
     except Exception as error:
         return str(error)

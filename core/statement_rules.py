@@ -40,12 +40,16 @@ SEQUENCE_MARKERS = (
 )
 
 
+_SEQUENCE_PATTERNS = tuple(
+    (marker, re.compile(rf"(?<![\w-]){re.escape(marker)}(?![\w-])"))
+    for marker in SEQUENCE_MARKERS
+)
+
+
 def sequence_marks(text: str) -> list[str]:
     haystack = normalize(text)
     return [
-        marker
-        for marker in SEQUENCE_MARKERS
-        if re.search(rf"(?<![\w-]){re.escape(marker)}(?![\w-])", haystack)
+        marker for marker, pattern in _SEQUENCE_PATTERNS if pattern.search(haystack)
     ]
 
 
@@ -64,10 +68,11 @@ def statement_errors(
     """Every reason this statement would be refused, in plain words."""
     errors: list[str] = []
     text = text or ""
+    word_count = len(words(text))
 
-    if len(words(text)) < MIN_STATEMENT_WORDS:
+    if word_count < MIN_STATEMENT_WORDS:
         errors.append(
-            f"Statement has {len(words(text))} words, "
+            f"Statement has {word_count} words, "
             f"at least {MIN_STATEMENT_WORDS} are required: {text!r}"
         )
     if role not in ROLES:
@@ -88,8 +93,13 @@ def statement_errors(
         # A gap on the unit's own name is legal when the sentence names it once:
         # the worked example of the guide does exactly that. A second mention
         # gives the answer away, so the statement is refused instead.
-        if unit_name and normalize(unit_name) in normalize(text):
-            if normalize(text).count(normalize(unit_name)) > 1:
+        if unit_name:
+            normalized_text = normalize(text)
+            normalized_name = normalize(unit_name)
+            if (
+                normalized_name in normalized_text
+                and normalized_text.count(normalized_name) > 1
+            ):
                 errors.append(
                     f"Statement names its unit {unit_name!r} more than once "
                     f"and has a gap: {text!r}"
@@ -189,33 +199,37 @@ def coverage(units: list[Unit]) -> dict:
     """The coverage checklist of the guide, answered for one subtopic."""
     active = [unit for unit in units if unit.statements]
     askable = [unit for unit in active if unit.askable()]
+    askable_statements = [unit.askable() for unit in askable]
 
     has_gap = any(
-        statement.gap for unit in askable for statement in unit.askable()
+        statement.gap
+        for statements in askable_statements
+        for statement in statements
     )
     has_abbreviation = any(
         unit.abbreviation and unit.spelled_out for unit in active
     )
-    shared_keys = 0
-    for index, unit in enumerate(askable):
-        for other in askable[index + 1:]:
-            keys = {
-                statement.property_key
-                for statement in unit.askable()
-                if statement.property_key
-            } & {
-                statement.property_key
-                for statement in other.askable()
-                if statement.property_key
-            }
-            shared_keys = max(shared_keys, len(keys))
+    key_sets = [
+        frozenset(
+            statement.property_key
+            for statement in statements
+            if statement.property_key
+        )
+        for statements in askable_statements
+    ]
+    shared_keys = max(
+        (
+            len(key_sets[index] & key_sets[other])
+            for index in range(len(key_sets))
+            for other in range(index + 1, len(key_sets))
+        ),
+        default=0,
+    )
     ordering_ready = any(
-        len(
-            [
-                statement
-                for statement in unit.askable()
-                if statement.sequence_position is not None
-            ]
+        sum(
+            1
+            for statement in unit.askable()
+            if statement.sequence_position is not None
         )
         >= MIN_SEQUENCE
         for unit in active

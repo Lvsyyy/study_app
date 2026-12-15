@@ -1,7 +1,7 @@
 import json
 import random
 
-from PySide6.QtCore import QMimeData, Qt, Signal
+from PySide6.QtCore import QMimeData, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QDrag
 from PySide6.QtWidgets import (
     QApplication,
@@ -20,6 +20,24 @@ from core.i18n import tr
 from core.theme_manager import ThemeManager
 
 
+def _clear_layout(layout):
+    """Delete every widget in a layout, leaving the layout itself in place."""
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.deleteLater()
+
+
+def _decode_payload(raw):
+    """Decode a stored payload, returning an empty dict when it is not one."""
+    try:
+        value = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
 class _SortCard(QLabel):
     def __init__(self, text, card_index, palette, parent=None):
         super().__init__(text, parent)
@@ -29,7 +47,10 @@ class _SortCard(QLabel):
         self.setWordWrap(True)
         self.setMinimumHeight(76)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.setStyleSheet(f"border: 1px solid {palette['border']}; border-radius: 8px; padding: 12px; background: {palette['card']}; color: {palette['text']};")
+        self.setStyleSheet(
+            f"border: 1px solid {palette['border']}; border-radius: 8px; "
+            f"padding: 12px; background: {palette['card']}; color: {palette['text']};"
+        )
 
     def mousePressEvent(self, event):
         self._start = event.position().toPoint()
@@ -107,10 +128,7 @@ class _TableSort(QWidget):
         self._show_card()
 
     def _show_card(self):
-        while self.card_layout.count():
-            item = self.card_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+        _clear_layout(self.card_layout)
         if self.index >= len(self.cards):
             self.completed = True
             self.feedback.setText(tr("All cards placed correctly."))
@@ -153,9 +171,9 @@ class InteractiveQuestion(QWidget):
     """Multi-select, drag ordering and term-to-definition matching."""
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(0, 0, 0, 0)
-        self.layout.setSpacing(10)
+        self.body_layout = QVBoxLayout(self)
+        self.body_layout.setContentsMargins(0, 0, 0, 0)
+        self.body_layout.setSpacing(10)
         self.kind = None
         self.data = {}
         self.controls = []
@@ -251,11 +269,7 @@ class InteractiveQuestion(QWidget):
         """)
 
     def _clear(self):
-        while self.layout.count():
-            item = self.layout.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.deleteLater()
+        _clear_layout(self.body_layout)
         self.controls = []
         self.multi_select_indices = []
         self.order_list = None
@@ -268,80 +282,96 @@ class InteractiveQuestion(QWidget):
     def load(self, kind, raw_answer):
         self._clear()
         self.kind = kind
-        try:
-            self.data = json.loads(raw_answer)
-        except (TypeError, json.JSONDecodeError):
-            self.data = {}
-
-        if kind == "multi_select":
-            options = list(enumerate(self.data.get("options", [])))
-            random.shuffle(options)
-            for original_index, option in options:
-                control = QCheckBox(str(option))
-                self.controls.append(control)
-                self.multi_select_indices.append(original_index)
-                self.layout.addWidget(control)
-        elif kind == "single_best":
-            for index, option in enumerate(self.data.get("options", [])):
-                control = QRadioButton(str(option))
-                self.controls.append(control)
-                self.multi_select_indices.append(index)
-                self.layout.addWidget(control)
-        elif kind == "ordering":
-            self.layout.addWidget(QLabel(tr("Drag the items into the correct order:")))
-            self.order_list = QListWidget()
-            self.order_list.setAlternatingRowColors(True)
-            values = list(self.data.get("items", []))
-            item_count = len(values)
-            self.order_list.setMinimumHeight(min(560, max(280, item_count * 58 + 20)))
-            self.order_list.setMaximumHeight(560)
-            self.order_list.setDragDropMode(QListWidget.DragDropMode.InternalMove)
-            self.order_list.setDefaultDropAction(Qt.DropAction.MoveAction)
-            self.order_list.setDragEnabled(True)
-            self.order_list.setAcceptDrops(True)
-            self.order_list.setDropIndicatorShown(True)
-            random.shuffle(values)
-            for value in values:
-                self.order_list.addItem(str(value))
-            self.layout.addWidget(self.order_list)
-        elif kind == "table_sort":
-            self.table_sort = _TableSort(self.data, self._theme_palette)
-            self.layout.addWidget(self.table_sort)
-        elif kind == "matching":
-            # Randomise both the prompts and the definitions, so neither side
-            # can be answered from memory of the previous order.
-            indexed_pairs = list(enumerate(self.data.get("pairs", [])))
-            random.shuffle(indexed_pairs)
-            # Display row -> original pair index, needed to reveal the solution.
-            self.match_prompt_ids = [index for index, _pair in indexed_pairs]
-            self.match_definitions = [
-                (index, str(pair.get("right", "")))
-                for index, pair in indexed_pairs
-            ]
-            random.shuffle(self.match_definitions)
-            self.match_expected = [pair.get("right") for _index, pair in indexed_pairs]
-            for _index, pair in indexed_pairs:
-                row = QWidget()
-                row_layout = QVBoxLayout(row)
-                row_layout.setContentsMargins(0, 0, 0, 0)
-                row_layout.addWidget(QLabel(str(pair.get("left", ""))))
-                combo = QComboBox()
-                combo.setMaximumWidth(440)
-                combo.setMinimumHeight(64)
-                combo.setMaxVisibleItems(8)
-                view = combo.view()
-                view.setWordWrap(True)
-                view.setTextElideMode(Qt.TextElideMode.ElideNone)
-                view.setMinimumWidth(440)
-                combo.addItem(tr("Select a definition…"), None)
-                for definition_id, definition in self.match_definitions:
-                    combo.addItem(definition, definition_id)
-                row_layout.addWidget(combo)
-                self.match_options.append(combo)
-                self.layout.addWidget(row)
-            for combo in self.match_options:
-                combo.currentIndexChanged.connect(self._refresh_match_options)
+        self.data = _decode_payload(raw_answer)
+        loader = {
+            "multi_select": self._load_multi_select,
+            "single_best": self._load_single_best,
+            "ordering": self._load_ordering,
+            "table_sort": self._load_table_sort,
+            "matching": self._load_matching,
+        }.get(kind)
+        if loader is not None:
+            loader()
         self.setEnabled(True)
+
+    def _load_multi_select(self):
+        options = list(enumerate(self.data.get("options", [])))
+        random.shuffle(options)
+        for original_index, option in options:
+            control = QCheckBox(str(option))
+            self.controls.append(control)
+            self.multi_select_indices.append(original_index)
+            self.body_layout.addWidget(control)
+
+    def _load_single_best(self):
+        for index, option in enumerate(self.data.get("options", [])):
+            control = QRadioButton(str(option))
+            self.controls.append(control)
+            self.multi_select_indices.append(index)
+            self.body_layout.addWidget(control)
+
+    def _load_ordering(self):
+        self.body_layout.addWidget(
+            QLabel(tr("Drag the items into the correct order:"))
+        )
+        self.order_list = QListWidget()
+        self.order_list.setAlternatingRowColors(True)
+        values = list(self.data.get("items", []))
+        item_count = len(values)
+        self.order_list.setMinimumHeight(min(560, max(280, item_count * 58 + 20)))
+        self.order_list.setMaximumHeight(560)
+        self.order_list.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        self.order_list.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.order_list.setDragEnabled(True)
+        self.order_list.setAcceptDrops(True)
+        self.order_list.setDropIndicatorShown(True)
+        random.shuffle(values)
+        for value in values:
+            self.order_list.addItem(str(value))
+        self.body_layout.addWidget(self.order_list)
+
+    def _load_table_sort(self):
+        self.table_sort = _TableSort(self.data, self._theme_palette)
+        self.body_layout.addWidget(self.table_sort)
+
+    def _load_matching(self):
+        # Randomise both the prompts and the definitions, so neither side can
+        # be answered from memory of the previous order.
+        indexed_pairs = list(enumerate(self.data.get("pairs", [])))
+        random.shuffle(indexed_pairs)
+        # Display row -> original pair index, needed to reveal the solution.
+        self.match_prompt_ids = [index for index, _pair in indexed_pairs]
+        self.match_definitions = [
+            (index, str(pair.get("right", "")))
+            for index, pair in indexed_pairs
+        ]
+        random.shuffle(self.match_definitions)
+        self.match_expected = [pair.get("right") for _index, pair in indexed_pairs]
+        for _index, pair in indexed_pairs:
+            row = QWidget()
+            row_layout = QVBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.addWidget(QLabel(str(pair.get("left", ""))))
+            combo = self._definition_combo()
+            row_layout.addWidget(combo)
+            self.match_options.append(combo)
+            self.body_layout.addWidget(row)
+        for combo in self.match_options:
+            combo.currentIndexChanged.connect(self._refresh_match_options)
+
+    def _definition_combo(self):
+        combo = QComboBox()
+        combo.setMaximumWidth(440)
+        combo.setMinimumHeight(64)
+        combo.setMaxVisibleItems(8)
+        view = combo.view()
+        view.setWordWrap(True)
+        view.setTextElideMode(Qt.TextElideMode.ElideNone)
+        view.setMinimumWidth(440)
+        combo.addItem(tr("Select a definition…"), None)
+        for definition_id, definition in self.match_definitions:
+            combo.addItem(definition, definition_id)
+        return combo
 
     def _refresh_match_options(self, *_):
         """Remove definitions selected elsewhere from every other dropdown."""
@@ -352,15 +382,14 @@ class InteractiveQuestion(QWidget):
                 value for other_index, value in enumerate(selected)
                 if other_index != index and value is not None
             }
-            combo.blockSignals(True)
-            combo.clear()
-            combo.addItem(tr("Select a definition…"), None)
-            for definition_id, definition in self.match_definitions:
-                if definition_id not in unavailable:
-                    combo.addItem(definition, definition_id)
-            selected_index = combo.findData(current)
-            combo.setCurrentIndex(selected_index if selected_index >= 0 else 0)
-            combo.blockSignals(False)
+            with QSignalBlocker(combo):
+                combo.clear()
+                combo.addItem(tr("Select a definition…"), None)
+                for definition_id, definition in self.match_definitions:
+                    if definition_id not in unavailable:
+                        combo.addItem(definition, definition_id)
+                selected_index = combo.findData(current)
+                combo.setCurrentIndex(selected_index if selected_index >= 0 else 0)
 
     def set_answer_locked(self, locked):
         if self.kind == "ordering" and self.order_list:
@@ -378,22 +407,50 @@ class InteractiveQuestion(QWidget):
 
     def get_answer(self):
         if self.kind == "multi_select":
-            return json.dumps([self.multi_select_indices[i] for i, control in enumerate(self.controls) if control.isChecked()])
+            return self._multi_select_answer()
         if self.kind == "single_best":
-            return json.dumps(
-                [index for index, control in enumerate(self.controls) if control.isChecked()]
-            )
-        if self.kind == "ordering" and self.order_list:
-            return json.dumps([self.order_list.item(i).text() for i in range(self.order_list.count())], ensure_ascii=False)
+            return self._single_best_answer()
+        if self.kind == "ordering":
+            return self._ordering_answer()
         if self.kind == "matching":
-            definitions = dict(self.match_definitions)
-            return json.dumps(
-                [definitions.get(combo.currentData()) for combo in self.match_options],
-                ensure_ascii=False,
-            )
-        if self.kind == "table_sort" and self.table_sort:
-            return self.table_sort.get_answer()
+            return self._matching_answer()
+        if self.kind == "table_sort":
+            return self._table_sort_answer()
         return ""
+
+    def _multi_select_answer(self):
+        chosen = [
+            self.multi_select_indices[index]
+            for index, control in enumerate(self.controls)
+            if control.isChecked()
+        ]
+        return json.dumps(chosen)
+
+    def _single_best_answer(self):
+        chosen = [
+            index for index, control in enumerate(self.controls)
+            if control.isChecked()
+        ]
+        return json.dumps(chosen)
+
+    def _ordering_answer(self):
+        if self.order_list is None:
+            return ""
+        values = [
+            self.order_list.item(index).text()
+            for index in range(self.order_list.count())
+        ]
+        return json.dumps(values, ensure_ascii=False)
+
+    def _matching_answer(self):
+        definitions = dict(self.match_definitions)
+        values = [
+            definitions.get(combo.currentData()) for combo in self.match_options
+        ]
+        return json.dumps(values, ensure_ascii=False)
+
+    def _table_sort_answer(self):
+        return self.table_sort.get_answer() if self.table_sort else ""
 
     def is_correct(self):
         try:
@@ -406,27 +463,38 @@ class InteractiveQuestion(QWidget):
             return entered == self.data.get("items", [])
         if self.kind == "matching":
             return entered == self.match_expected
-        if self.kind == "table_sort" and self.table_sort:
-            return self.table_sort.is_correct()
+        if self.kind == "table_sort":
+            return bool(self.table_sort and self.table_sort.is_correct())
         return False
 
     def reveal_solution(self):
         if self.kind in ("multi_select", "single_best"):
-            correct = set(self.data.get("correct", []))
-            for control, original_index in zip(
-                self.controls, self.multi_select_indices, strict=True
-            ):
-                control.setChecked(original_index in correct)
-        elif self.kind == "ordering" and self.order_list:
-            self.order_list.clear()
-            for value in self.data.get("items", []):
-                self.order_list.addItem(str(value))
+            self._reveal_choices()
+        elif self.kind == "ordering":
+            self._reveal_order()
         elif self.kind == "table_sort" and self.table_sort:
             self.table_sort.reveal_solution()
         elif self.kind == "matching":
-            for combo, pair_id in zip(
-                self.match_options, self.match_prompt_ids, strict=True
-            ):
-                index = combo.findData(pair_id)
-                if index >= 0:
-                    combo.setCurrentIndex(index)
+            self._reveal_matches()
+
+    def _reveal_choices(self):
+        correct = set(self.data.get("correct", []))
+        for control, original_index in zip(
+            self.controls, self.multi_select_indices, strict=True
+        ):
+            control.setChecked(original_index in correct)
+
+    def _reveal_order(self):
+        if self.order_list is None:
+            return
+        self.order_list.clear()
+        for value in self.data.get("items", []):
+            self.order_list.addItem(str(value))
+
+    def _reveal_matches(self):
+        for combo, pair_id in zip(
+            self.match_options, self.match_prompt_ids, strict=True
+        ):
+            index = combo.findData(pair_id)
+            if index >= 0:
+                combo.setCurrentIndex(index)

@@ -16,7 +16,7 @@ from core.math_question_generator import (
     ELECTRO_TOPIC,
     MathQuestionGenerator,
 )
-from core.practice_batches import batch_subtopics, exam_batch
+from core.practice_batches import batch_subtopics, exam_batch, exam_subject_code
 from core.question_engine import build_round
 from core.relaunch import relaunch
 from core.session_tracker import SessionTracker
@@ -257,7 +257,13 @@ class MainWindow(QMainWindow):
             subject,
             self.statement_repository.subject_tree(subject),
             exercises=self._exercises_for(subject),
-            exam_available=subject in self._subjects_with_upcoming_exams(),
+            # A static batch is exam material on its own, like the exam marker
+            # on the website; other subjects only show the button for an
+            # upcoming WebUntis exam.
+            exam_available=(
+                bool(exam_batch(subject))
+                or subject in self._subjects_with_upcoming_exams()
+            ),
             vocab_units=self._vocab_units_for(subject),
             generator=self._generator_for(subject),
         )
@@ -297,7 +303,7 @@ class MainWindow(QMainWindow):
         """Language subjects practise their word list beside the statements."""
         return self.vocab_repository.units() if subject == "English" else ()
 
-    def start_vocab_practice(self, subject, unit=""):
+    def start_vocab_practice(self, subject, unit="", label=None):
         """Run the word list on the page every other subject practises on.
 
         A word becomes a typed-recall item, so the round has the same header,
@@ -310,29 +316,13 @@ class MainWindow(QMainWindow):
         activities = rebuild()
         if not activities:
             return
-        heading = f"{subject} · {unit}" if unit else f"{subject} · {tr('Vocabulary')}"
+        heading = label or (
+            f"{subject} · {unit}" if unit else f"{subject} · {tr('Vocabulary')}"
+        )
         self.statement_page.set_round(
             heading, activities, rebuild=rebuild, source=self.vocab_practice
         )
         self._enter_practice(subject, page=self.statement_page)
-
-    @staticmethod
-    def _exam_subject_code(exam):
-        aliases = {
-            "netzwerktechnik": "NT",
-            "betriebssysteme": "BS",
-            "computersystem": "CS",
-            "computersystem praxis": "CS_P",
-            "pug": "PuG",
-            "politik und gesellschaft": "PuG",
-        }
-        for value in (exam.get("subject_short"), exam.get("subject")):
-            normalized = " ".join(str(value or "").strip().casefold().split())
-            if normalized in {"nt", "bs", "cs", "cs_p"}:
-                return normalized.upper()
-            if normalized in aliases:
-                return aliases[normalized]
-        return None
 
     def _set_exams(self, exams, error=""):
         self.dashboard.set_exams(exams, error)
@@ -342,7 +332,9 @@ class MainWindow(QMainWindow):
     def _subjects_with_upcoming_exams(self):
         return {
             code for exam in self.dashboard.exams
-            if (code := self._exam_subject_code(exam)) is not None
+            if (code := exam_subject_code(
+                exam.get("subject_short"), exam.get("subject")
+            )) is not None
         }
 
     def _enter_practice(self, subject, return_page="SubjectMenu", page=None):
@@ -409,11 +401,19 @@ class MainWindow(QMainWindow):
         self.start_statement_practice(subject, topic=topic)
 
     def start_exam_practice(self, subject_or_code):
-        code = self._exam_subject_code({
-            "subject_short": subject_or_code,
-            "subject": subject_or_code,
-        })
-        if code not in {"NT", "BS", "CS", "CS_P", "PuG"}:
+        code = exam_subject_code(subject_or_code)
+        if code is None:
+            return
+        if code == "Math":
+            self.show_math_menu()
+            return
+
+        # The language subject has no statements; its exam batch is the whole
+        # word list, so the exam round is a vocabulary round.
+        if code == "English" and self.vocab_repository.units():
+            self.start_vocab_practice(
+                code, label=f"{subject_or_code} · {tr('Exam practice')}"
+            )
             return
 
         # An exam covers the parts of the batch, not the whole subject.
@@ -426,7 +426,7 @@ class MainWindow(QMainWindow):
                 self.start_statement_practice(
                     code,
                     subtopics=subtopics,
-                    label=f"{code} · {tr('Exam practice')}",
+                    label=f"{subject_or_code} · {tr('Exam practice')}",
                 )
                 return
 
@@ -436,7 +436,7 @@ class MainWindow(QMainWindow):
         )
         if has_units:
             self.start_statement_practice(
-                code, label=f"{code} · {tr('Exam practice')}"
+                code, label=f"{subject_or_code} · {tr('Exam practice')}"
             )
             return
 
@@ -444,8 +444,11 @@ class MainWindow(QMainWindow):
         def rebuild():
             return self.question_repository.get_study_queue(code)
 
+        queue = rebuild()
+        if not queue:
+            return
         self.question_page.set_queue(
-            f"{code} · {tr('Exam practice')}", rebuild(), rebuild=rebuild
+            f"{subject_or_code} · {tr('Exam practice')}", queue, rebuild=rebuild
         )
         self._enter_practice(code)
 

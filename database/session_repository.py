@@ -1,6 +1,11 @@
 from .database import utc_now
 
 
+def _clamp(value) -> int:
+    """A session counter is never negative."""
+    return max(0, int(value))
+
+
 class SessionRepository:
     def __init__(self, db):
         self.db = db
@@ -19,7 +24,7 @@ class SessionRepository:
                 """UPDATE study_sessions
                    SET duration = ?, questions_completed = ?
                    WHERE id = ?""",
-                (max(0, int(duration_seconds)), max(0, int(questions_completed)), session_id),
+                (_clamp(duration_seconds), _clamp(questions_completed), session_id),
             )
 
     def finish(self, session_id, duration_seconds, questions_completed):
@@ -30,8 +35,8 @@ class SessionRepository:
                    WHERE id = ?""",
                 (
                     utc_now(),
-                    max(0, int(duration_seconds)),
-                    max(0, int(questions_completed)),
+                    _clamp(duration_seconds),
+                    _clamp(questions_completed),
                     session_id,
                 ),
             )

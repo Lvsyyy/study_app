@@ -243,7 +243,12 @@ class QuestionPage(QWidget):
             parse_answer(template) if template else None,
         )
         self._apply_view(question, question_type, template, data)
+        self._update_progress(question)
+        self._update_saved(question)
+        self._load_image(question["question_image"])
+        self.state_changed.emit()
 
+    def _update_progress(self, question):
         self.hint_button.setEnabled(bool(question["hint"]))
         difficulty = question["difficulty"]
         self.topic.setText(
@@ -259,7 +264,6 @@ class QuestionPage(QWidget):
                 total=len(self.queue),
             )
         )
-        self._set_saved_button(bool(question["is_saved"]))
         self.accuracy_label.setText(
             tr(
                 "Topic accuracy: {accuracy}% over {attempts} attempts",
@@ -268,19 +272,17 @@ class QuestionPage(QWidget):
             )
             if question["topic_attempts"] else tr("No attempts in this topic yet")
         )
-        self._load_image(question["question_image"])
-        self.state_changed.emit()
+
+    def _update_saved(self, question):
+        self._set_saved_button(bool(question["is_saved"]))
 
     def _apply_view(self, question, question_type, template, data):
         """Show only the answer view that belongs to this question type."""
-        question_text = question["question_text"]
+        self.question_text.setText(question["question_text"])
+        self.question_text.show()
+        self._hide_answer_views()
 
         if self.mode == PAP:
-            self.question_text.setText(question_text)
-            self.question_text.show()
-            self.answer.hide()
-            self.calculation_answer.hide()
-            self.table_answer.hide()
             try:
                 self.pap_editor.load_config(data or {})
             except (AttributeError, TypeError, ValueError):
@@ -289,43 +291,32 @@ class QuestionPage(QWidget):
             return
 
         if self.mode == INTERACTIVE:
-            self.question_text.setText(question_text)
-            self.question_text.show()
-            self.answer.hide()
-            self.calculation_answer.hide()
-            self.table_answer.hide()
-            self.pap_editor.hide()
             self.interactive_question.load(question_type, question["answer"])
             self.interactive_question.show()
             self.interactive_question.setEnabled(True)
             return
 
         if self.mode == TABLE:
-            self.question_text.setText(question_text)
-            self.question_text.show()
-            self.answer.hide()
-            self.calculation_answer.hide()
-            self.pap_editor.hide()
             self.table_answer.show_data(parse_answer(template))
             self.table_answer.show()
             self.table_answer.focus_first()
             return
 
-        self.question_text.setText(question_text)
-        self.question_text.show()
-        self.table_answer.hide()
-        self.interactive_question.hide()
-        self.pap_editor.hide()
         if template:
-            self.answer.hide()
             self.calculation_answer.setPlainText(template)
             self.calculation_answer.show()
             self.calculation_answer.setFocus()
         else:
-            self.calculation_answer.hide()
-            self.answer.show()
             self.answer.clear()
+            self.answer.show()
             self.answer.setFocus()
+
+    def _hide_answer_views(self):
+        self.answer.hide()
+        self.calculation_answer.hide()
+        self.table_answer.hide()
+        self.interactive_question.hide()
+        self.pap_editor.hide()
 
     def _reset_answer_views(self):
         self.solution_panel.reset()
@@ -366,7 +357,7 @@ class QuestionPage(QWidget):
         self.pap_editor.set_editing_enabled(False)
         self.primary_button.setText(tr("Next  →"))
 
-    def _show_empty(self, message):
+    def _show_empty(self, message, emit=True):
         self.current = None
         self._finished = False
         self.mode = TEXT
@@ -384,10 +375,11 @@ class QuestionPage(QWidget):
         self._controls_enabled(False)
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
-        self.state_changed.emit()
+        if emit:
+            self.state_changed.emit()
 
     def _show_finished(self):
-        self._show_empty(tr("Round complete"))
+        self._show_empty(tr("Round complete"), emit=False)
         self.topic.setText(self.heading)
         self.feedback.setText(
             tr(
@@ -437,7 +429,6 @@ class QuestionPage(QWidget):
         return self.answer.text()
 
     def _answer_is_correct(self, entered, alternatives):
-        data = self._answer_data()
         if self.mode == PAP:
             return self.pap_editor.is_correct(self.current["answer"])
         if self.mode == INTERACTIVE:
@@ -448,11 +439,7 @@ class QuestionPage(QWidget):
         if self.current is None:
             if self._finished:
                 if self._generator is not None:
-                    self.queue = []
-                    self.index = 0
-                    self._round_correct = 0
-                    self._round_answered = 0
-                    self._load_current()
+                    self._restart_generator()
                 else:
                     ids = self._rebuild() if self._rebuild else self.queue
                     self.set_queue(self.heading, ids, self._rebuild)
@@ -462,8 +449,15 @@ class QuestionPage(QWidget):
         else:
             self.check_answer()
 
+    def _restart_generator(self):
+        self.queue = []
+        self.index = 0
+        self._round_correct = 0
+        self._round_answered = 0
+        self._load_current()
+
     def _record_first_attempt(self, text, correct):
-        if self._attempted:
+        if self._attempted or self.current is None:
             return None
         self._attempted = True
         elapsed = time.monotonic() - self._started
@@ -477,7 +471,7 @@ class QuestionPage(QWidget):
         if self.current is None or self._solved:
             return
         entered = self._input_text().strip()
-        if not entered.strip():
+        if not entered:
             self.feedback.setText(tr("Enter an answer first."))
             set_state(self.feedback, None)
             return

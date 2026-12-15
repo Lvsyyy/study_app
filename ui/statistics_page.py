@@ -18,6 +18,7 @@ class StatisticsPage(QWidget):
         super().__init__()
         self.statistics = statistics
         self.attempts = attempts
+        self._rows_signature = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         scroll = QScrollArea()
@@ -76,43 +77,64 @@ class StatisticsPage(QWidget):
             tr("{days} d", days=self.statistics.longest_streak())
         )
 
-        clear_layout(self.subject_rows)
         rows = [s for s in self.statistics.subject_stats() if s["attempts"] > 0]
+        weak = self.attempts.weak_points(limit=8)
+        signature = (
+            tuple((s["name"], s["attempts"], s["correct"]) for s in rows),
+            tuple(
+                (w["subject_name"], w["topic_name"], w["accuracy"], w["attempts"])
+                for w in weak
+            ),
+        )
+        if signature == self._rows_signature:
+            return
+        self._rows_signature = signature
+
+        clear_layout(self.subject_rows)
         if not rows:
             self.subject_rows.addWidget(muted_label("No attempts recorded yet."))
         for subject in rows:
-            accuracy = 100.0 * subject["correct"] / subject["attempts"]
-            line = QHBoxLayout()
-            name = QLabel(subject["name"])
-            name.setMinimumWidth(80)
-            line.addWidget(name)
-            line.addWidget(progress_bar(accuracy), 1)
-            detail = muted_label(
-                tr(
-                    "{percent}  ({attempts} attempts)",
-                    percent=format_percent(accuracy),
-                    attempts=subject["attempts"],
-                )
-            )
-            detail.setMinimumWidth(130)
-            line.addWidget(detail)
-            self.subject_rows.addLayout(line)
+            self.subject_rows.addLayout(self._subject_row(subject))
 
         clear_layout(self.weak_rows)
-        weak = self.attempts.weak_points(limit=8)
         if not weak:
-            self.weak_rows.addWidget(muted_label("Not enough attempt data yet (needs 2+ per topic)."))
+            self.weak_rows.addWidget(
+                muted_label("Not enough attempt data yet (needs 2+ per topic).")
+            )
         for item in weak:
-            line = QHBoxLayout()
-            line.addWidget(QLabel(f"{item['subject_name']} · {item['topic_name']}"))
-            line.addStretch()
-            line.addWidget(
-                muted_label(
-                    tr(
-                        "{accuracy}%  ({attempts} attempts)",
-                        accuracy=item["accuracy"],
-                        attempts=item["attempts"],
-                    )
+            self.weak_rows.addLayout(self._weak_row(item))
+
+    @staticmethod
+    def _subject_row(subject):
+        accuracy = 100.0 * subject["correct"] / subject["attempts"]
+        line = QHBoxLayout()
+        name = QLabel(subject["name"])
+        name.setMinimumWidth(80)
+        line.addWidget(name)
+        line.addWidget(progress_bar(accuracy), 1)
+        detail = muted_label(
+            tr(
+                "{percent}  ({attempts} attempts)",
+                percent=format_percent(accuracy),
+                attempts=subject["attempts"],
+            )
+        )
+        detail.setMinimumWidth(130)
+        line.addWidget(detail)
+        return line
+
+    @staticmethod
+    def _weak_row(item):
+        line = QHBoxLayout()
+        line.addWidget(QLabel(f"{item['subject_name']} · {item['topic_name']}"))
+        line.addStretch()
+        line.addWidget(
+            muted_label(
+                tr(
+                    "{accuracy}%  ({attempts} attempts)",
+                    accuracy=item["accuracy"],
+                    attempts=item["attempts"],
                 )
             )
-            self.weak_rows.addLayout(line)
+        )
+        return line

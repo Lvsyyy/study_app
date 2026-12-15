@@ -2,9 +2,11 @@
 import ssl
 import subprocess
 import sys
+from functools import lru_cache
 
 
-def ssl_context():
+@lru_cache(maxsize=1)
+def ssl_context() -> ssl.SSLContext:
     """Build a verified TLS context using certifi or macOS system roots."""
     try:
         import certifi

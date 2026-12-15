@@ -17,9 +17,57 @@ EXAM_BATCHES: dict[str, dict] = {
     "English": {"all_topics": True},
 }
 
+# WebUntis reports school subjects by their long or short name. The app keeps
+# one language subject, English, whose word list is practised in both
+# directions, so a Deutsch or Englisch exam uses that word list.
+EXAM_SUBJECT_ALIASES: dict[str, str] = {
+    "nt": "NT",
+    "netzwerktechnik": "NT",
+    "bs": "BS",
+    "betriebssysteme": "BS",
+    "betriebssysteme/netzwerktechnik": "BS",
+    "cs": "CS",
+    "computersystem": "CS",
+    "computersysteme": "CS",
+    "computersysteme gruppe 1": "CS",
+    "computersysteme gruppe 2": "CS",
+    "cs 1": "CS",
+    "cs 2": "CS",
+    "cs_p": "CS_P",
+    "computersystem praxis": "CS_P",
+    "computersysteme praxis": "CS_P",
+    "pug": "PuG",
+    "politik und gesellschaft": "PuG",
+    "math": "Math",
+    "mathematik": "Math",
+    "m": "Math",
+    "english": "English",
+    "englisch": "English",
+    "e": "English",
+    "deutsch": "English",
+    "german": "English",
+    "d": "English",
+}
+
 
 def exam_batch(subject: str) -> dict | None:
     return EXAM_BATCHES.get(subject)
+
+
+def exam_subject_code(*names: str) -> str | None:
+    """Map a school subject name or short name to an app subject code.
+
+    Both names from WebUntis are passed in, so a short name such as ``D`` or
+    ``CS 2`` resolves even when the long name uses a different spelling.
+    """
+    for value in names:
+        normalized = " ".join(str(value or "").strip().casefold().split())
+        if not normalized:
+            continue
+        code = EXAM_SUBJECT_ALIASES.get(normalized)
+        if code:
+            return code
+    return None
 
 
 def exam_covers(subject: str, topic: str, heading: str = "") -> bool:
@@ -44,8 +92,15 @@ def batch_subtopics(tree, batch: dict) -> tuple[str, ...]:
     """The subtopics a batch covers, in the order the subject tree lists them.
 
     Topics cover all their subtopics, named subtopics are added on top, and
-    duplicates disappear, so overlapping entries are harmless.
+    duplicates disappear, so overlapping entries are harmless. An `all_topics`
+    batch covers every subtopic the tree carries.
     """
+    if batch.get("all_topics"):
+        return tuple(
+            subtopic["name"]
+            for topic in tree
+            for subtopic in topic["subtopics"]
+        )
     topics = set(batch.get("topics", ()))
     subtopics = set(batch.get("subtopics", ()))
     names: list[str] = []

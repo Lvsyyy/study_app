@@ -10,8 +10,9 @@ from core.i18n import tr
 
 
 def repolish(widget):
-    widget.style().unpolish(widget)
-    widget.style().polish(widget)
+    style = widget.style()
+    style.unpolish(widget)
+    style.polish(widget)
 
 
 def card(parent=None, padding=16):
@@ -23,10 +24,17 @@ def card(parent=None, padding=16):
     return frame, layout
 
 
-def _role_label(text, role):
+def _label(text, role=None, muted=False):
     label = QLabel(tr(text))
-    label.setProperty("role", role)
+    if role:
+        label.setProperty("role", role)
+    if muted:
+        label.setProperty("muted", True)
     return label
+
+
+def _role_label(text, role):
+    return _label(text, role=role)
 
 
 def title_label(text):
@@ -38,9 +46,7 @@ def section_title(text):
 
 
 def muted_label(text=""):
-    label = QLabel(tr(text))
-    label.setProperty("muted", True)
-    return label
+    return _label(text, muted=True)
 
 
 def action_button(text, primary=False):
@@ -76,6 +82,8 @@ def set_state(label, state):
 def clear_layout(layout):
     while layout.count():
         item = layout.takeAt(0)
+        if item is None:
+            continue
         widget = item.widget()
         child_layout = item.layout()
         if widget is not None:

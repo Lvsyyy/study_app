@@ -4,7 +4,6 @@ One widget per answer shape (calculation tables, reference solution), so the
 page only has to orchestrate a round.
 """
 import json
-import re
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -23,43 +22,51 @@ from core.i18n import tr
 from ui.pap_editor import PapEditor
 
 
+def _clear_layout(layout):
+    """Delete every widget in a layout, leaving the layout itself in place."""
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.deleteLater()
+
 
 class TableAnswer(QWidget):
     """Editable calculation tables for questions with a table template."""
 
     def __init__(self):
         super().__init__()
-        self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(0, 0, 0, 0)
-        self.layout.setSpacing(14)
+        self.body_layout = QVBoxLayout(self)
+        self.body_layout.setContentsMargins(0, 0, 0, 0)
+        self.body_layout.setSpacing(14)
         self.tables = []
         self.titles = []
         self.hide()
 
     def clear(self):
-        while self.layout.count():
-            item = self.layout.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.deleteLater()
+        _clear_layout(self.body_layout)
         self.tables = []
         self.titles = []
 
     def show_data(self, data):
         self.clear()
-        tables = data.get("tables") if isinstance(data, dict) else None
+        if not isinstance(data, dict):
+            return
+        tables = data.get("tables")
         entries = tables if isinstance(tables, list) else [data]
         for entry in entries:
+            if not isinstance(entry, dict):
+                continue
             self.titles.append(entry.get("title", ""))
             if entry.get("title"):
                 heading = QLabel(entry["title"])
                 heading.setWordWrap(True)
                 heading.setProperty("role", "question")
-                self.layout.addWidget(heading)
+                self.body_layout.addWidget(heading)
             table = QTableWidget()
             self._populate(table, entry)
             self.tables.append(table)
-            self.layout.addWidget(table)
+            self.body_layout.addWidget(table)
 
     def focus_first(self):
         if self.tables:
@@ -67,6 +74,8 @@ class TableAnswer(QWidget):
 
     def value(self):
         tables = [self._table_data(table) for table in self.tables]
+        if not tables:
+            return ""
         if len(tables) > 1:
             return json.dumps({
                 "tables": [
@@ -78,11 +87,34 @@ class TableAnswer(QWidget):
 
     @staticmethod
     def _populate(table, data, show_answer=False):
-        headers, rows = data["headers"], data["rows"]
+        if not isinstance(data, dict):
+            return
+        headers = list(data.get("headers") or [])
+        rows = list(data.get("rows") or [])
         binary_layout = bool(headers and headers[0] == "__binary_layout__")
-        table.setProperty("binary_layout", binary_layout)
         if binary_layout:
             headers = headers[1:]
+        TableAnswer._set_resize_modes(table, headers, binary_layout)
+        if not show_answer and headers == ["Rechnung", "R", "GQ"]:
+            rows = [["", "", ""] for _row in rows]
+
+        table.clear()
+        table.setColumnCount(len(headers))
+        table.setRowCount(len(rows))
+        table.setHorizontalHeaderLabels(headers)
+        TableAnswer._style_table(table, binary_layout)
+        for row_index, row in enumerate(rows):
+            if binary_layout and row and row[0] == "__SEPARATOR__":
+                TableAnswer._add_separator_row(table, row_index, len(headers))
+            else:
+                TableAnswer._fill_row(table, row_index, row)
+        table.resizeRowsToContents()
+        TableAnswer._fit_height(table)
+
+    @staticmethod
+    def _set_resize_modes(table, headers, binary_layout):
+        table.setProperty("binary_layout", binary_layout)
+        if binary_layout:
             table.horizontalHeader().setSectionResizeMode(
                 0, QHeaderView.ResizeMode.ResizeToContents
             )
@@ -91,14 +123,12 @@ class TableAnswer(QWidget):
                     column, QHeaderView.ResizeMode.Stretch
                 )
         else:
-            table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        if not show_answer and headers == ["Rechnung", "R", "GQ"]:
-            rows = [["", "", ""] for _ in rows]
+            table.horizontalHeader().setSectionResizeMode(
+                QHeaderView.ResizeMode.Stretch
+            )
 
-        table.clear()
-        table.setColumnCount(len(headers))
-        table.setRowCount(len(rows))
-        table.setHorizontalHeaderLabels(headers)
+    @staticmethod
+    def _style_table(table, binary_layout):
         table.horizontalHeader().setVisible(not binary_layout)
         table.verticalHeader().setVisible(False)
         table.setAlternatingRowColors(True)
@@ -109,30 +139,34 @@ class TableAnswer(QWidget):
         )
         table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        for row_index, row in enumerate(rows):
-            separator = binary_layout and row and row[0] == "__SEPARATOR__"
-            if separator:
-                for column_index in range(len(headers)):
-                    item = QTableWidgetItem("")
-                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-                    if column_index == 0:
-                        item.setData(Qt.ItemDataRole.UserRole, "__SEPARATOR__")
-                    table.setItem(row_index, column_index, item)
 
-                    divider = QFrame()
-                    divider.setFrameShape(QFrame.Shape.HLine)
-                    divider.setFrameShadow(QFrame.Shadow.Plain)
-                    divider.setLineWidth(2)
-                    divider.setMidLineWidth(0)
-                    table.setCellWidget(row_index, column_index, divider)
-                continue
-            for column_index, value in enumerate(row):
-                item = QTableWidgetItem(str(value or ""))
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if value not in (None, "") and "____" not in str(value):
-                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-                table.setItem(row_index, column_index, item)
-        table.resizeRowsToContents()
+    @staticmethod
+    def _add_separator_row(table, row_index, column_count):
+        for column_index in range(column_count):
+            item = QTableWidgetItem("")
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            if column_index == 0:
+                item.setData(Qt.ItemDataRole.UserRole, "__SEPARATOR__")
+            table.setItem(row_index, column_index, item)
+
+            divider = QFrame()
+            divider.setFrameShape(QFrame.Shape.HLine)
+            divider.setFrameShadow(QFrame.Shadow.Plain)
+            divider.setLineWidth(2)
+            divider.setMidLineWidth(0)
+            table.setCellWidget(row_index, column_index, divider)
+
+    @staticmethod
+    def _fill_row(table, row_index, row):
+        for column_index, value in enumerate(row):
+            item = QTableWidgetItem(str(value or ""))
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            if value not in (None, "") and "____" not in str(value):
+                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            table.setItem(row_index, column_index, item)
+
+    @staticmethod
+    def _fit_height(table):
         table_height = (
             table.horizontalHeader().height()
             + sum(table.rowHeight(row) for row in range(table.rowCount()))
@@ -150,21 +184,25 @@ class TableAnswer(QWidget):
         binary_layout = bool(table.property("binary_layout"))
         if binary_layout:
             headers.insert(0, "__binary_layout__")
-        rows = []
-        for row in range(table.rowCount()):
-            first = table.item(row, 0)
-            if (
-                binary_layout
-                and first
-                and first.data(Qt.ItemDataRole.UserRole) == "__SEPARATOR__"
-            ):
-                rows.append(["__SEPARATOR__", *[""] * (table.columnCount() - 1)])
-                continue
-            rows.append([
-                table.item(row, column).text() if table.item(row, column) else ""
-                for column in range(table.columnCount())
-            ])
+        rows = [
+            TableAnswer._row_data(table, row, binary_layout)
+            for row in range(table.rowCount())
+        ]
         return {"headers": headers, "rows": rows}
+
+    @staticmethod
+    def _row_data(table, row, binary_layout):
+        first = table.item(row, 0)
+        if (
+            binary_layout
+            and first
+            and first.data(Qt.ItemDataRole.UserRole) == "__SEPARATOR__"
+        ):
+            return ["__SEPARATOR__", *[""] * (table.columnCount() - 1)]
+        return [
+            table.item(row, column).text() if table.item(row, column) else ""
+            for column in range(table.columnCount())
+        ]
 
 
 class SolutionPanel(QFrame):
@@ -210,11 +248,7 @@ class SolutionPanel(QFrame):
         self.diagram.reset()
 
     def _clear_tables(self):
-        while self.tables_layout.count():
-            item = self.tables_layout.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.deleteLater()
+        _clear_layout(self.tables_layout)
         self.tables = []
 
     def show_text(self, text):
@@ -233,6 +267,8 @@ class SolutionPanel(QFrame):
         tables = data.get("tables") if isinstance(data, dict) else None
         entries = tables if isinstance(tables, list) else [data]
         for entry in entries:
+            if not isinstance(entry, dict):
+                continue
             if entry.get("title"):
                 heading = QLabel(str(entry["title"]))
                 heading.setWordWrap(True)

@@ -104,7 +104,11 @@ class SubjectMenuPage(QWidget):
             self._add_generator_card(subject, generator)
 
         if vocab_units:
-            self._add_vocab_card(subject, vocab_units)
+            # A subject with topics already has the exam button in its mix
+            # card; a word-list-only subject needs its own.
+            self._add_vocab_card(
+                subject, vocab_units, exam_available and not tree
+            )
 
         if exercises:
             frame, box = card(padding=18)
@@ -197,7 +201,7 @@ class SubjectMenuPage(QWidget):
         box.addLayout(grid)
         self._insert(frame)
 
-    def _add_vocab_card(self, subject, vocab_units):
+    def _add_vocab_card(self, subject, vocab_units, exam_available=False):
         """The word list of a language subject: cards in both directions."""
         frame, box = card(padding=18)
         box.addWidget(section_title(tr("Vocabulary · English ↔ German")))
@@ -207,13 +211,26 @@ class SubjectMenuPage(QWidget):
                 tr("{entries} word(s), both directions", entries=total)
             )
         )
+        buttons = QGridLayout()
+        buttons.setSpacing(10)
         mix = action_button(tr("Mixed vocabulary"), primary=True)
         mix.setMinimumHeight(44)
         mix.clicked.connect(
             lambda _checked=False, name=subject:
                 self.vocab_requested.emit(name, "")
         )
-        box.addWidget(mix)
+        buttons.addWidget(mix, 0, 0)
+        if exam_available:
+            exam = action_button(tr("Study for exam"))
+            exam.setMinimumHeight(44)
+            exam.clicked.connect(
+                lambda _checked=False, name=subject:
+                    self.exam_practice_requested.emit(name)
+            )
+            buttons.addWidget(exam, 0, 1)
+        buttons.setColumnStretch(0, 1)
+        buttons.setColumnStretch(1, 1)
+        box.addLayout(buttons)
 
         grid = QGridLayout()
         grid.setSpacing(10)

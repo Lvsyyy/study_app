@@ -2,8 +2,11 @@
 import math
 import re
 import unicodedata
+from collections.abc import Iterable
 
 _TRAILING_PUNCTUATION = ".!?;:"
+_DECIMAL_COMMA = re.compile(r"[-+]?\d+,\d+")
+_THOUSANDS_COMMA = re.compile(r"[-+]?\d+,\d{3}")
 
 
 def normalize(text: str) -> str:
@@ -12,11 +15,11 @@ def normalize(text: str) -> str:
     return text.rstrip(_TRAILING_PUNCTUATION).strip()
 
 
-def _as_number(text: str):
+def _as_number(text: str) -> float | None:
     """Parse '45', '45.0' or '45,0' (decimal comma). Returns None if not numeric."""
     candidate = text.replace(" ", "")
     # A single comma not followed by exactly three digits is a decimal comma.
-    if re.fullmatch(r"[-+]?\d+,\d+", candidate) and not re.fullmatch(r"[-+]?\d+,\d{3}", candidate):
+    if _DECIMAL_COMMA.fullmatch(candidate) and not _THOUSANDS_COMMA.fullmatch(candidate):
         candidate = candidate.replace(",", ".")
     try:
         value = float(candidate)
@@ -35,6 +38,8 @@ def matches(entered: str, expected: str) -> bool:
     return na is not None and nb is not None and math.isclose(na, nb, rel_tol=1e-9, abs_tol=1e-12)
 
 
-def is_correct(entered: str, answer: str, alternatives=()) -> bool:
+def is_correct(
+    entered: str, answer: str, alternatives: Iterable[str] = ()
+) -> bool:
     """True if `entered` matches the main answer or any accepted alternative."""
     return any(matches(entered, candidate) for candidate in (answer, *alternatives))

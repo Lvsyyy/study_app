@@ -25,12 +25,10 @@ class Sidebar(QWidget):
 
         self.buttons = {}
         self._icon_buttons = {}
-        self.nav_buttons = {}
         for name in NAV_ITEMS:
             button = self._nav_button(lambda _=False, target=name: on_navigate(target))
             layout.addWidget(button)
             self.buttons[name] = button
-            self.nav_buttons[name] = button
             self._icon_buttons[name] = (button, name)
 
         caption = QLabel(tr("SUBJECTS"))

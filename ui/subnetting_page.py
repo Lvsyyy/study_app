@@ -31,6 +31,12 @@ class SubnetCanvas(QWidget):
         self.inputs = {}
         self.selected_id = None
         self.next_id = 0
+        # Fonts are created once; a split used to build two new QFont objects
+        # for every room it touched.
+        self._small_font = QFont()
+        self._small_font.setPointSize(6)
+        self._normal_font = QFont()
+        self._normal_font.setPointSize(8)
         self.reset_exercise()
 
     def reset_exercise(self):
@@ -112,8 +118,7 @@ class SubnetCanvas(QWidget):
         height = min(20, max(15, int(rect.height() * 0.22)))
         pair[0].setGeometry(rect.left() + 4, rect.top() + 4, width, height)
         pair[1].setGeometry(rect.right() - width - 4, rect.bottom() - height - 4, width, height)
-        font = QFont()
-        font.setPointSize(6 if rect.width() < 110 or rect.height() < 110 else 8)
+        font = self._small_font if rect.width() < 110 or rect.height() < 110 else self._normal_font
         for edit in pair:
             edit.setFont(font)
             edit.setVisible(True)
@@ -134,6 +139,12 @@ class SubnetCanvas(QWidget):
     @staticmethod
     def _mask(prefix):
         return str(ipaddress.IPv4Network(f"0.0.0.0/{prefix}").netmask)
+
+    def _room_addresses(self, room):
+        """The network and broadcast address of one room as dotted strings."""
+        network = self._ip(room["network"])
+        broadcast = self._ip(room["network"] + (1 << (32 - room["prefix"])) - 1)
+        return network, broadcast
 
     def _split(self, room, edge):
         if room["prefix"] >= 30:
@@ -170,11 +181,10 @@ class SubnetCanvas(QWidget):
         self.changed.emit()
 
     def check_answers(self):
-        incorrect = []
+        incorrect = set()
         for room in self.rooms:
             network_edit, broadcast_edit = self.inputs[room["id"]]
-            expected_network = self._ip(room["network"])
-            expected_broadcast = self._ip(room["network"] + (1 << (32 - room["prefix"])) - 1)
+            expected_network, expected_broadcast = self._room_addresses(room)
             try:
                 given_network = str(ipaddress.IPv4Address(network_edit.text().strip()))
             except ipaddress.AddressValueError:
@@ -184,7 +194,7 @@ class SubnetCanvas(QWidget):
             except ipaddress.AddressValueError:
                 given_broadcast = ""
             if given_network != expected_network or given_broadcast != expected_broadcast:
-                incorrect.append(room["id"])
+                incorrect.add(room["id"])
         for room in self.rooms:
             for edit in self.inputs[room["id"]]:
                 edit.setProperty("answerState", "wrong" if room["id"] in incorrect else "correct")
@@ -195,10 +205,9 @@ class SubnetCanvas(QWidget):
     def reveal_answers(self):
         for room in self.rooms:
             network_edit, broadcast_edit = self.inputs[room["id"]]
-            network_edit.setText(self._ip(room["network"]))
-            broadcast_edit.setText(
-                self._ip(room["network"] + (1 << (32 - room["prefix"])) - 1)
-            )
+            network, broadcast = self._room_addresses(room)
+            network_edit.setText(network)
+            broadcast_edit.setText(broadcast)
 
     def mousePressEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton or self.phase == "done":
@@ -232,14 +241,14 @@ class SubnetCanvas(QWidget):
         background = palette.color(QPalette.ColorRole.Window)
         bounds = self._bounds()
         accent = palette.color(QPalette.ColorRole.Highlight)
-        border = accent
-        painter.setPen(QPen(accent, 2))
+        room_pen = QPen(accent, 2)
+        painter.setPen(room_pen)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(bounds)
         for room in self.rooms:
             rect = self._room_rect(room)
             selected = room["id"] == self.selected_id
-            painter.setPen(QPen(accent if selected else border, 2))
+            painter.setPen(room_pen)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(rect)
             if selected:
@@ -442,23 +451,44 @@ class SubnettingPage(QWidget):
                 )
             )
 
-        ip_item = QTableWidgetItem(f"{canvas._ip(canvas.ip)}/{canvas.prefix}")
-        ip_item.setFlags(ip_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-        ip_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.info_table.setItem(0, 1, ip_item)
-        for row, label in enumerate(
-            (tr("IP address"), tr("Subnet mask"), tr("Network address"), tr("Broadcast address"))
-        ):
-            label_item = QTableWidgetItem(label)
-            label_item.setFlags(label_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            label_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.info_table.setItem(row, 0, label_item)
+        self._ensure_table_items()
+
+    def _ensure_table_items(self):
+        """Create the fixed cells once and update only their text.
+
+        `refresh_text` runs after every split, so replacing all label and IP
+        items each time threw away the current edit cell for no reason.
+        """
+        canvas = self.canvas
+        labels = (
+            tr("IP address"),
+            tr("Subnet mask"),
+            tr("Network address"),
+            tr("Broadcast address"),
+        )
+        for row, label in enumerate(labels):
+            item = self.info_table.item(row, 0)
+            if item is None:
+                item = QTableWidgetItem()
+                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self.info_table.setItem(row, 0, item)
+            item.setText(label)
+
+        ip_item = self.info_table.item(0, 1)
+        if ip_item is None:
+            ip_item = QTableWidgetItem()
+            ip_item.setFlags(ip_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            ip_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.info_table.setItem(0, 1, ip_item)
+        ip_item.setText(f"{canvas._ip(canvas.ip)}/{canvas.prefix}")
+
         for row in (0, 1, 2, 3):
             for column in (1, 2):
                 if row == 0 and column == 1:
                     continue
                 item = self.info_table.item(row, column)
-                if item is None or row in (0, 1):
+                if item is None:
                     item = QTableWidgetItem("")
                     self.info_table.setItem(row, column, item)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)

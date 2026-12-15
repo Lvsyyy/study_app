@@ -30,6 +30,18 @@ _UNIT_SELECT = """
 """
 
 
+def _placeholders(count: int) -> str:
+    """Comma-separated `?` list for an IN clause."""
+    return ",".join("?" for _ in range(count))
+
+
+def _chunked(values, size: int = 400):
+    """Yield a list in slices, so one IN clause never grows without bound."""
+    values = list(values)
+    for start in range(0, len(values), size):
+        yield values[start:start + size]
+
+
 class StatementRepository:
     def __init__(self, db):
         self.db = db
@@ -37,18 +49,35 @@ class StatementRepository:
     # -- structure -----------------------------------------------------------
 
     def list_subjects(self):
+        """Every subject with its unit and statement counts.
+
+        The counts are grouped once per table instead of running a correlated
+        subquery for every subject, which keeps the sidebar cheap to refresh.
+        """
         return self.db.fetch_all(
-            """SELECT s.name AS name,
-                      (SELECT COUNT(*) FROM units u
-                       JOIN subtopics st ON st.id = u.subtopic_id
-                       JOIN topics t ON t.id = st.topic_id
-                       WHERE t.subject_id = s.id AND u.retired = 0) AS units,
-                      (SELECT COUNT(*) FROM statements stm
-                       JOIN units u ON u.id = stm.unit_id
-                       JOIN subtopics st ON st.id = u.subtopic_id
-                       JOIN topics t ON t.id = st.topic_id
-                       WHERE t.subject_id = s.id AND stm.retired = 0) AS statements
+            """WITH unit_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS units
+                   FROM units u
+                   JOIN subtopics st ON st.id = u.subtopic_id
+                   JOIN topics t ON t.id = st.topic_id
+                   WHERE u.retired = 0
+                   GROUP BY t.subject_id
+               ),
+               statement_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS statements
+                   FROM statements stm
+                   JOIN units u ON u.id = stm.unit_id
+                   JOIN subtopics st ON st.id = u.subtopic_id
+                   JOIN topics t ON t.id = st.topic_id
+                   WHERE stm.retired = 0
+                   GROUP BY t.subject_id
+               )
+               SELECT s.name AS name,
+                      COALESCE(uc.units, 0) AS units,
+                      COALESCE(sc.statements, 0) AS statements
                FROM subjects s
+               LEFT JOIN unit_counts uc ON uc.subject_id = s.id
+               LEFT JOIN statement_counts sc ON sc.subject_id = s.id
                ORDER BY s.name"""
         )
 
@@ -89,7 +118,20 @@ class StatementRepository:
             )
         return [topic for topic in tree.values() if topic["subtopics"]]
 
-    def list_units(self, subject=None, topic=None, subtopic=None):
+    def list_units(
+        self,
+        subject=None,
+        topic=None,
+        subtopic=None,
+        *,
+        subtopic_names=(),
+        unit_ids=(),
+    ):
+        """Live units, optionally narrowed to a set of subtopics or unit ids.
+
+        The filters run in SQL so an exam batch or a saved-unit list does not
+        load a whole subject first and discard most of it in Python.
+        """
         conditions, params = ["u.retired = 0"], []
         if subject:
             conditions.append("s.name = ?")
@@ -100,6 +142,14 @@ class StatementRepository:
         if subtopic:
             conditions.append("st.name = ?")
             params.append(subtopic)
+        if subtopic_names:
+            names = tuple(dict.fromkeys(str(name) for name in subtopic_names))
+            conditions.append(f"st.name IN ({_placeholders(len(names))})")
+            params.extend(names)
+        if unit_ids:
+            ids = tuple(dict.fromkeys(int(unit_id) for unit_id in unit_ids))
+            conditions.append(f"u.id IN ({_placeholders(len(ids))})")
+            params.extend(ids)
         where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         rows = self.db.fetch_all(
             f"{_UNIT_SELECT} {where} ORDER BY t.name, st.position, u.position",
@@ -119,15 +169,13 @@ class StatementRepository:
         `subtopics` selects several subtopics at once, which is what an exam
         batch needs.
         """
-        targets = self.list_units(subject, topic, subtopic)
-        if subtopics:
-            wanted_subtopics = {str(name) for name in subtopics}
-            targets = [
-                unit for unit in targets if unit.subtopic in wanted_subtopics
-            ]
-        if units:
-            wanted = {int(unit_id) for unit_id in units}
-            targets = [unit for unit in targets if unit.id in wanted]
+        targets = self.list_units(
+            subject,
+            topic,
+            subtopic,
+            subtopic_names=subtopics,
+            unit_ids=units,
+        )
         if not targets:
             return [], []
 
@@ -139,13 +187,13 @@ class StatementRepository:
         rows = self.db.fetch_all(
             f"""{_UNIT_SELECT}
                 WHERE COALESCE(st.pool, t.pool, s.pool, st.id) IN
-                      ({','.join('?' for _ in pools)})
+                      ({_placeholders(len(pools))})
                   AND t.subject_id IN (
                       SELECT t2.subject_id
                       FROM units u2
                       JOIN subtopics st2 ON st2.id = u2.subtopic_id
                       JOIN topics t2 ON t2.id = st2.topic_id
-                      WHERE u2.id IN ({','.join('?' for _ in target_ids)})
+                      WHERE u2.id IN ({_placeholders(len(target_ids))})
                   )
                   AND u.retired = 0
                 ORDER BY t.name, st.position, u.position""",
@@ -170,10 +218,8 @@ class StatementRepository:
                 "statements": [],
             }
 
-        ids = list(units)
-        for start in range(0, len(ids), 400):
-            chunk = ids[start:start + 400]
-            placeholders = ",".join("?" for _ in chunk)
+        for chunk in _chunked(units):
+            placeholders = _placeholders(len(chunk))
             for row in self.db.fetch_all(
                 f"""SELECT id, unit_id, text, role, gap, sequence_position, property_key
                     FROM statements

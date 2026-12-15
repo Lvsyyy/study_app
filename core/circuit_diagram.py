@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 INK = "#111111"
@@ -53,6 +54,7 @@ class Circuit:
         return tuple(found)
 
 
+@lru_cache(maxsize=1)
 def _qt():
     """The Qt classes, imported on demand so the bank tools stay Qt-free."""
     from PySide6.QtCore import QPointF, QRectF, Qt
@@ -83,28 +85,49 @@ def _qt():
     }
 
 
-def render(circuit: Circuit, path: Path) -> Path:
-    """Draw `circuit` into `path` as a PNG and return the path."""
+@lru_cache(maxsize=1)
+def _fonts():
+    """The three fonts and their metrics, built once per process."""
     qt = _qt()
-    QPointF, QRectF, Qt = qt["QPointF"], qt["QRectF"], qt["Qt"]
-
     label_font = qt["QFont"]()
     label_font.setPixelSize(LABEL_SIZE)
     value_font = qt["QFont"]()
     value_font.setPixelSize(VALUE_SIZE)
     source_font = qt["QFont"]()
     source_font.setPixelSize(SOURCE_SIZE)
+    return (
+        label_font,
+        value_font,
+        source_font,
+        qt["QFontMetricsF"](label_font),
+        qt["QFontMetricsF"](value_font),
+        qt["QFontMetricsF"](source_font),
+    )
 
-    label_metrics = qt["QFontMetricsF"](label_font)
-    value_metrics = qt["QFontMetricsF"](value_font)
-    source_metrics = qt["QFontMetricsF"](source_font)
+
+def render(circuit: Circuit, path: Path) -> Path:
+    """Draw `circuit` into `path` as a PNG and return the path."""
+    qt = _qt()
+    QPointF, QRectF, Qt = qt["QPointF"], qt["QRectF"], qt["Qt"]
+    (
+        label_font,
+        value_font,
+        source_font,
+        label_metrics,
+        value_metrics,
+        source_metrics,
+    ) = _fonts()
+
+    widths: dict[Resistor, float] = {}
 
     def box_width(resistor: Resistor) -> float:
-        widest = max(
-            label_metrics.horizontalAdvance(resistor.label),
-            value_metrics.horizontalAdvance(resistor.value),
-        )
-        return max(MIN_BOX_WIDTH, widest + 36)
+        if resistor not in widths:
+            widest = max(
+                label_metrics.horizontalAdvance(resistor.label),
+                value_metrics.horizontalAdvance(resistor.value),
+            )
+            widths[resistor] = max(MIN_BOX_WIDTH, widest + 36)
+        return widths[resistor]
 
     def row_width(resistors) -> float:
         if not resistors:
@@ -251,7 +274,10 @@ def prune_images(folder: Path, keep: int = 240) -> None:
     folder = Path(folder)
     if not folder.is_dir():
         return
-    files = sorted(folder.glob("circuit-*.png"), key=lambda item: item.stat().st_mtime)
+    files = list(folder.glob("circuit-*.png"))
+    if len(files) <= keep:
+        return
+    files.sort(key=lambda item: item.stat().st_mtime)
     for old in files[:-keep]:
         try:
             old.unlink()

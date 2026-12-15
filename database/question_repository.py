@@ -20,7 +20,7 @@ def _decode_alternatives(row):
 
     try:
         value = json.loads(raw)
-    except json.JSONDecodeError:
+    except (TypeError, ValueError):
         return []
 
     return [str(v) for v in value] if isinstance(value, list) else []

@@ -1,6 +1,8 @@
 """Writes the statement bank into the database and retires the old catalogue."""
 from __future__ import annotations
 
+import json
+
 from core.question_engine import Statement, Unit
 from core.statement_rules import pool_errors, unit_errors
 
@@ -125,12 +127,18 @@ def seed_statements(connection):
                     statement_texts = [
                         statement["text"] for statement in raw["statements"]
                     ]
-                    placeholders = ",".join("?" for _ in statement_texts)
-                    connection.execute(
-                        f"""UPDATE statements SET retired = 1
-                            WHERE unit_id = ? AND text NOT IN ({placeholders})""",
-                        (unit_id, *statement_texts),
-                    )
+                    if statement_texts:
+                        placeholders = ",".join("?" for _ in statement_texts)
+                        connection.execute(
+                            f"""UPDATE statements SET retired = 1
+                                WHERE unit_id = ? AND text NOT IN ({placeholders})""",
+                            (unit_id, *statement_texts),
+                        )
+                    else:
+                        connection.execute(
+                            "UPDATE statements SET retired = 1 WHERE unit_id = ?",
+                            (unit_id,),
+                        )
 
                     for statement in raw["statements"]:
                         connection.execute(
@@ -156,12 +164,18 @@ def seed_statements(connection):
 
                 # A unit that left the bank is retired, never deleted: ids are
                 # never reused and the attempts stay attached to it.
-                subtopic_placeholders = ",".join("?" for _ in unit_names)
-                connection.execute(
-                    f"""UPDATE units SET retired = 1
-                        WHERE subtopic_id = ? AND name NOT IN ({subtopic_placeholders})""",
-                    (subtopic_id, *unit_names),
-                )
+                if unit_names:
+                    subtopic_placeholders = ",".join("?" for _ in unit_names)
+                    connection.execute(
+                        f"""UPDATE units SET retired = 1
+                            WHERE subtopic_id = ? AND name NOT IN ({subtopic_placeholders})""",
+                        (subtopic_id, *unit_names),
+                    )
+                else:
+                    connection.execute(
+                        "UPDATE units SET retired = 1 WHERE subtopic_id = ?",
+                        (subtopic_id,),
+                    )
 
         # A unit that is no longer in the bank must stop being practised.
         # Replacing a subject wholesale leaves its old units behind otherwise.
@@ -196,8 +210,6 @@ def seed_statements(connection):
 
 
 def _json_list(values) -> str | None:
-    import json
-
     values = list(values or ())
     return json.dumps(values, ensure_ascii=False) if values else None
 

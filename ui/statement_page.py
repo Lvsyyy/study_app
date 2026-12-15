@@ -52,7 +52,19 @@ INTERACTIVE_KINDS = {
 
 def _mentions_any(text: str, aliases) -> bool:
     haystack = normalize(text)
-    return any(alias and alias in haystack for alias in aliases)
+    return any(alias in haystack for alias in aliases)
+
+
+def _normalized_aliases(units) -> tuple[str, ...]:
+    """Every name of the given units, normalized once and deduplicated."""
+    return tuple(
+        dict.fromkeys(
+            normalize(alias)
+            for unit in units
+            for alias in unit_aliases(unit)
+            if alias
+        )
+    )
 
 
 def _safe_heading(heading: str, activities) -> str:
@@ -62,9 +74,7 @@ def _safe_heading(heading: str, activities) -> str:
     answer: a subtopic called "Firmware" is exactly the term typed recall asks
     for. Only the leading part (the subject) is always safe to show.
     """
-    aliases = [
-        normalize(alias) for activity in activities for alias in unit_aliases(activity.unit)
-    ]
+    aliases = _normalized_aliases(activity.unit for activity in activities)
     parts = [part.strip() for part in str(heading).split("·")]
     kept = parts[:1]
     for part in parts[1:]:
@@ -76,7 +86,7 @@ def _safe_heading(heading: str, activities) -> str:
 
 def _safe_context(activity) -> str:
     """Topic and subtopic, minus any part that contains the unit's own name."""
-    aliases = [normalize(alias) for alias in unit_aliases(activity.unit)]
+    aliases = _normalized_aliases((activity.unit,))
     parts = [
         part
         for part in (activity.unit.topic, activity.unit.subtopic)
@@ -254,7 +264,13 @@ class StatementPage(QWidget):
         self.feedback.clear()
         set_state(self.feedback, None)
         self._reset_views()
+        self._apply_activity(activity)
+        self._update_progress()
+        self._update_saved(activity)
+        self.state_changed.emit()
 
+    def _apply_activity(self, activity):
+        """Fill the question card and show the answer control for this kind."""
         self.question_text.setText(activity.prompt)
         self.body_text.setText(activity.body)
         self.body_text.setVisible(bool(activity.body))
@@ -275,6 +291,8 @@ class StatementPage(QWidget):
         # is the answer, and for the other formats it would group items.
         self.context.setText(_safe_context(activity))
         self.context.setVisible(bool(self.context.text()))
+
+    def _update_progress(self):
         self.number_label.setText(
             tr(
                 "Item {number} of {total}",
@@ -289,9 +307,10 @@ class StatementPage(QWidget):
                 answered=self._round_answered,
             )
         )
+
+    def _update_saved(self, activity):
         self._set_saved_button(self.source.is_unit_saved(activity.unit_id))
         self.save_button.setVisible(getattr(self.source, "saves_units", True))
-        self.state_changed.emit()
 
     def _reset_views(self):
         self.solution_panel.reset()
@@ -316,7 +335,7 @@ class StatementPage(QWidget):
         self.interactive.set_answer_locked(True)
         self.primary_button.setText(tr("Next  →"))
 
-    def _show_empty(self, message):
+    def _show_empty(self, message, emit=True):
         self.current = None
         self._finished = False
         self.context.setText("")
@@ -332,10 +351,11 @@ class StatementPage(QWidget):
         self._controls_enabled(False)
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
-        self.state_changed.emit()
+        if emit:
+            self.state_changed.emit()
 
     def _show_finished(self):
-        self._show_empty(tr("Round complete"))
+        self._show_empty(tr("Round complete"), emit=False)
         self.context.setText(_safe_heading(self.heading, self.queue))
         self.context.setVisible(bool(self.context.text()))
         self.feedback.setText(
