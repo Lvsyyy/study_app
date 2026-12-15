@@ -5,6 +5,7 @@ lists. It is the same wording the NT question bank is built from, so a fact can
 never appear in a question and differently in the information view.
 """
 from .bs_bank import BS_INFOS
+from .deutsch_bank import DEUTSCH_INFOS
 from .vocab_bank import vocab_info_sections
 from .nt_bank import (
     ADDR,
@@ -946,7 +947,7 @@ INFO_BANK = (
         "OSI steht für Open Systems Interconnection.",
         "Merksatz für die Schichten 1 bis 7: Please do not throw salami pizza away.",
     ))),
-) + PUG_INFOS + BS_INFOS + CS_INFOS + CS_P_INFOS + tuple(vocab_info_sections())
+) + PUG_INFOS + BS_INFOS + CS_INFOS + CS_P_INFOS + DEUTSCH_INFOS + tuple(vocab_info_sections())
 
 
 def seed_infos(connection):

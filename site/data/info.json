@@ -457,12 +457,12 @@
             {
               "heading": "Größen und Vorsätze",
               "body": "Vorsätze:\n• M: Mega\n• k: Kilo\n• m: Milli\n• µ: Mikro\n\nElektrische Größen und ihre Einheiten:\n• I: Stromstärke in Ampere (A)\n• U: Spannung in Volt (V)\n• R: Widerstand in Ohm (Ω)\n• P: Leistung in Watt (W)",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Wechselstrom und Gleichstrom",
               "body": "AC:\n• Steht für Alternating current, auf Deutsch Wechselstrom.\n• Beschreibung: Ein stationärer elektrischer Strom, der seine Richtung periodisch ändert.\n• Einsatzgebiete: Energieversorgung, rotierende elektrische Maschinen, Beleuchtung und Steckdose.\n\nDC:\n• Steht für Direct current, auf Deutsch Gleichstrom.\n• Beschreibung: Ein elektrischer Strom, dessen Stromstärke sich zeitlich nicht ändert.\n• Einsatzgebiete: Computer, Audio- und Videogeräte, Netzteile, Gewinn von Metall durch Elektrolyse, Galvanotechnik zum Ablösen von Rost und öffentlicher Verkehr.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -472,17 +472,17 @@
             {
               "heading": "Der Zusammenhang der Größen",
               "body": "Grundformel des Ohmschen Gesetzes:\n• U = R · I\n• R = U / I\n• I = U / R\n\nBei gleichbleibendem Widerstand steigen Spannung und Stromstärke im gleichen Verhältnis.\nBei gleichbleibender Spannung halbiert ein doppelt so großer Widerstand die Stromstärke.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Leistungsformeln",
               "body": "Aus Spannung und Stromstärke:\n• P = U · I\n• U = P / I\n• I = P / U\n\nAus Spannung und Widerstand:\n• P = U² / R\n• R = U² / P\n• U = √(P · R)\n\nAus Stromstärke und Widerstand:\n• P = I² · R\n• R = P / I²\n• I = √(P / R)\n\nDas Quadrat der Spannung wird durch den Widerstand geteilt; mit dem Widerstand multipliziert ist die Formel falsch.",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Formelübersicht",
               "body": "Gesucht ist die Spannung:\n• U = R · I\n• U = P / I\n• U = √(P · R)\n\nGesucht ist die Stromstärke:\n• I = U / R\n• I = P / U\n• I = √(P / R)\n\nGesucht ist der Widerstand:\n• R = U / I\n• R = U² / P\n• R = P / I²\n\nGesucht ist die Leistung:\n• P = U · I\n• P = U² / R\n• P = I² · R",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -492,12 +492,12 @@
             {
               "heading": "Grundgatter",
               "body": "Die Grundgatter der Digitaltechnik sind:\n• NOT\n• AND\n• OR\n• NAND\n• NOR",
-              "exam": true
+              "exam": false
             },
             {
               "heading": "Wahrheitstabellen",
               "body": "NOT:\n• 0 wird zu 1\n• 1 wird zu 0\n\nAND:\n• Der Ausgang ist nur bei 1 und 1 eine Eins.\n• Sobald ein Eingang eine Null führt, ist der Ausgang Null.\n\nOR:\n• Der Ausgang ist eine Eins, sobald ein Eingang eine Eins führt.\n• Nur bei 0 und 0 ist der Ausgang Null.\n\nNAND:\n• Der Ausgang ist nur bei 1 und 1 eine Null.\n• In allen anderen Fällen ist der Ausgang eine Eins.\n\nNOR:\n• Der Ausgang ist nur bei 0 und 0 eine Eins.\n• In allen anderen Fällen ist der Ausgang eine Null.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -507,7 +507,7 @@
             {
               "heading": "Messgeräte und Anschluss",
               "body": "Strommessung:\n• Das Amperemeter wird in Reihe zum Verbraucher geschaltet.\n• Der Stromkreis wird dafür aufgetrennt und das Messgerät dazwischengesetzt.\n• Ein parallel angeschlossenes Amperemeter verursacht einen Kurzschluss.\n\nSpannungsmessung:\n• Das Voltmeter wird parallel zum Bauteil angeschlossen.\n• Gemessen wird immer der Unterschied zwischen zwei Punkten.\n\nWiderstandsmessung:\n• Gemessen wird am stromlosen, vom Kreis getrennten Bauteil.\n• Alternativ lässt sich der Widerstand aus Spannung und Stromstärke berechnen.\n\nMultimeter und Messbereich:\n• Ein Multimeter vereint Strom-, Spannungs- und Widerstandsmessung.\n• Der Messbereich wird vor der Messung größer als der erwartete Wert eingestellt.\n• Ein zu kleiner Messbereich kann das Gerät beschädigen.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -517,7 +517,7 @@
             {
               "heading": "Regeln der Reihenschaltung",
               "body": "Stromstärke:\n• Iges = I1 = I2 = I3\n• Die Stromstärke ist an jeder Stelle gleich groß.\n\nSpannung:\n• Uges = U1 + U2 + U3\n• Die Teilspannungen addieren sich zur Gesamtspannung.\n\nErsatzwiderstand:\n• Rges = R1 + R2 + R3\n• Der Gesamtwiderstand ist die Summe der Einzelwiderstände.\n\nEin unterbrochenes Bauteil unterbricht den gesamten Stromkreis.",
-              "exam": true
+              "exam": false
             }
           ]
         },
@@ -527,6 +527,126 @@
             {
               "heading": "Regeln der Parallelschaltung",
               "body": "Stromstärke:\n• Iges = I1 + I2 + I3\n• Die Teilströme addieren sich zum Gesamtstrom.\n\nSpannung:\n• Uges = U1 = U2 = U3\n• Die Spannung ist an allen Zweigen gleich groß.\n\nErsatzwiderstand:\n• 1/Rges = 1/R1 + 1/R2 + 1/R3\n• Der Gesamtwiderstand ist kleiner als der kleinste Einzelwiderstand.\n\nJeder Zweig arbeitet unabhängig von den anderen Zweigen.",
+              "exam": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deutsch",
+      "topics": [
+        {
+          "name": "Lebenslauf",
+          "sections": [
+            {
+              "heading": "Inhalt und Aufbau",
+              "body": "Persönliche Daten:\n• Vor- und Nachname\n• Vollständige Adresse\n• Telefonnummer\n• E-Mail-Adresse\n• Geburtsort\n• Geburtsdatum\n• Staatsangehörigkeit\n• Familienstand (Angabe optional)\n\nSchulischer Werdegang:\n• Besuchte Schulen mit Abschluss und Zeitraum\n• Die Grundschule muss nicht erwähnt werden.\n\nBeruflicher Werdegang:\n• Ausbildungs- und Arbeitsstellen mit Zeitraum\n• Weiter- und Fortbildungen sowie Praktika, soweit sie für die Stelle zielführend sind\n\nKenntnisse und Qualifikationen:\n• Zum Beispiel Sprachkenntnisse, EDV-Kenntnisse und Führerschein\n• Nur Kenntnisse nennen, die für die Stelle relevant sind.\n\nOrt und Datum sowie die Unterschrift eigenhändig oder digital schließen den Lebenslauf ab.",
+              "exam": true
+            },
+            {
+              "heading": "Form und Gestaltung",
+              "body": "• Überschrift: Lebenslauf\n• Der Lebenslauf wird in Tabellenform gestaltet.\n• Der schulische und berufliche Werdegang stehen in chronologischer Reihenfolge.\n• Schriftgröße: 10 bis 12 Punkt\n• Zeilenabstand: 1,5 zeilig\n• Eine bestimmte Vorlage ist nicht notwendig; Kreativität darf eine Rolle spielen.",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "name": "Bewerbungsschreiben",
+          "sections": [
+            {
+              "heading": "Eigene Adresse",
+              "body": "Die eigene Adresse steht linksbündig, und jede Angabe hat eine eigene Zelle.\n• Vor- und Nachname\n• Straße\n• Postleitzahl und Wohnort\n• Telefonnummer\n• E-Mail-Adresse\n\nBei der Telefonnummer folgt nach der Vorwahl ein Leerzeichen; vor einer Durchwahl steht ein Bindestrich.",
+              "exam": true
+            },
+            {
+              "heading": "Anschrift des Unternehmens",
+              "body": "Die vollständige Anschrift des Unternehmens steht linksbündig, und jede Angabe hat eine eigene Zeile.\n• Firmenname\n• Ansprechpartner oder Abteilung\n• Straße\n• Postleitzahl und Ort\n\nZwei Leerzeilen trennen die eigene Adresse von der Anschrift des Unternehmens.",
+              "exam": true
+            },
+            {
+              "heading": "Ort, Datum und Betreff",
+              "body": "• Drei Leerzeilen nach der Anschrift des Unternehmens folgen Ort und Datum.\n• Mögliche Schreibweisen des Datums: 2026-10-21, 21.10.2026 oder 21. Oktober 2026.\n• Jahreszahlen werden immer vierstellig geschrieben.\n• Zwei Leerzeilen nach Ort und Datum folgt der Betreff.\n• Der Betreff verdeutlicht in wenigen Worten, worum es in dem Schreiben geht.\n• Der Betreff steht linksbündig und in Fettschrift.",
+              "exam": true
+            },
+            {
+              "heading": "Anrede und Einstieg",
+              "body": "Zwei Leerzeilen nach dem Betreff folgt die Anrede.\n• Ist der Name des Empfängers unbekannt: Sehr geehrte Damen und Herren\n• Ist der Name bekannt: Sehr geehrter Herr Becker\n\nEine Leerzeile nach der Anrede folgt der Einstieg.\nDer Einstieg nennt die Fundstelle der Stellenanzeige und die Stelle, auf die sich beworben wird.\nDas Schreiben hat eine klare Struktur und ist in Absätze gegliedert.\nZwischen den Absätzen liegt ein Abstand von 8 Punkt.",
+              "exam": true
+            },
+            {
+              "heading": "Hauptteil und Schluss",
+              "body": "• Der Hauptteil enthält einen Abschnitt über derzeitige Tätigkeiten sowie bisherige und angestrebte Abschlüsse.\n• Ein weiterer Abschnitt nennt Argumente, die die Eignung für die Stelle untermauern.\n• Der Schluss enthält einen Satz, der auf eine Einladung zum Vorstellungsgespräch zielt.",
+              "exam": true
+            },
+            {
+              "heading": "Grußformel und Unterschrift",
+              "body": "• Standard-Grußformel: Mit freundlichen Grüßen\n• Die Grußformel kann abgewandelt werden.\n\nEine Leerzeile nach dem Text folgt die Unterschrift mit Vor- und Nachname.\nDie Unterschrift erfolgt eigenhändig oder digital.\nDrei Leerzeilen nach der Grußformel stehen vor der Unterschrift.\nAkademische Grade wie Prof., Dr. oder Dipl.-Ing. stehen unmittelbar vor dem Namen.\nBezeichnungen können bei der Unterschrift unterhalb des Namens platziert werden.\nWenn zwei Mitarbeiter unterzeichnen, steht der Ranghöhere links.",
+              "exam": true
+            },
+            {
+              "heading": "Anlagen",
+              "body": "• Eine Leerzeile nach der Unterschrift folgt die Auflistung der Anlagen.\n• Anlagen sind zum Beispiel Lebenslauf, Zeugnisse und Bescheinigungen.",
+              "exam": true
+            },
+            {
+              "heading": "Tipps",
+              "body": "• Den Ansprechpartner herausfinden, um die Bewerbung persönlicher zu gestalten; dazu die Zentrale anrufen und die Stellenanzeige sichten.\n• Rechtschreib- und Grammatikfehler vermeiden und den Text von anderen Personen korrekturlesen lassen.\n• Floskeln und Phrasen vermeiden.\n• Das Anforderungsprofil miteinbeziehen und das Schreiben mit dem Profil abgleichen.\n• Unnötige Informationen weglassen.\n• Den Konjunktiv vermeiden und den Indikativ verwenden.\n• Beispiel: Statt „Ich würde mich möglicherweise für die Stelle eignen“ heißt es „Ich eigne mich für die Stelle.“\n• Eine konkrete, präzise, unkomplizierte und klare Sprache verwenden.\n• Wortwiederholungen vermeiden und im Satzbau auf eine klare Struktur achten.\n• Sachlich und selbstbewusst auftreten: keine Übertreibungen, keine Relativierungen und keine offensiven Formulierungen wie möchte, könnte oder würde.\n• Keine negativen Formulierungen und keine Verneinungen verwenden.\n• Keine Passivkonstruktionen verwenden.",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "name": "Vorstellungsgespräch",
+          "sections": [
+            {
+              "heading": "Vorbereitung",
+              "body": "• Den Termin für das Vorstellungsgespräch bestätigen.\n• Informationen über das Unternehmen und den Beruf sammeln.\n• Die Selbstvorstellung vorbereiten und das Gespräch gezielt leiten.\n• Eine Mappe zusammenstellen.\n• Angemessene Kleidung wählen.\n• Pünktlich erscheinen.",
+              "exam": true
+            },
+            {
+              "heading": "Begrüßung und Gesprächseröffnung",
+              "body": "• Die Begrüßung soll eine entspannte Atmosphäre schaffen, zum Beispiel mit einem Eisbrecher.\n• Der erste Eindruck entscheidet.\n• Lächeln, Blickkontakt halten und den Gesprächspartner mit Namen ansprechen.\n• Der Gesprächsablauf wird kurz erläutert.",
+              "exam": true
+            },
+            {
+              "heading": "Selbstvorstellung und Vorstellung des Unternehmens",
+              "body": "• Die Selbstvorstellung soll den Bewerber ohne Übertreibung gut verkaufen.\n• Wichtige Lebensstationen, der Werdegang sowie Stärken und Schwächen gehören zur Selbstvorstellung.\n• Bei der Vorstellung des Unternehmens werden Unternehmensprofil und Stellenbeschreibung erläutert.\n• Aktiv zuhören und Zwischenfragen mit gebotener Vorsicht stellen.",
+              "exam": true
+            },
+            {
+              "heading": "Fragen des Bewerbers und Gesprächsabschluss",
+              "body": "• Fragen des Bewerbers sollen offene Punkte klären.\n• Themen sind Tätigkeitsfeld, Kollegen und Vorgesetzte, Zeitplan für die Eingliederung und Aufstiegsmöglichkeiten.\n• Dabei auf eine vorbereitete Liste zurückgreifen.\n• Am Gesprächsabschluss werden der früheste Eintrittstermin und die Gehaltsvorstellungen geklärt.\n• Das Gehalt nie von sich aus ansprechen.\n• Für das Gespräch bedanken und sich höflich verabschieden.",
+              "exam": true
+            },
+            {
+              "heading": "Typische Fragen",
+              "body": "• Erzählen Sie mir etwas über sich.\n• Warum haben Sie sich für unser Unternehmen beworben?\n• Was unterscheidet Sie von anderen Bewerbern? Warum sollten wir Sie einstellen?\n• Aus welchem Grund wollen Sie Ihren derzeitigen Arbeitgeber verlassen?\n• Wieso haben Sie in Fach xy die Note xy?\n• Was wissen Sie über unser Unternehmen?\n• Was möchten Sie in drei, fünf oder zehn Jahren erreicht haben?\n• Was sind Ihre persönlichen Stärken?\n• Was stört Sie am meisten an anderen Menschen und wie gehen Sie damit um?\n• Was sehen Sie als Ihren größten Misserfolg an?\n• Was würden Sie gerne verdienen?\n• Was machen Sie in Ihrer Freizeit?\n• Was sind Ihre Schwächen? Was würden Sie gerne an sich ändern?\n• Wie gehen Sie mit Kritik um?",
+              "exam": true
+            },
+            {
+              "heading": "Fragen über Person, Firma und Trickfragen",
+              "body": "Fragen über die Person:\n• Haben Sie schon einmal in einem Team gearbeitet?\n• Haben Sie ein Projekt mit Ihren Erfahrungen erstellt?\n\nFragen über die Firma:\n• Warum haben Sie sich bei uns beworben?\n• Was erwarten Sie von uns?\n• Was wissen Sie schon über uns?\n\nTrick- und Einstiegsfragen:\n• Wie viele Tennisbälle passen in ein Auto?\n• Wie schnell kann eine Schildkröte einen Elefanten hoch klettern?\n\nSchwierige Fragen:\n• Welches Gehalt stellen Sie sich vor?\n• Was sind Ihre Schwächen und Stärken?",
+              "exam": true
+            },
+            {
+              "heading": "Unzulässige Fragen – Familienplanung",
+              "body": "• Fragen zum Familienstand\n• Fragen zur sexuellen Neigung (homo- oder heterosexuell)\n• Fragen zu einer bestehenden Schwangerschaft\n• Fragen zum Kinderwunsch\n• Fragen zur Tätigkeit des Partners\n• Fragen zu den anderen Familienmitgliedern oder Verwandten",
+              "exam": true
+            },
+            {
+              "heading": "Unzulässige Fragen – Private Ansichten",
+              "body": "• Fragen zur Religion und Konfession\n• Fragen zu einer Parteizugehörigkeit\n• Fragen zur Gewerkschaftszugehörigkeit",
+              "exam": true
+            },
+            {
+              "heading": "Unzulässige Fragen – Gesundheit",
+              "body": "• Fragen zum derzeitigen Gesundheitszustand\n• Fragen zu einer vorhandenen Beeinträchtigung\n• Fragen zu vergangenen Erkrankungen mit Dauer\n• Fragen zu schweren Krankheiten in der Familie",
+              "exam": true
+            },
+            {
+              "heading": "Unzulässige Fragen – Privatleben",
+              "body": "• Fragen zu Vorstrafen, Straftaten oder Gefängnisaufenthalten\n• Fragen zum Umgang mit Geld\n• Fragen zu einer möglichen Verschuldung\n• Fragen zu Vermögensverhältnissen in der Familie\n• Fragen zum Privatleben allgemein",
               "exam": true
             }
           ]

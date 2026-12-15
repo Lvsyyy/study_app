@@ -453,10 +453,17 @@ AE = (
     ),
 )
 
+DEUTSCH = (
+    T("Lebenslauf", ()),
+    T("Bewerbungsschreiben", ()),
+    T("Vorstellungsgespräch", ()),
+)
+
 SUBJECTS = {
     "BS": BS,
     "CS": CS,
     "CS_P": CS_P_BASIS + CS_P_PRAXIS,
+    "Deutsch": DEUTSCH,
     "NT": NT,
     "PuG": PUG,
     "AE": AE,
