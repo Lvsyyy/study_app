@@ -47,6 +47,7 @@ class SubjectsPage(QWidget):
                 subject["attempts"],
                 subject["correct"],
                 subject["vocab"] if "vocab" in subject.keys() else 0,
+                subject["infos"] if "infos" in subject.keys() else 0,
             )
             for subject in subjects
         )
@@ -67,12 +68,25 @@ class SubjectsPage(QWidget):
         attempts, correct = subject["attempts"], subject["correct"]
         accuracy = 100.0 * correct / attempts if attempts else None
         words = subject["vocab"] if "vocab" in subject.keys() else 0
+        sections = subject["infos"] if "infos" in subject.keys() else 0
+        reference_only = (
+            sections > 0
+            and not subject["units"]
+            and not words
+            and subject["name"] != "Math"
+        )
         if subject["name"] == "Math":
             summary = tr("Random questions generated as you practise")
         elif words and not subject["units"]:
             summary = tr(
                 "{words} word(s)  ·  {attempts} attempt(s)",
                 words=words,
+                attempts=attempts,
+            )
+        elif reference_only:
+            summary = tr(
+                "{count} section(s)  ·  {attempts} attempt(s)",
+                count=sections,
                 attempts=attempts,
             )
         else:
@@ -88,9 +102,9 @@ class SubjectsPage(QWidget):
             )
         )
         box.addWidget(progress_bar(accuracy or 0))
-        button = action_button("Practice", primary=True)
+        button = action_button("Open" if reference_only else "Practice", primary=True)
         button.setEnabled(
-            subject["units"] > 0 or words > 0 or subject["name"] == "Math"
+            subject["units"] > 0 or words > 0 or sections > 0 or subject["name"] == "Math"
         )
         button.clicked.connect(
             lambda _=False, n=subject["name"]: self.subject_requested.emit(n)

@@ -430,6 +430,9 @@ GERMAN = {
     "{units} unit(s)  ·  {attempts} attempt(s)": (
         "{units} Einheit(en)  ·  {attempts} Versuch(e)"
     ),
+    "{count} section(s)  ·  {attempts} attempt(s)": (
+        "{count} Abschnitt(e)  ·  {attempts} Versuch(e)"
+    ),
     # Generated activity wording
     "Complete the sentence.": "Ergänze den Satz.",
     "What does {term} stand for?": "Wofür steht {term}?",

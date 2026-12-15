@@ -120,6 +120,12 @@ class StatisticsRepository:
                    FROM vocab v
                    GROUP BY v.subject_id
                ),
+               info_counts AS (
+                   SELECT t.subject_id AS subject_id, COUNT(*) AS infos
+                   FROM infos i
+                   JOIN topics t ON t.id = i.topic_id
+                   GROUP BY t.subject_id
+               ),
                attempt_counts AS (
                    SELECT COALESCE(tq.subject_id, tu.subject_id) AS subject_id,
                           COUNT(*) AS attempts,
@@ -138,6 +144,7 @@ class StatisticsRepository:
                       COALESCE(sc.statements, 0) AS statements,
                       COALESCE(qc.questions, 0) AS questions,
                       COALESCE(vc.vocab, 0) AS vocab,
+                      COALESCE(ic.infos, 0) AS infos,
                       COALESCE(ac.attempts, 0) AS attempts,
                       COALESCE(ac.correct, 0) AS correct
                FROM subjects s
@@ -145,6 +152,7 @@ class StatisticsRepository:
                LEFT JOIN statement_counts sc ON sc.subject_id = s.id
                LEFT JOIN question_counts qc ON qc.subject_id = s.id
                LEFT JOIN vocab_counts vc ON vc.subject_id = s.id
+               LEFT JOIN info_counts ic ON ic.subject_id = s.id
                LEFT JOIN attempt_counts ac ON ac.subject_id = s.id
                ORDER BY s.name"""
         )

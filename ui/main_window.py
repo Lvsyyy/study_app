@@ -250,9 +250,17 @@ class MainWindow(QMainWindow):
         self.sidebar.set_active("Math")
         self._update_continue()
 
+    def _open_info_subject(self, subject):
+        """Open one subject's reference chapter and keep it selected."""
+        self.info_page.show_subjects()
+        self.info_page.show_subject(subject)
+        self.stack.setCurrentWidget(self.info_page)
+        self.sidebar.set_active(subject)
+        self._return_page = "Information"
+        self._update_continue()
+
     def show_subject_menu(self, subject):
         self._return_page = "Subjects"
-        self._active_subject = subject
         tree = self.statement_repository.subject_tree(subject)
         exercises = self._exercises_for(subject)
         vocab_units = self._vocab_units_for(subject)
@@ -263,9 +271,9 @@ class MainWindow(QMainWindow):
             not (tree or exercises or vocab_units or generator)
             and self.info_repository.list_topics(subject)
         ):
-            self.show_page("Information")
-            self.info_page.show_subject(subject)
+            self._open_info_subject(subject)
             return
+        self._active_subject = subject
         self.subject_menu_page.set_subject(
             subject,
             tree,
@@ -468,8 +476,7 @@ class MainWindow(QMainWindow):
         # Reference-only subjects (Deutsch) keep their exam material in the
         # Information chapter, so the exam button opens that chapter.
         if self.info_repository.list_topics(code):
-            self.show_page("Information")
-            self.info_page.show_subject(code)
+            self._open_info_subject(code)
 
     def start_subject_practice(self, subject, topic):
         """Start an editable exercise, not a statement round."""
