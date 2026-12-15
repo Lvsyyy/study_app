@@ -1,6 +1,6 @@
 SCHEMA_VERSION = 32
 
-DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "English", "BS", "PuG", "Ethik")
+DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "Deutsch", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
