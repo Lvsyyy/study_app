@@ -24,6 +24,7 @@ from .bs_statements import BS
 from .cs_p_basis import CS_P_BASIS
 from .cs_p_praxis import CS_P_PRAXIS
 from .cs_statements import CS
+from .deutsch_statements import DEUTSCH
 from .nt_statements import NT
 from .statement_spec import S, ST, T, U
 
@@ -451,12 +452,6 @@ AE = (
             ),
         ),
     ),
-)
-
-DEUTSCH = (
-    T("Lebenslauf", ()),
-    T("Bewerbungsschreiben", ()),
-    T("Vorstellungsgespräch", ()),
 )
 
 SUBJECTS = {

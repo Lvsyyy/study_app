@@ -265,8 +265,8 @@ class MainWindow(QMainWindow):
         exercises = self._exercises_for(subject)
         vocab_units = self._vocab_units_for(subject)
         generator = self._generator_for(subject)
-        # A reference-only subject (Deutsch) has no practice items, so its
-        # material lives in the Information chapter instead of an empty menu.
+        # A reference-only subject has no practice items, so its material
+        # lives in the Information chapter instead of an empty menu.
         if (
             not (tree or exercises or vocab_units or generator)
             and self.info_repository.list_topics(subject)
@@ -473,7 +473,7 @@ class MainWindow(QMainWindow):
             self._enter_practice(code)
             return
 
-        # Reference-only subjects (Deutsch) keep their exam material in the
+        # Reference-only subjects keep their exam material in the
         # Information chapter, so the exam button opens that chapter.
         if self.info_repository.list_topics(code):
             self._open_info_subject(code)
