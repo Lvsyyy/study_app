@@ -920,6 +920,10 @@ class InfoPage(QWidget):
                 return
         self._show_overview()
 
+    def show_subject(self, subject):
+        """Open one subject's chapter directly, for jumps from the app."""
+        self._open_subject(subject)
+
     def _show_overview(self):
         self._remember_scroll()
         self._mode = ("overview",)

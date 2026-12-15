@@ -16,9 +16,9 @@ EXAM_BATCHES: dict[str, dict] = {
     "English": {"all_topics": True},
 }
 
-# WebUntis reports school subjects by their long or short name. The app keeps
-# one language subject, English, whose word list is practised in both
-# directions, so a Deutsch or Englisch exam uses that word list.
+# WebUntis reports school subjects by their long or short name. Deutsch and
+# English each have their own subject, so a language exam maps to its own
+# material.
 EXAM_SUBJECT_ALIASES: dict[str, str] = {
     "nt": "NT",
     "netzwerktechnik": "NT",
@@ -43,9 +43,9 @@ EXAM_SUBJECT_ALIASES: dict[str, str] = {
     "english": "English",
     "englisch": "English",
     "e": "English",
-    "deutsch": "English",
-    "german": "English",
-    "d": "English",
+    "deutsch": "Deutsch",
+    "german": "Deutsch",
+    "d": "Deutsch",
 }
 
 

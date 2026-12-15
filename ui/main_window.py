@@ -253,10 +253,23 @@ class MainWindow(QMainWindow):
     def show_subject_menu(self, subject):
         self._return_page = "Subjects"
         self._active_subject = subject
+        tree = self.statement_repository.subject_tree(subject)
+        exercises = self._exercises_for(subject)
+        vocab_units = self._vocab_units_for(subject)
+        generator = self._generator_for(subject)
+        # A reference-only subject (Deutsch) has no practice items, so its
+        # material lives in the Information chapter instead of an empty menu.
+        if (
+            not (tree or exercises or vocab_units or generator)
+            and self.info_repository.list_topics(subject)
+        ):
+            self.show_page("Information")
+            self.info_page.show_subject(subject)
+            return
         self.subject_menu_page.set_subject(
             subject,
-            self.statement_repository.subject_tree(subject),
-            exercises=self._exercises_for(subject),
+            tree,
+            exercises=exercises,
             # A static batch is exam material on its own, like the exam marker
             # on the website; other subjects only show the button for an
             # upcoming WebUntis exam.
@@ -264,8 +277,8 @@ class MainWindow(QMainWindow):
                 bool(exam_batch(subject))
                 or subject in self._subjects_with_upcoming_exams()
             ),
-            vocab_units=self._vocab_units_for(subject),
-            generator=self._generator_for(subject),
+            vocab_units=vocab_units,
+            generator=generator,
         )
         self.stack.setCurrentWidget(self.subject_menu_page)
         self.sidebar.set_active(subject)
@@ -445,12 +458,18 @@ class MainWindow(QMainWindow):
             return self.question_repository.get_study_queue(code)
 
         queue = rebuild()
-        if not queue:
+        if queue:
+            self.question_page.set_queue(
+                f"{subject_or_code} · {tr('Exam practice')}", queue, rebuild=rebuild
+            )
+            self._enter_practice(code)
             return
-        self.question_page.set_queue(
-            f"{subject_or_code} · {tr('Exam practice')}", queue, rebuild=rebuild
-        )
-        self._enter_practice(code)
+
+        # Reference-only subjects (Deutsch) keep their exam material in the
+        # Information chapter, so the exam button opens that chapter.
+        if self.info_repository.list_topics(code):
+            self.show_page("Information")
+            self.info_page.show_subject(code)
 
     def start_subject_practice(self, subject, topic):
         """Start an editable exercise, not a statement round."""
