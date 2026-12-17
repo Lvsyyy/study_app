@@ -13,6 +13,12 @@ TABLE = "table"
 TEXT = "text"
 
 INTERACTIVE_TYPES = ("multi_select", "ordering", "matching", "table_sort")
+MATH_LAYOUTS = (
+    "math_grid",
+    "conversion_division",
+    "positional",
+    "conversion_sequence",
+)
 
 
 def parse_answer(raw):
@@ -23,10 +29,16 @@ def parse_answer(raw):
         return None
 
 
+def is_math_layout(data):
+    """True when an answer uses the Math grid or conversion layout."""
+    return isinstance(data, dict) and data.get("layout") in MATH_LAYOUTS
+
+
 def has_tables(data):
     """True when an answer is rendered as one or more tables."""
     return isinstance(data, dict) and (
         ("headers" in data and "rows" in data)
+        or is_math_layout(data)
         or isinstance(data.get("tables"), list)
     )
 

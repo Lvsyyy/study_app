@@ -1,7 +1,7 @@
 """Stores the word list and turns it into practice items.
 
 A word is asked as one typed-recall activity, so the statement practice page
-runs it unchanged: the same header, hint ladder, counter, solution panel and
+runs it unchanged: the same header, counter, solution panel and
 resume pill as every other subject. Only the format differs, because a
 translation has no options to choose from.
 
@@ -161,7 +161,6 @@ class VocabRepository:
                     unit=Unit(id=row["id"], name=row["english"]),
                     answer=answer,
                     accepted=tuple(forms[1:]),
-                    hints=_hints(answer),
                     checker=lambda typed, value=side: accepts(value, typed),
                 )
             )
@@ -191,19 +190,6 @@ and the accepted answers — because the comparison itself lives in `accepts`.
             add(content)
     return parts
 
-
-def _hints(answer):
-    """Two hints that describe the answer without ever spelling it out."""
-    terms = [part for part in str(answer).split() if part]
-    first = terms[0][0] if terms else "?"
-    return (
-        tr(
-            "The answer has {count} word(s) and starts with “{letter}”.",
-            count=len(terms),
-            letter=first,
-        ),
-        tr("The answer is {count} character(s) long.", count=len(answer.strip())),
-    )
 
 
 class VocabPractice:

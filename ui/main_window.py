@@ -328,7 +328,7 @@ class MainWindow(QMainWindow):
         """Run the word list on the page every other subject practises on.
 
         A word becomes a typed-recall item, so the round has the same header,
-        hint ladder, counter and resume pill; only the format differs.
+        counter and resume pill; only the format differs.
         """
 
         def rebuild():

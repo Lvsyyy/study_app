@@ -233,7 +233,6 @@ class Activity:
     statement_id: int | None = None
     answer: str = ""
     accepted: tuple[str, ...] = ()
-    hints: tuple[str, ...] = ()
     support: tuple[str, ...] = field(default=())
     # Content whose answers need a comparison of its own (the word list folds
     # brackets, slashes and placeholders away) judges the typed text here. It
@@ -333,7 +332,6 @@ def typed_recall(unit: Unit) -> list[Activity]:
                 statement_id=statement.id,
                 answer=answer,
                 accepted=accepted,
-                hints=_typed_hints(unit, statement, answer),
             )
         )
         if len(activities) >= MAX_TYPED_PER_UNIT:
@@ -352,53 +350,10 @@ def typed_recall(unit: Unit) -> list[Activity]:
                 },
                 unit=unit,
                 answer=unit.spelled_out,
-                hints=_typed_hints(unit, None, unit.spelled_out),
             )
         )
     return activities
 
-
-def _typed_hints(unit: Unit, statement: Statement | None, answer: str) -> tuple[str, ...]:
-    """Three hints on request: role, shape of the answer, related claim.
-
-    A hint must never contain the answer or a name of the unit it belongs to,
-    otherwise the first click of a ladder hands the item away.
-    """
-    role = statement.role if statement else ROLE_DEFINITION
-    hints = [tr("This claim is a {role}.", role=tr(role))]
-
-    terms = words(answer)
-    first = terms[0][0] if terms else "?"
-    hints.append(
-        tr(
-            "The answer has {count} word(s) and starts with “{letter}”.",
-            count=len(terms),
-            letter=first,
-        )
-    )
-
-    blocked = [normalize(alias) for alias in (*unit_aliases(unit), answer)]
-    support = next(
-        (
-            other.text
-            for other in unit.askable()
-            if other is not statement
-            and other.text
-            and not any(alias in normalize(other.text) for alias in blocked if alias)
-        ),
-        "",
-    )
-    if support:
-        hints.append(tr("Related statement: {statement}", statement=support))
-    else:
-        # No names here: a subtopic called "Firmware" would spell out the answer.
-        hints.append(
-            tr(
-                "The answer is {count} character(s) long.",
-                count=len(answer.strip()),
-            )
-        )
-    return tuple(hints)
 
 
 class DecoyPicker:

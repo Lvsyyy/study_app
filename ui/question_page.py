@@ -52,6 +52,7 @@ class QuestionPage(QWidget):
         self._started = time.monotonic()
         self._attempted = False
         self._solved = False
+        self._revealed = False
         self._finished = False
         self._rebuild = None
         self._generator = None
@@ -89,18 +90,24 @@ class QuestionPage(QWidget):
         self.root.addWidget(self.topic)
 
         frame, box = card(padding=24)
+        prompt_row = QHBoxLayout()
+        prompt_row.setSpacing(20)
         self.question_text = QLabel()
         self.question_text.setProperty("role", "question")
         self.question_text.setWordWrap(True)
-        box.addWidget(self.question_text)
+        prompt_row.addWidget(self.question_text, 1)
+        self.equation_label = QLabel()
+        self.equation_label.setObjectName("EquationChip")
+        self.equation_label.setTextFormat(Qt.TextFormat.RichText)
+        self.equation_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.equation_label.hide()
+        prompt_row.addWidget(self.equation_label, 0)
+        box.addLayout(prompt_row)
 
         self.image_label = QLabel()
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image_label.setMaximumHeight(300)
         box.addWidget(self.image_label)
-        self.hint_text = muted_label("")
-        self.hint_text.setWordWrap(True)
-        box.addWidget(self.hint_text)
         self.feedback = QLabel()
         self.feedback.setWordWrap(True)
         box.addWidget(self.feedback)
@@ -119,6 +126,7 @@ class QuestionPage(QWidget):
         self.root.addWidget(self.calculation_answer)
 
         self.table_answer = TableAnswer()
+        self.table_answer.changed.connect(self._answer_changed)
         self.root.addWidget(self.table_answer)
 
         self.interactive_question = InteractiveQuestion()
@@ -142,16 +150,22 @@ class QuestionPage(QWidget):
 
         buttons = QHBoxLayout()
         self.skip_button = action_button("Skip")
-        self.hint_button = action_button("Hint")
+        self.reset_button = action_button("Reset")
         self.reveal_button = action_button("Show answer")
         self.save_button = action_button("☆  Save")
         self.primary_button = action_button("Check answer", primary=True)
+        self.reset_button.hide()
         self.skip_button.clicked.connect(self.next_question)
-        self.hint_button.clicked.connect(self.show_hint)
+        self.reset_button.clicked.connect(self.reset_answer)
         self.reveal_button.clicked.connect(self.reveal_answer)
         self.save_button.clicked.connect(self.toggle_saved)
         self.primary_button.clicked.connect(self._primary_action)
-        for button in (self.skip_button, self.hint_button, self.reveal_button, self.save_button):
+        for button in (
+            self.skip_button,
+            self.save_button,
+            self.reset_button,
+            self.reveal_button,
+        ):
             buttons.addWidget(button)
         buttons.addStretch()
         buttons.addWidget(self.primary_button)
@@ -226,11 +240,11 @@ class QuestionPage(QWidget):
         self._finished = False
         self._attempted = False
         self._solved = False
+        self._revealed = False
         self._started = time.monotonic()
         self._controls_enabled(True)
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Check answer"))
-        self.hint_text.clear()
         self.feedback.clear()
         set_state(self.feedback, None)
         self._reset_answer_views()
@@ -249,7 +263,6 @@ class QuestionPage(QWidget):
         self.state_changed.emit()
 
     def _update_progress(self, question):
-        self.hint_button.setEnabled(bool(question["hint"]))
         difficulty = question["difficulty"]
         self.topic.setText(
             f"{question['subject_name']} / {question['topic_name']} · "
@@ -280,6 +293,9 @@ class QuestionPage(QWidget):
         """Show only the answer view that belongs to this question type."""
         self.question_text.setText(question["question_text"])
         self.question_text.show()
+        self.equation_label.clear()
+        self.equation_label.hide()
+        self.reset_button.hide()
         self._hide_answer_views()
 
         if self.mode == PAP:
@@ -297,8 +313,18 @@ class QuestionPage(QWidget):
             return
 
         if self.mode == TABLE:
-            self.table_answer.show_data(parse_answer(template))
+            template_data = parse_answer(template)
+            self.table_answer.show_data(template_data, data)
             self.table_answer.show()
+            is_math = self.table_answer.is_math_workspace()
+            self.reset_button.setVisible(is_math)
+            if is_math and isinstance(template_data, dict):
+                if template_data.get("prompt"):
+                    self.question_text.setText(str(template_data["prompt"]))
+                equation = template_data.get("equation")
+                if equation:
+                    self.equation_label.setText(str(equation))
+                    self.equation_label.show()
             self.table_answer.focus_first()
             return
 
@@ -330,6 +356,9 @@ class QuestionPage(QWidget):
         self.interactive_question.set_answer_locked(False)
         self.pap_editor.hide()
         self.pap_editor.reset()
+        self.equation_label.clear()
+        self.equation_label.hide()
+        self.reset_button.hide()
 
     def _controls_enabled(self, enabled):
         for widget in (
@@ -339,7 +368,7 @@ class QuestionPage(QWidget):
             self.interactive_question,
             self.pap_editor,
             self.skip_button,
-            self.hint_button,
+            self.reset_button,
             self.reveal_button,
             self.save_button,
         ):
@@ -366,7 +395,6 @@ class QuestionPage(QWidget):
         self.question_text.show()
         self.image_label.clear()
         self.image_label.hide()
-        self.hint_text.clear()
         self.feedback.clear()
         self.number_label.clear()
         self.accuracy_label.clear()
@@ -467,8 +495,47 @@ class QuestionPage(QWidget):
         self.answered.emit(bool(correct))
         return elapsed
 
+    def _check_math_workspace(self):
+        if not self.table_answer.has_input():
+            self.feedback.setText(tr("Enter an answer first."))
+            set_state(self.feedback, None)
+            return
+        entered = self._input_text().strip()
+        correct, correct_count, total, empty = self.table_answer.grade()
+        self._record_first_attempt(entered, correct)
+        if correct:
+            self._solved = True
+            self._revealed = False
+            self.feedback.setText(
+                tr("All {count} cells are correct.", count=total)
+            )
+            set_state(self.feedback, "good")
+            self.table_answer.lock()
+            self.primary_button.setText(tr("Next  →"))
+        else:
+            message = tr(
+                "{correct} of {total} cells are correct.",
+                correct=correct_count,
+                total=total,
+            )
+            if empty:
+                message = (
+                    f"{message} "
+                    f"{tr('{count} cell(s) are still empty.', count=empty)}"
+                )
+            self.feedback.setText(message)
+            set_state(self.feedback, "bad")
+
+    def _answer_changed(self):
+        if self.current is not None and not self._solved:
+            self.feedback.clear()
+            set_state(self.feedback, None)
+
     def check_answer(self):
         if self.current is None or self._solved:
+            return
+        if self.mode == TABLE and self.table_answer.is_math_workspace():
+            self._check_math_workspace()
             return
         entered = self._input_text().strip()
         if not entered:
@@ -503,6 +570,18 @@ class QuestionPage(QWidget):
     def reveal_answer(self):
         if self.current is None or self._solved:
             return
+        if self.mode == TABLE and self.table_answer.is_math_workspace():
+            self._record_first_attempt(self._input_text(), False)
+            self._solved = True
+            self._revealed = True
+            self.table_answer.reveal()
+            self.table_answer.lock()
+            self.primary_button.setText(tr("Next  →"))
+            self.feedback.setText(
+                tr("Solution filled in. Press Reset to try again.")
+            )
+            set_state(self.feedback, "info")
+            return
         self._record_first_attempt(self._input_text(), False)
         self._solved = True
         data = self._answer_data()
@@ -528,9 +607,19 @@ class QuestionPage(QWidget):
         self.index += 1
         self._load_current()
 
-    def show_hint(self):
-        if self.current is not None and self.current["hint"]:
-            self.hint_text.setText(tr("Hint: {hint}", hint=self.current["hint"]))
+    def reset_answer(self):
+        if self.current is None:
+            return
+        if self.mode == TABLE and self.table_answer.is_math_workspace():
+            self.table_answer.reset()
+            self.table_answer.unlock()
+            self._solved = False
+            self._revealed = False
+            self._controls_enabled(True)
+            self.primary_button.setEnabled(True)
+            self.primary_button.setText(tr("Check answer"))
+            self.feedback.clear()
+            set_state(self.feedback, None)
 
     def toggle_saved(self):
         if self.current is None:

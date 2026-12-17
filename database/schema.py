@@ -1,9 +1,14 @@
-SCHEMA_VERSION = 32
+SCHEMA_VERSION = 33
 
 DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "Deutsch", "English", "BS", "PuG", "Ethik")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    33: """
+    -- The hint button was removed, so its stored text and column go too.
+    ALTER TABLE questions DROP COLUMN hint;
+    """,
+
     32: """
     -- The English word list is its own content: a vocabulary card asks for a
     -- translation in both directions, which the statement engine cannot

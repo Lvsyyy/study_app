@@ -250,10 +250,6 @@ GERMAN = {
         "Berechne und beschrifte das Netzwerk. Trage die Netzwerk- und "
         "Broadcastadressen aller Teilnetze in die Felder im Quadrat ein."
     ),
-    "Hint: Calculate the network address first from the IP address and subnet mask. Each split increases the prefix by 1.": (
-        "Tipp: Berechne zuerst die Netzwerkadresse mit der IP-Adresse und "
-        "Subnetzmaske. Jede Teilung erhöht den Präfix um 1."
-    ),
     "Solutions have been filled in.": "Lösungen wurden eingetragen.",
     "Finish the split first.": "Schließe zuerst die Aufteilung ab.",
     "All network and broadcast addresses are correct.": (
@@ -294,7 +290,7 @@ GERMAN = {
     ),
     "Check answer": "Antwort prüfen",
     "Skip": "Überspringen",
-    "Hint": "Tipp",
+    "Reset": "Zurücksetzen",
     "Show answer": "Lösung zeigen",
     "☆  Save": "☆  Speichern",
     "★  Saved": "★  Gespeichert",
@@ -316,7 +312,18 @@ GERMAN = {
         "Falsch. {note}Versuche es erneut oder zeige die Lösung."
     ),
     "Only your first attempt counts. ": "Nur dein erster Versuch zählt. ",
-    "Hint: {hint}": "Tipp: {hint}",
+    "All {count} cells are correct.": "Alle {count} Felder sind richtig.",
+    "{correct} of {total} cells are correct.": (
+        "{correct} von {total} Feldern sind richtig."
+    ),
+    "{count} cell(s) are still empty.": "{count} Feld(er) sind noch leer.",
+    "Solution filled in. Press Reset to try again.": (
+        "Lösung eingetragen. Drücke Zurücksetzen, um es erneut zu versuchen."
+    ),
+    "Two's complement helper": "Zweierkomplement-Hilfe",
+    "RESULT · READ REMAINDERS FROM BOTTOM TO TOP ↑": (
+        "ERGEBNIS · RESTE VON UNTEN NACH OBEN LESEN ↑"
+    ),
     "Question {number}": "Frage {number}",
     "Question {number} of {total}": "Frage {number} von {total}",
     "Topic accuracy: {accuracy}% over {attempts} attempts": (
@@ -427,9 +434,6 @@ GERMAN = {
         "Du hast {answered} Aufgabe(n) beantwortet: {correct} richtig."
     ),
     "Choose an answer first.": "Wähle zuerst eine Antwort.",
-    "Hint {number} of {total}: {hint}": (
-        "Hinweis {number} von {total}: {hint}"
-    ),
     "{units} unit(s)  ·  {attempts} attempt(s)": (
         "{units} Einheit(en)  ·  {attempts} Versuch(e)"
     ),
@@ -471,14 +475,6 @@ GERMAN = {
     ),
     "Also accepted: {answer}": "Ebenfalls gültig: {answer}",
     "Supporting material:": "Ergänzendes Material:",
-    "This claim is a {role}.": "Diese Aussage ist ein {role}.",
-    "The answer has {count} word(s) and starts with “{letter}”.": (
-        "Die Antwort hat {count} Wort(e) und beginnt mit „{letter}“."
-    ),
-    "Related statement: {statement}": "Verwandte Aussage: {statement}",
-    "The answer is {count} character(s) long.": (
-        "Die Antwort ist {count} Zeichen lang."
-    ),
     "definition": "Definition",
     "aufgabe": "Aufgabe",
     "merkmal": "Merkmal",

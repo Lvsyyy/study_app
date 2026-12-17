@@ -10,6 +10,7 @@ PALETTES = {
         "raised": "#2a273f", "text": "#e0def4", "muted": "#908caa",
         "accent": "#eb6f92", "accent_hover": "#f08aa8",
         "border": "#393552", "good": "#9ccfd8", "bad": "#eb6f92",
+        "gold": "#f6c177", "gridline": "#524f6a",
         "heat": ["#26233a", "#52445d", "#9a647c", "#d18b75", "#ebbcba"],
     },
     "Catppuccin Mocha": {
@@ -17,6 +18,7 @@ PALETTES = {
         "raised": "#45475a", "text": "#cdd6f4", "muted": "#a6adc8",
         "accent": "#cba6f7", "accent_hover": "#d9b8ff",
         "border": "#45475a", "good": "#a6e3a1", "bad": "#f38ba8",
+        "gold": "#f9e2af", "gridline": "#585b70",
         "heat": ["#313244", "#51466b", "#8064a5", "#c17b9e", "#f5c2e7"],
     },
     "Dracula": {
@@ -24,6 +26,7 @@ PALETTES = {
         "raised": "#44475a", "text": "#f8f8f2", "muted": "#aab0c0",
         "accent": "#bd93f9", "accent_hover": "#d0adff",
         "border": "#44475a", "good": "#50fa7b", "bad": "#ff79c6",
+        "gold": "#ffb86c", "gridline": "#6272a4",
         "heat": ["#343746", "#55466f", "#8660a8", "#c078a1", "#ffb86c"],
     },
 }
@@ -160,4 +163,35 @@ class ThemeManager:
             QProgressBar#ReadingProgress {{ background: transparent; border: none; border-radius: 0; max-height: 3px; }}
             QProgressBar#ReadingProgress::chunk {{ background: {p['accent']}; border-radius: 0; }}
             QToolTip {{ background: {p['panel']}; color: {p['text']}; border: 1px solid {p['border']}; padding: 5px; }}
+            QLabel[state="info"] {{ color: {p['gold']}; font-weight: 700; }}
+            QLabel#EquationChip {{ background: {p['panel']}; border: 1px solid {p['border']}; border-radius: 9px; padding: 10px 16px; color: {p['accent']}; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 21px; font-weight: 700; }}
+            QFrame#MathWorkspace {{ background: {p['panel']}; border: 1px solid {p['border']}; border-radius: 12px; }}
+            QFrame[mathHelper="true"] {{ background: {p['card']}; border: 1px solid {p['border']}; border-radius: 12px; }}
+            QFrame#MathSep {{ background: {p['gridline']}; border: none; }}
+            QLabel[mathRole="place"] {{ color: {p['muted']}; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 11px; font-weight: 600; }}
+            QLabel[mathRole="rowLabel"] {{ color: {p['muted']}; font-weight: 700; font-size: 11px; padding-right: 8px; }}
+            QLabel[mathRole="rowLabel"][operator="true"] {{ color: {p['text']}; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 15px; }}
+            QLabel[mathRole="rowLabel"][accent="true"] {{ color: {p['accent']}; }}
+            QLabel[mathRole="rowLabel"][small="true"] {{ font-size: 11px; padding-right: 6px; }}
+            QLabel[mathRole="convText"] {{ font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 17px; font-weight: 700; }}
+            QLabel[mathRole="convRest"] {{ color: {p['muted']}; font-size: 12px; font-weight: 700; }}
+            QLabel[mathRole="convEyebrow"] {{ color: {p['muted']}; font-size: 10px; font-weight: 800; }}
+            QLabel[mathCell] {{ border-radius: 8px; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 17px; font-weight: 700; }}
+            QLabel[mathCell][wideCell="true"] {{ font-size: 16px; }}
+            QLabel[mathCell][smallCell="true"] {{ border-radius: 6px; font-size: 14px; }}
+            QLabel[mathCell="given"] {{ background: {p['raised']}; border: 1px solid {p['border']}; color: {p['text']}; }}
+            QLabel[mathCell="auto"] {{ background: {p['raised']}; border: 1px dashed {p['border']}; color: {p['muted']}; }}
+            QLabel[mathCell="locked"] {{ background: {p['panel']}; border: 1px solid {p['border']}; color: {p['muted']}; }}
+            QLabel[mathCell="mirror"] {{ background: {p['panel']}; border: 1px solid {p['gold']}; color: {p['gold']}; }}
+            QLabel[mathCell="mirror"][empty="true"] {{ color: {p['muted']}; }}
+            QLabel[mathCell="copy"] {{ background: {p['panel']}; border: 1px dashed {p['border']}; color: {p['muted']}; }}
+            QLineEdit[mathCell="input"] {{ background: {p['bg']}; border: 1px dashed {p['accent']}; border-radius: 8px; color: {p['text']}; padding: 0; font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 17px; font-weight: 700; selection-background-color: {p['accent']}; selection-color: {p['bg']}; }}
+            QLineEdit[mathCell="input"][wideCell="true"] {{ font-size: 16px; }}
+            QLineEdit[mathCell="input"][smallCell="true"] {{ border-radius: 6px; font-size: 14px; }}
+            QLineEdit[mathCell="input"]:hover {{ border-color: {p['accent']}; background: {p['panel']}; }}
+            QLineEdit[mathCell="input"]:focus {{ border: 1px solid {p['accent']}; background: {p['panel']}; }}
+            QLineEdit[mathCell="input"][sync="true"] {{ border-color: {p['gold']}; }}
+            QLineEdit[mathCell="input"][mark="ok"] {{ border: 1px solid {p['good']}; color: {p['good']}; background: {p['panel']}; }}
+            QLineEdit[mathCell="input"][mark="bad"] {{ border: 1px solid {p['bad']}; color: {p['bad']}; background: {p['panel']}; }}
+            QLineEdit[mathCell="input"]:disabled {{ background: {p['bg']}; color: {p['muted']}; }}
         """

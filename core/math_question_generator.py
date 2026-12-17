@@ -174,7 +174,7 @@ def _power_resistance_triple(rng):
     return "voltage", {"U": Fraction(24), "R": Fraction(12), "P": Fraction(48)}
 
 
-def _question_payload(text, answer, alternatives, hint, difficulty, image=None):
+def _question_payload(text, answer, alternatives, difficulty, image=None):
     """The stored fields shared by every generated electrical question."""
     question = {
         "subject_name": ELECTRO_SUBJECT,
@@ -182,7 +182,6 @@ def _question_payload(text, answer, alternatives, hint, difficulty, image=None):
         "question_text": text,
         "answer": answer,
         "alt_answers": alternatives,
-        "hint": hint,
         "difficulty": difficulty,
     }
     if image is not None:
@@ -190,14 +189,13 @@ def _question_payload(text, answer, alternatives, hint, difficulty, image=None):
     return question
 
 
-def _electro_question(target, value, text, hint, difficulty):
+def _electro_question(target, value, text, difficulty):
     unit, long_unit = ELECTRO_UNITS[target]
     number = _number(value)
     return _question_payload(
         text,
         number,
         _alternatives(number, unit, long_unit, value),
-        hint,
         difficulty,
     )
 
@@ -211,22 +209,19 @@ def _ohms_law_question(rng):
             f"Ein Widerstand von {_german(resistance)} Ω wird von "
             f"{_german(current)} A durchflossen. Berechne die Spannung in V."
         )
-        hint = "Nutze U = R · I."
     elif target == "R":
         value = voltage / current
         text = (
             f"An einem Widerstand liegen {_german(voltage)} V, durch ihn "
             f"fließen {_german(current)} A. Berechne den Widerstand in Ω."
         )
-        hint = "Nutze R = U / I."
     else:
         value = voltage / resistance
         text = (
             f"Ein Widerstand von {_german(resistance)} Ω liegt an "
             f"{_german(voltage)} V. Berechne die Stromstärke in A."
         )
-        hint = "Nutze I = U / R."
-    return _electro_question(target, value, text, hint, 1)
+    return _electro_question(target, value, text, 1)
 
 
 def _power_law_question(rng):
@@ -238,22 +233,19 @@ def _power_law_question(rng):
             f"Ein Gerät liegt an {_german(voltage)} V und nimmt "
             f"{_german(current)} A auf. Berechne die Leistung in W."
         )
-        hint = "Nutze P = U · I."
     elif target == "U":
         value = power / current
         text = (
             f"Ein Gerät nimmt {_german(power)} W auf, dabei fließen "
             f"{_german(current)} A. Berechne die Spannung in V."
         )
-        hint = "Nutze U = P / I."
     else:
         value = power / voltage
         text = (
             f"Ein Gerät nimmt bei {_german(voltage)} V eine Leistung von "
             f"{_german(power)} W auf. Berechne die Stromstärke in A."
         )
-        hint = "Nutze I = P / U."
-    return _electro_question(target, value, text, hint, 1)
+    return _electro_question(target, value, text, 1)
 
 
 def _power_resistance_question(rng):
@@ -269,28 +261,24 @@ def _power_resistance_question(rng):
                 f"Ein Widerstand von {_german(resistance)} Ω liegt an "
                 f"{_german(voltage)} V. Berechne die Leistung in W."
             )
-            hint = "Nutze P = U² / R."
         elif target == "P":
             value = current * current * resistance
             text = (
                 f"Durch einen Widerstand von {_german(resistance)} Ω fließen "
                 f"{_german(current)} A. Berechne die Leistung in W."
             )
-            hint = "Nutze P = I² · R."
         elif target == "R" and kind == "voltage":
             value = voltage * voltage / power
             text = (
                 f"An einem Widerstand liegen {_german(voltage)} V, er nimmt "
                 f"{_german(power)} W auf. Berechne den Widerstand in Ω."
             )
-            hint = "Nutze R = U² / P."
         elif target == "R":
             value = power / (current * current)
             text = (
                 f"Ein Widerstand nimmt bei {_german(current)} A eine Leistung "
                 f"von {_german(power)} W auf. Berechne den Widerstand in Ω."
             )
-            hint = "Nutze R = P / I²."
         elif target == "U":
             value = _root(power * resistance)
             if value is None:
@@ -299,7 +287,6 @@ def _power_resistance_question(rng):
                 f"Ein Widerstand von {_german(resistance)} Ω nimmt "
                 f"{_german(power)} W auf. Berechne die Spannung in V."
             )
-            hint = "Nutze U = √(P · R)."
         else:
             value = _root(power / resistance)
             if value is None:
@@ -308,17 +295,15 @@ def _power_resistance_question(rng):
                 f"Ein Widerstand von {_german(resistance)} Ω nimmt "
                 f"{_german(power)} W auf. Berechne die Stromstärke in A."
             )
-            hint = "Nutze I = √(P / R)."
 
         if value > 0 and _exact(value):
-            return _electro_question(target, value, text, hint, 2)
+            return _electro_question(target, value, text, 2)
 
     # Exact by construction: 48 W over 12 Ω is 24 V and 2 A.
     return _electro_question(
         "U",
         Fraction(24),
         "Ein Widerstand von 12 Ω nimmt 48 W auf. Berechne die Spannung in V.",
-        "Nutze U = √(P · R).",
         2,
     )
 
@@ -343,7 +328,7 @@ def _circuits_dir():
     return folder
 
 
-def _circuit_question(text, hint, unit_key, value, difficulty, circuit):
+def _circuit_question(text, unit_key, value, difficulty, circuit):
     folder = _circuits_dir()
     image = render(circuit, folder / f"circuit-{secrets.token_hex(6)}.png")
     prune_images(folder)
@@ -353,7 +338,6 @@ def _circuit_question(text, hint, unit_key, value, difficulty, circuit):
         text,
         number,
         _alternatives(number, unit, long_unit, value),
-        hint,
         difficulty,
         image,
     )
@@ -373,9 +357,9 @@ def _parallel_of(values):
 
 def _finish_circuit(rng, circuit, spec, prefix, tasks, difficulty):
     """Pick one task for the drawn circuit and build its question."""
-    unit_key, value, text, hint = rng.choice(tasks)
+    unit_key, value, text = rng.choice(tasks)
     return (
-        _circuit_question(f"{prefix} {text}", hint, unit_key, value, difficulty, circuit),
+        _circuit_question(f"{prefix} {text}", unit_key, value, difficulty, circuit),
         spec,
     )
 
@@ -390,20 +374,17 @@ def _series_circuit(rng):
         labels = _labels(count)
 
         tasks = [
-            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
-             "In der Reihenschaltung addieren sich die Widerstände: Rges = R₁ + R₂ + …"),
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω."),
         ]
         if _exact(current):
             tasks.append(
-                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
-                 "Berechne zuerst Rges; für die Stromstärke gilt Iges = U / Rges.")
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.")
             )
         for label, value in zip(labels, values):
             drop = current * value
             if _exact(drop):
                 tasks.append(
-                    ("U", drop, f"Berechne die Spannung an {label} in V.",
-                     "Die Stromstärke ist an jeder Stelle gleich; nutze U = R · I.")
+                    ("U", drop, f"Berechne die Spannung an {label} in V.")
                 )
 
         circuit = Circuit(
@@ -435,20 +416,17 @@ def _parallel_circuit(rng):
         labels = _labels(count)
 
         tasks = [
-            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
-             "Für die Parallelschaltung gilt 1/Rges = 1/R₁ + 1/R₂ + …"),
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω."),
         ]
         if _exact(current):
             tasks.append(
-                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
-                 "An jedem Zweig liegt die volle Spannung; Iges = I₁ + I₂ + …")
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.")
             )
         for label, value in zip(labels, values):
             branch_current = voltage / value
             if _exact(branch_current):
                 tasks.append(
-                    ("I", branch_current, f"Berechne die Stromstärke durch {label} in A.",
-                     "An jedem Zweig liegt die volle Spannung; nutze I = U / R.")
+                    ("I", branch_current, f"Berechne die Stromstärke durch {label} in A.")
                 )
 
         circuit = Circuit(
@@ -485,18 +463,15 @@ def _mixed_circuit(rng):
         left_labels, right_labels = labels[1:1 + left_count], labels[1 + left_count:]
 
         tasks = [
-            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω.",
-             "Berechne zuerst den Ersatzwiderstand der Parallelgruppe, dann Rges = R₁ + Rp."),
+            ("R", total, "Berechne den Gesamtwiderstand Rges in Ω."),
         ]
         if _exact(current):
             tasks.append(
-                ("I", current, "Berechne die Gesamtstromstärke Iges in A.",
-                 "Rges berechnen, dann Iges = U / Rges.")
+                ("I", current, "Berechne die Gesamtstromstärke Iges in A.")
             )
         if _exact(across):
             tasks.append(
-                ("U", across, "Berechne die Spannung an der Parallelgruppe in V.",
-                 "U_p = Iges · Rp mit dem Ersatzwiderstand der Parallelgruppe.")
+                ("U", across, "Berechne die Spannung an der Parallelgruppe in V.")
             )
         members = [(labels[0], first, current)]
         for branch_labels, branch, branch_current in (
@@ -511,8 +486,7 @@ def _mixed_circuit(rng):
             drop = branch_current * value
             if _exact(drop):
                 tasks.append(
-                    ("U", drop, f"Berechne die Spannung an {label} in V.",
-                     "Teilstrom im Zweig = U_p / R des Zweigs; dann U = R · I.")
+                    ("U", drop, f"Berechne die Spannung an {label} in V.")
                 )
 
         circuit = Circuit(
@@ -552,8 +526,7 @@ def _fallback_circuit(question_type):
             "Berechne den Gesamtwiderstand Rges in Ω."
         )
         question = _circuit_question(
-            text, "Für die Parallelschaltung gilt 1/Rges = 1/R₁ + 1/R₂.",
-            "R", Fraction(10), 2, circuit,
+            text, "R", Fraction(10), 2, circuit,
         )
         return question, {
             "total": Fraction(10),
@@ -573,9 +546,7 @@ def _fallback_circuit(question_type):
             "Berechne den Gesamtwiderstand Rges in Ω."
         )
         question = _circuit_question(
-            text,
-            "Berechne zuerst den Ersatzwiderstand der Parallelgruppe, dann Rges = R₁ + Rp.",
-            "R", Fraction(44), 3, circuit,
+            text, "R", Fraction(44), 3, circuit,
         )
         return question, {
             "total": Fraction(44),
@@ -595,8 +566,7 @@ def _fallback_circuit(question_type):
         "Berechne den Gesamtwiderstand Rges in Ω."
     )
     question = _circuit_question(
-        text, "In der Reihenschaltung addieren sich die Widerstände: Rges = R₁ + R₂ + …",
-        "R", Fraction(60), 2, circuit,
+        text, "R", Fraction(60), 2, circuit,
     )
     return question, {
         "total": Fraction(60),
@@ -614,104 +584,227 @@ def _circuit_question_for(question_type, rng):
     return _mixed_circuit(rng)[0]
 
 
-def _table_payload(headers, answer_rows, template_rows=None):
-    """The answer and template tables as dictionaries, before JSON encoding."""
+def _dump_table(payload):
+    return json.dumps(payload, ensure_ascii=False)
+
+
+def _cell_given(value, auto=False):
+    cell = {"kind": "given", "value": str(value)}
+    if auto:
+        cell["auto"] = True
+    return cell
+
+
+def _cell_input(key, accept=None, allowed=None, maxlength=None):
+    cell = {"kind": "input", "key": key}
+    if accept is not None:
+        cell["accept"] = list(accept)
+    if allowed is not None:
+        cell["allowed"] = allowed
+    if maxlength is not None:
+        cell["maxlength"] = maxlength
+    return cell
+
+
+def _cell_copy(ref):
+    return {"kind": "copy", "ref": ref}
+
+
+def _cell_mirror(ref):
+    return {"kind": "mirror", "ref": ref}
+
+
+def _row(label, cells, operator=False, accent=False):
+    row = {"label": label, "cells": cells}
+    if operator:
+        row["operator"] = True
+    if accent:
+        row["accent"] = True
+    return row
+
+
+def _sep(start=None, span=None):
+    separator = {"type": "sep"}
+    if start is not None and span is not None:
+        separator["start"] = start
+        separator["span"] = span
+    return separator
+
+
+def _math_payload(spec, answers, prompt=None, equation=None):
+    data = dict(spec)
+    if prompt is not None:
+        data["prompt"] = prompt
+    if equation is not None:
+        data["equation"] = equation
+    answer = {**data, "answers": answers}
+    return _dump_table(answer), _dump_table(data)
+
+
+def table_data(headers, answer_rows, template_rows=None):
+    """Store a table schema in the existing text fields without a DB migration."""
     answer = {"headers": headers, "rows": answer_rows}
     template = {
         "headers": headers,
         "rows": template_rows if template_rows is not None else answer_rows,
     }
-    return answer, template
-
-
-def _dump_table(payload):
-    return json.dumps(payload, ensure_ascii=False)
-
-
-def table_data(headers, answer_rows, template_rows=None):
-    """Store a table schema in the existing text fields without a DB migration."""
-    answer, template = _table_payload(headers, answer_rows, template_rows)
     return _dump_table(answer), _dump_table(template)
 
 
-def _decimal_division_payload(number, base):
-    answer_rows, template_rows = [], []
-    value, accumulated = number, ""
+_SUPERSCRIPTS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def _power_label(base, power):
+    return f"{base}{str(power).translate(_SUPERSCRIPTS)}"
+
+
+def _place_cells(start, cells, columns):
+    row = [None] * columns
+    for index, cell in enumerate(cells):
+        row[start + index] = cell
+    return row
+
+
+def _right_cells(bits, columns, make_cell):
+    cells = [None] * columns
+    start = columns - len(bits)
+    for index, bit in enumerate(bits):
+        cells[start + index] = make_cell(bit, start + index)
+    return cells
+
+
+def _shifted_cells(bits, columns, shift, make_cell):
+    cells = [None] * columns
+    start = columns - shift - len(bits)
+    for index, bit in enumerate(bits):
+        cells[start + index] = make_cell(bit, start + index)
+    return cells
+
+
+def _input_with_answer(answers, key, bit):
+    answers[key] = bit
+    return _cell_input(key)
+
+
+def _decimal_division_spec(number, base, prefix=""):
+    rows = []
+    answers = {}
+    value = number
     while value:
         quotient, remainder = divmod(value, base)
-        digit = DIGITS[remainder]
-        accumulated = digit + accumulated
-        answer_rows.append([f"{value} / {base} = {quotient}", digit, accumulated])
-        template_rows.append(["", "", ""])
+        row_index = len(rows)
+        quotient_key = f"{prefix}div-{row_index}-q"
+        remainder_key = f"{prefix}div-{row_index}-r"
+        quotient_text = str(quotient)
+        remainder_text = DIGITS[remainder]
+        answers[quotient_key] = quotient_text
+        answers[remainder_key] = remainder_text
+        rows.append({
+            "prefix": f"{value} ÷ {base} =",
+            "quotient": _cell_input(
+                quotient_key,
+                allowed="0123456789",
+                maxlength=max(1, len(quotient_text)),
+            ),
+            "remainder": _cell_input(
+                remainder_key,
+                allowed=DIGITS[:base],
+                maxlength=1,
+            ),
+        })
         value = quotient
-    return _table_payload(["Rechnung", "R", "GQ"], answer_rows, template_rows)
+
+    result = []
+    for index, digit in enumerate(base_string(number, base)):
+        key = f"{prefix}res-{index}"
+        answers[key] = digit
+        result.append(_cell_input(key, allowed=DIGITS[:base], maxlength=1))
+    spec = {
+        "layout": "conversion_division",
+        "rows": rows,
+        "result_label": "RESULT · READ REMAINDERS FROM BOTTOM TO TOP ↑",
+        "result": result,
+    }
+    return spec, answers
 
 
-def decimal_division_table(number, base):
-    answer, template = _decimal_division_payload(number, base)
-    return _dump_table(answer), _dump_table(template)
+def decimal_division_table(number, base, prompt=None, equation=None):
+    spec, answers = _decimal_division_spec(number, base)
+    return _math_payload(spec, answers, prompt, equation)
 
 
-def _positional_payload(number, source):
+def _positional_spec(number, source, prefix=""):
     digits = base_string(number, source)
-    answer_rows, template_rows = [], []
+    columns = len(digits)
+    places = [_power_label(source, columns - index - 1) for index in range(columns)]
+    digit_cells = [_cell_given(digit) for digit in digits]
+    value_cells = []
+    answers = {}
     for index, digit in enumerate(digits):
-        power = len(digits) - index - 1
+        power = columns - index - 1
         value = int(digit, source) * source ** power
-        answer_rows.append(
-            [digit, f"{source}^{power}", f"{int(digit, source)} × {source}^{power}", str(value)]
+        key = f"{prefix}wert-{index}"
+        answers[key] = str(value)
+        value_cells.append(
+            _cell_input(
+                key,
+                allowed="0123456789",
+                maxlength=max(1, len(str(value))),
+            )
         )
-        template_rows.append([digit, f"{source}^{power}", "", ""])
-    answer_rows.append(["", "", "Summe", str(number)])
-    template_rows.append(["", "", "Summe", ""])
-    return _table_payload(
-        ["Ziffer", "Stellenwert", "Rechnung", "Ergebnis"], answer_rows, template_rows
-    )
+    sum_key = f"{prefix}sum"
+    answers[sum_key] = str(number)
+    spec = {
+        "layout": "positional",
+        "columns": columns,
+        "wide": True,
+        "places": places,
+        "rows": [
+            _row("Ziffer", digit_cells),
+            _row("Wert", value_cells),
+            _sep(),
+        ],
+        "result": {
+            "label": "SUMME",
+            "cell": _cell_input(
+                sum_key,
+                allowed="0123456789",
+                maxlength=max(1, len(str(number))),
+            ),
+        },
+    }
+    return spec, answers
 
 
-def positional_table(number, source):
-    answer, template = _positional_payload(number, source)
-    return _dump_table(answer), _dump_table(template)
+def positional_table(number, source, prompt=None, equation=None):
+    spec, answers = _positional_spec(number, source)
+    return _math_payload(spec, answers, prompt, equation)
 
 
-def conversion_table(number, source, target):
+def conversion_table(number, source, target, prompt=None, equation=None):
     if source == 10:
-        return decimal_division_table(number, target)
+        spec, answers = _decimal_division_spec(number, target)
+        return _math_payload(spec, answers, prompt, equation)
     if target == 10:
-        return positional_table(number, source)
+        spec, answers = _positional_spec(number, source)
+        return _math_payload(spec, answers, prompt, equation)
 
-    first_answer, first_template = _positional_payload(number, source)
-    second_answer, second_template = _decimal_division_payload(number, target)
-    return (
-        json.dumps(
+    first_spec, first_answers = _positional_spec(number, source, prefix="t0-")
+    second_spec, second_answers = _decimal_division_spec(number, target, prefix="t1-")
+    spec = {
+        "layout": "conversion_sequence",
+        "tables": [
             {
-                "tables": [
-                    {"title": f"{BASE_NAMES[source]} → Decimal", **first_answer},
-                    {"title": f"Decimal → {BASE_NAMES[target]}", **second_answer},
-                ]
+                "title": f"{BASE_NAMES[source]} → Decimal",
+                "content": first_spec,
             },
-            ensure_ascii=False,
-        ),
-        json.dumps(
             {
-                "tables": [
-                    {"title": f"{BASE_NAMES[source]} → Decimal", **first_template},
-                    {"title": f"Decimal → {BASE_NAMES[target]}", **second_template},
-                ]
+                "title": f"Decimal → {BASE_NAMES[target]}",
+                "content": second_spec,
             },
-            ensure_ascii=False,
-        ),
-    )
-
-
-def _binary_layout_row(label, bits, width):
-    """Align a bit string under the operand columns, including an overflow column."""
-    bits = bits[-(width + 1):].rjust(width + 1)
-    return [label, *[bit if bit.strip() else "" for bit in bits]]
-
-
-def _binary_separator(width):
-    return ["__SEPARATOR__", *[""] * (width + 1)]
+        ],
+    }
+    return _math_payload(spec, {**first_answers, **second_answers}, prompt, equation)
 
 
 def _add_columns(aa, bb):
@@ -733,235 +826,322 @@ def _carry_row(carry_outs, width):
     return [carry_outs[-1], *reversed(carry_outs[:-1]), ""]
 
 
-def binary_arithmetic_table(a, b, operator):
+def _binary_arithmetic_spec(a, b, operator):
     width = max(len(a), len(b))
     aa, bb = a.zfill(width), b.zfill(width)
-    answer_rows, template_rows = [], []
+    columns = width + 1
+    places = [_power_label(2, power) for power in range(width, -1, -1)]
+    answers = {}
 
     if operator == "+":
         result_body, carry, carry_outs = _add_columns(aa, bb)
         result = (str(carry) if carry else "") + result_body
-        carry_row = _carry_row(carry_outs, width)
+        carry_values = _carry_row(carry_outs, width)
 
-        answer_rows.extend([
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("+", bb, width),
-            _binary_separator(width),
-            ["", *carry_row],
-            _binary_separator(width),
-            _binary_layout_row("Ergebnis", result, width),
-        ])
-        template_rows.extend([
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("+", bb, width),
-            _binary_separator(width),
-            ["", *[""] * (width + 1)],
-            _binary_separator(width),
-            _binary_layout_row("Ergebnis", "", width),
-        ])
+        carry_cells = []
+        for column in range(width):
+            value = carry_values[column]
+            key = f"carry-{column}"
+            if value:
+                answers[key] = value
+                carry_cells.append(_cell_input(key))
+            else:
+                answers[key] = "0"
+                carry_cells.append(_cell_input(key, accept=["", "0"]))
+        carry_cells.append(None)
+
+        result_cells = _right_cells(
+            result,
+            columns,
+            lambda bit, column: _input_with_answer(
+                answers, f"res-{column}", bit
+            ),
+        )
+        rows = [
+            _row("", _right_cells(aa, columns, lambda bit, _c: _cell_given(bit))),
+            _row(
+                "+",
+                _right_cells(bb, columns, lambda bit, _c: _cell_given(bit)),
+                operator=True,
+            ),
+            _sep(),
+            _row("Übertrag", carry_cells),
+            _sep(),
+            _row("Ergebnis", result_cells, accent=True),
+        ]
     else:
-        # Subtraction is shown using the two's-complement method:
-        # invert B (B1), add one (B2), then add A + B2.
         mask = (1 << width) - 1
         b1 = "".join("1" if bit == "0" else "0" for bit in bb)
-        b2_value = ((int(b1, 2) + 1) & mask)
-        b2 = format(b2_value, f"0{width}b")
-
-        # Two's-complement subtraction discards the final carry-out.
-        final_sum, _carry, carry_outs = _add_columns(aa, b2)
-        carry_row = _carry_row(carry_outs, width)
+        b2 = format((int(b1, 2) + 1) & mask, f"0{width}b")
+        final_sum, _carry, _carry_outs = _add_columns(aa, b2)
         one = "0" * (width - 1) + "1"
 
-        answer_rows.extend([
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("-", bb, width),
-            _binary_separator(width),
-            _binary_layout_row("B1", b1, width),
-            _binary_layout_row("+", one, width),
-            _binary_separator(width),
-            _binary_layout_row("B2", b2, width),
-            _binary_separator(width),
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("+", b2, width),
-            _binary_separator(width),
-            ["", *carry_row],
-            _binary_separator(width),
-            _binary_layout_row("Ergebnis", final_sum, width),
-        ])
-        template_rows.extend([
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("-", bb, width),
-            _binary_separator(width),
-            _binary_layout_row("B1", "", width),
-            _binary_layout_row("+", one, width),
-            _binary_separator(width),
-            _binary_layout_row("B2", "", width),
-            _binary_separator(width),
-            _binary_layout_row("", aa, width),
-            _binary_layout_row("+", "", width),
-            _binary_separator(width),
-            ["", *[""] * (width + 1)],
-            _binary_separator(width),
-            _binary_layout_row("Ergebnis", "", width),
-        ])
+        def input_row(bits, prefix):
+            return _right_cells(
+                bits,
+                columns,
+                lambda bit, column: _input_with_answer(
+                    answers, f"{prefix}-{column}", bit
+                ),
+            )
 
-    headers = ["__binary_layout__", *[""] * (width + 2)]
-    return table_data(headers, answer_rows, template_rows)
+        rows = [
+            _row("", _right_cells(aa, columns, lambda bit, _c: _cell_given(bit))),
+            _row(
+                "-",
+                _right_cells(bb, columns, lambda bit, _c: _cell_given(bit)),
+                operator=True,
+            ),
+            _sep(),
+            _row("B1", input_row(b1, "sub-b1")),
+            _row(
+                "+",
+                _right_cells(one, columns, lambda bit, _c: _cell_given(bit)),
+                operator=True,
+            ),
+            _sep(),
+            _row("B2", input_row(b2, "sub-b2")),
+            _sep(),
+            _row("", _right_cells(aa, columns, lambda bit, _c: _cell_given(bit))),
+            _row("+", input_row(b2, "sub-addb2"), operator=True),
+            _sep(),
+            _row("Ergebnis", input_row(final_sum, "sub-res"), accent=True),
+        ]
 
-
-def _binary_shifted_row(label, bits, shift, columns, blank_bits=False):
-    """Show a raw bit string at its left-shifted column position."""
-    cells = [" "] * columns
-    start = columns - shift - len(bits)
-    for index, bit in enumerate(bits):
-        cells[start + index] = "" if blank_bits else bit
-    return [label, *cells]
+    spec = {
+        "layout": "math_grid",
+        "columns": columns,
+        "places": places,
+        "allowed": "01",
+        "rows": rows,
+    }
+    return spec, answers
 
 
-def _binary_value_row(label, bits, width, blank_bits=False):
-    """Right-align a value and lock the columns it does not reach."""
-    columns = width + 1
-    bits = bits[-columns:]
-    cells = [" "] * (columns - len(bits))
-    cells.extend("" if blank_bits else bit for bit in bits)
-    return [label, *cells]
+def binary_arithmetic_table(a, b, operator, prompt=None, equation=None):
+    spec, answers = _binary_arithmetic_spec(a, b, operator)
+    return _math_payload(spec, answers, prompt, equation)
 
 
-def _binary_multiplication_table(a, b, method):
-    """Multiplication as written long multiplication or as left-shifted rows."""
+def _binary_multiplication_spec(a, b, method):
     product = int(a, 2) * int(b, 2)
     columns = max(len(a) + len(b) - 1, product.bit_length())
-    width = columns - 1
     product_bits = format(product, f"0{columns}b")
+    places = [_power_label(2, power) for power in range(columns - 1, -1, -1)]
+    answers = {}
 
-    answer_rows = [
-        _binary_layout_row("", a, width),
-        _binary_layout_row("×", b, width),
-        _binary_separator(width),
-    ]
-    template_rows = [
-        _binary_layout_row("", a, width),
-        _binary_layout_row("×", b, width),
-        _binary_separator(width),
+    rows = [
+        _row("", _right_cells(a, columns, lambda bit, _c: _cell_given(bit))),
+        _row(
+            "×",
+            _right_cells(b, columns, lambda bit, _c: _cell_given(bit)),
+            operator=True,
+        ),
+        _sep(),
     ]
     if method == "write":
-        for index, shift in enumerate(range(len(b) - 1, -1, -1)):
+        for row_index, shift in enumerate(range(len(b) - 1, -1, -1)):
             bit = b[-1 - shift]
             partial = (a if bit == "1" else "0" * len(a)) + "0" * shift
-            label = "" if index == 0 else "+"
-            answer_rows.append(_binary_value_row(label, partial, width))
-            template_rows.append(
-                _binary_value_row(label, partial, width, blank_bits=True)
+            cells = _right_cells(
+                partial,
+                columns,
+                lambda value, column, row_index=row_index: _input_with_answer(
+                    answers, f"mw-{row_index}-{column}", value
+                ),
             )
+            rows.append(_row("+", cells))
     else:
         for shift in range(len(b) - 1, -1, -1):
-            if b[-1 - shift] == "1":
-                label = f"<<{shift}"
-                answer_rows.append(
-                    _binary_shifted_row(label, a, shift, columns)
-                )
-                template_rows.append(
-                    _binary_shifted_row(label, a, shift, columns, blank_bits=True)
-                )
+            if b[-1 - shift] != "1":
+                continue
+            cells = _shifted_cells(
+                a,
+                columns,
+                shift,
+                lambda value, column, shift=shift: _input_with_answer(
+                    answers, f"ms-{shift}-{column}", value
+                ),
+            )
+            rows.append(_row(f"<<{shift}", cells, accent=True))
 
-    answer_rows.extend([
-        _binary_separator(width),
-        _binary_layout_row("Ergebnis", product_bits, width),
+    rows.extend([
+        _sep(),
+        _row(
+            "Ergebnis",
+            _right_cells(
+                product_bits,
+                columns,
+                lambda bit, column: _input_with_answer(
+                    answers, f"mult-res-{column}", bit
+                ),
+            ),
+            accent=True,
+        ),
     ])
-    template_rows.extend([
-        _binary_separator(width),
-        _binary_layout_row("Ergebnis", "", width),
-    ])
+    spec = {
+        "layout": "math_grid",
+        "columns": columns,
+        "places": places,
+        "allowed": "01",
+        "rows": rows,
+    }
+    return spec, answers
 
-    headers = ["__binary_layout__", *[""] * (width + 2)]
-    return table_data(headers, answer_rows, template_rows)
 
-
-def binary_multiplication_table(a, b, method="write"):
+def binary_multiplication_table(a, b, method="write", prompt=None, equation=None):
     """Return answer and template tables for one binary multiplication method."""
-    return _binary_multiplication_table(a, b, method)
+    spec, answers = _binary_multiplication_spec(a, b, method)
+    return _math_payload(spec, answers, prompt, equation)
 
 
-def _binary_division_steps(a, b, width):
-    """Run binary long division and return each two's-complement subtraction."""
+def _binary_division_spec(a, b):
+    width = len(a)
+    divisor_width = len(b)
+    columns = width + 1
+    helper_width = divisor_width + 1
     divisor = int(b, 2)
-    remainder = 0
-    steps = []
-    for bit in a:
-        remainder = (remainder << 1) | int(bit)
-        if remainder >= divisor:
-            before = remainder
-            remainder -= divisor
-            steps.append((
-                format(before, f"0{width}b"),
-                format(remainder, f"0{width}b"),
-            ))
-    quotient = int(a, 2) // divisor
-    remainder = int(a, 2) % divisor
-    return (
-        format(quotient, f"0{width}b"),
-        format(remainder, f"0{width}b"),
-        steps,
-    )
+    padded = b.zfill(helper_width)
+    b1 = "".join("1" if bit == "0" else "0" for bit in padded)
+    b2 = format((int(b1, 2) + 1) & ((1 << helper_width) - 1), f"0{helper_width}b")
+    one = "0" * (helper_width - 1) + "1"
+    answers = {}
 
+    b1_cells = []
+    b2_cells = []
+    for index in range(helper_width):
+        key = f"b1-{index}"
+        answers[key] = b1[index]
+        b1_cells.append(_cell_input(key))
+        key = f"b2-{index}"
+        answers[key] = b2[index]
+        cell = _cell_input(key)
+        cell["sync"] = True
+        b2_cells.append(cell)
+    helper = {
+        "title": "Two's complement helper",
+        "divider": b,
+        "width": helper_width,
+        "rows": [
+            _row("B1", b1_cells),
+            _row("+", [_cell_given(bit) for bit in one], operator=True),
+            _sep(),
+            _row("B2", b2_cells),
+        ],
+    }
 
-def binary_division_table(a, b):
-    """Division with two's-complement subtractions in a binary table."""
-    width = max(len(a), len(b))
-    bb = b.zfill(width)
-    mask = (1 << width) - 1
-    b1 = "".join("1" if bit == "0" else "0" for bit in bb)
-    b2 = format((int(b1, 2) + 1) & mask, f"0{width}b")
-    one = "0" * (width - 1) + "1"
-    quotient, remainder, steps = _binary_division_steps(a, b, width)
-
-    answer_rows = [
-        _binary_layout_row("", a, width),
-        _binary_layout_row(":", bb, width),
-        _binary_separator(width),
-        _binary_layout_row("B1", b1, width),
-        _binary_layout_row("+", one, width),
-        _binary_separator(width),
-        _binary_layout_row("B2", b2, width),
-        _binary_separator(width),
+    quotient_cells = [None] * columns
+    step_rows = []
+    starts = range(0, width - divisor_width + 1)
+    prefix_cells = [
+        _cell_given(bit, auto=True) for bit in a[:divisor_width]
     ]
-    template_rows = [
-        _binary_layout_row("", a, width),
-        _binary_layout_row(":", bb, width),
-        _binary_separator(width),
-        _binary_layout_row("B1", "", width),
-        _binary_layout_row("+", one, width),
-        _binary_separator(width),
-        _binary_layout_row("B2", "", width),
-        _binary_separator(width),
+    prefix_bits = list(a[:divisor_width])
+
+    for step_index, start in enumerate(starts):
+        end = start + divisor_width
+        if step_index == 0:
+            window = [_cell_given("0", auto=True), *prefix_cells]
+            value = int(a[:divisor_width], 2)
+        else:
+            incoming = _cell_given(a[end - 1], auto=True)
+            window = [*prefix_cells, incoming]
+            value = int("".join(prefix_bits) + a[end - 1], 2)
+
+        quotient_bit = "1" if value >= divisor else "0"
+        quotient_key = f"q-{end}"
+        answers[quotient_key] = quotient_bit
+        quotient_cells[end] = _cell_input(quotient_key)
+        step_rows.append(
+            _row(f"P{step_index + 1}", _place_cells(start, window, columns))
+        )
+
+        last_step = step_index == len(starts) - 1
+        if value >= divisor:
+            mirrors = [
+                _cell_mirror(f"b2-{index}") for index in range(helper_width)
+            ]
+            step_rows.append(
+                _row("+ B2", _place_cells(start, mirrors, columns))
+            )
+            step_rows.append(_sep(start, helper_width))
+            remainder = value - divisor
+            remainder_bits = format(remainder, f"0{divisor_width}b")
+            if last_step:
+                rest_cells = [_cell_given("0", auto=True)]
+                for offset, bit in enumerate(remainder_bits):
+                    key = f"rest-{start + 1 + offset}"
+                    answers[key] = bit
+                    rest_cells.append(_cell_input(key))
+                step_rows.append(
+                    _row(
+                        "Rest",
+                        _place_cells(start, rest_cells, columns),
+                        accent=True,
+                    )
+                )
+            else:
+                remainder_cells = []
+                remainder_keys = []
+                for offset, bit in enumerate(remainder_bits):
+                    key = f"r{step_index + 1}-{start + 1 + offset}"
+                    answers[key] = bit
+                    remainder_keys.append(key)
+                    remainder_cells.append(_cell_input(key))
+                step_rows.append(
+                    _row(
+                        f"R{step_index + 1}",
+                        _place_cells(
+                            start,
+                            [_cell_given("0", auto=True), *remainder_cells],
+                            columns,
+                        ),
+                    )
+                )
+                prefix_cells = [_cell_copy(key) for key in remainder_keys]
+                prefix_bits = list(remainder_bits)
+        elif last_step:
+            remainder_bits = format(value, f"0{divisor_width}b")
+            rest_cells = [_cell_given("0", auto=True)]
+            for offset, bit in enumerate(remainder_bits):
+                key = f"rest-{start + 1 + offset}"
+                answers[key] = bit
+                rest_cells.append(_cell_input(key))
+            step_rows.append(
+                _row(
+                    "Rest",
+                    _place_cells(start, rest_cells, columns),
+                    accent=True,
+                )
+            )
+        else:
+            prefix_cells = list(window[1:])
+            prefix_bits = list(format(value, f"0{divisor_width}b"))
+
+    dividend_cells = [None, *[_cell_given(bit) for bit in a]]
+    rows = [
+        _row("Quotient", quotient_cells, accent=True),
+        _row(f"{b} )", dividend_cells, operator=True),
+        *step_rows,
     ]
-    for index, (before, after) in enumerate(steps, start=1):
-        answer_rows.extend([
-            _binary_layout_row(f"P{index}", before, width),
-            _binary_layout_row("+", b2, width),
-            _binary_separator(width),
-            _binary_layout_row(f"R{index}", after, width),
-            _binary_separator(width),
-        ])
-        template_rows.extend([
-            _binary_layout_row(f"P{index}", "", width),
-            _binary_layout_row("+", "", width),
-            _binary_separator(width),
-            _binary_layout_row(f"R{index}", "", width),
-            _binary_separator(width),
-        ])
+    places = [""] + [
+        _power_label(2, power) for power in range(width - 1, -1, -1)
+    ]
+    spec = {
+        "layout": "math_grid",
+        "columns": columns,
+        "places": places,
+        "allowed": "01",
+        "rows": rows,
+        "helper": helper,
+    }
+    return spec, answers
 
-    answer_rows.extend([
-        _binary_layout_row("Quotient", quotient, width),
-        _binary_layout_row("Rest", remainder, width),
-    ])
-    template_rows.extend([
-        _binary_layout_row("Quotient", "", width),
-        _binary_layout_row("Rest", "", width),
-    ])
 
-    headers = ["__binary_layout__", *[""] * (width + 2)]
-    return table_data(headers, answer_rows, template_rows)
+def binary_division_table(a, b, prompt=None, equation=None):
+    """Division with the written method and two's-complement helper."""
+    spec, answers = _binary_division_spec(a, b)
+    return _math_payload(spec, answers, prompt, equation)
 
 
 def _binary_multiplication_operands(rng):
@@ -977,16 +1157,19 @@ def _binary_multiplication_operands(rng):
 
 def _binary_division_operands(rng):
     for _attempt in range(400):
-        width = rng.randint(4, 5)
+        width = rng.randint(6, 8)
+        divisor_width = rng.randint(2, min(4, width - 2))
         first = rng.randint(1 << (width - 1), (1 << width) - 1)
-        second_width = rng.randint(2, max(2, width - 1))
-        second = rng.randint(1 << (second_width - 1), (1 << second_width) - 1)
+        second = rng.randint(
+            1 << (divisor_width - 1), (1 << divisor_width) - 1
+        )
         if second < 2 or first <= second:
             continue
         quotient = first // second
-        if 1 <= quotient.bit_count() <= 3:
+        quotient_bits = format(quotient, "b")
+        if "1" in quotient_bits and "0" in quotient_bits:
             return first, second
-    return 10, 9
+    return 255, 5
 
 
 class MathQuestionGenerator:
@@ -1011,23 +1194,17 @@ class MathQuestionGenerator:
             source, target = int(source), int(target)
             number = random.randint(12, 4095)
             source_value = base_string(number, source)
-            answer, template = conversion_table(number, source, target)
-            two_steps = source != 10 and target != 10
-            suffix = (
-                " First convert to decimal, then to the target base. Complete both tables."
-                if two_steps
-                else " Complete the table."
+            prompt = f"Convert to {BASE_NAMES[target].lower()}"
+            equation = f"{source_value}<sub>{source}</sub> → ?<sub>{target}</sub>"
+            answer, template = conversion_table(
+                number, source, target, prompt=prompt, equation=equation
             )
             return {
                 "subject_name": "Math",
                 "topic_name": "Number Systems",
-                "question_text": (
-                    f"Convert {source_value}₍{base_subscript(source)}₎ from {BASE_NAMES[source]} "
-                    f"to {BASE_NAMES[target]}." + suffix
-                ),
+                "question_text": prompt,
                 "answer": answer,
                 "answer_template": template,
-                "hint": "Complete each row, then read the final result in the target base.",
                 "difficulty": 2 if source == 10 or target == 10 else 3,
             }
 
@@ -1041,46 +1218,34 @@ class MathQuestionGenerator:
             first, second = _binary_multiplication_operands(random)
             a, b = format(first, "b"), format(second, "b")
             method = "write" if question_type == "binary_multiply" else "shift"
-            answer, template = binary_multiplication_table(a, b, method)
-            method_text = (
-                "the writing method" if method == "write" else "the left shift method"
-            )
-            hint = (
-                "Write a partial product for each bit of the second number, then add the rows."
-                if method == "write"
-                else "Write the first number shifted left for each 1 bit of the second number, then add the rows."
+            prompt = "Calculate in binary"
+            equation = f"{a}<sub>2</sub> × {b}<sub>2</sub>"
+            answer, template = binary_multiplication_table(
+                a, b, method, prompt=prompt, equation=equation
             )
             return {
                 "subject_name": "Math",
                 "topic_name": "Binary Arithmetic",
-                "question_text": (
-                    f"Calculate in binary: {a}₂ × {b}₂. "
-                    f"Complete the table with {method_text}."
-                ),
+                "question_text": prompt,
                 "answer": answer,
                 "answer_template": template,
-                "hint": hint,
                 "difficulty": 2,
             }
 
         if question_type == "binary_divide":
             first, second = _binary_division_operands(random)
             a, b = format(first, "b"), format(second, "b")
-            answer, template = binary_division_table(a, b)
+            prompt = "Calculate in binary"
+            equation = f"{a}<sub>2</sub> : {b}<sub>2</sub>"
+            answer, template = binary_division_table(
+                a, b, prompt=prompt, equation=equation
+            )
             return {
                 "subject_name": "Math",
                 "topic_name": "Binary Arithmetic",
-                "question_text": (
-                    f"Calculate in binary: {a}₂ : {b}₂. "
-                    "Complete the table with the writing method."
-                ),
+                "question_text": prompt,
                 "answer": answer,
                 "answer_template": template,
-                "hint": (
-                    "Compare each part of the dividend with the divisor. If it fits, "
-                    "add the two's complement and write 1 in the quotient; otherwise "
-                    "write 0 and bring down the next bit."
-                ),
                 "difficulty": 2,
             }
 
@@ -1094,13 +1259,16 @@ class MathQuestionGenerator:
         operator = "+" if question_type == "binary_add" else "-"
         if operator == "-":
             a, b = (a, b) if first >= second else (b, a)
-        answer, template = binary_arithmetic_table(a, b, operator)
+        prompt = "Calculate in binary"
+        equation = f"{a}<sub>2</sub> {operator} {b}<sub>2</sub>"
+        answer, template = binary_arithmetic_table(
+            a, b, operator, prompt=prompt, equation=equation
+        )
         return {
             "subject_name": "Math",
             "topic_name": "Binary Arithmetic",
-            "question_text": f"Calculate in binary: {a}₂ {operator} {b}₂. Complete the table.",
+            "question_text": prompt,
             "answer": answer,
             "answer_template": template,
-            "hint": "Work from the rightmost bit to the left, one column at a time.",
             "difficulty": 2,
         }

@@ -119,7 +119,6 @@ class StatementPage(QWidget):
         self._finished = False
         self._round_correct = 0
         self._round_answered = 0
-        self._hints_used = 0
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -159,9 +158,6 @@ class StatementPage(QWidget):
         self.body_text = QLabel()
         self.body_text.setWordWrap(True)
         box.addWidget(self.body_text)
-        self.hint_text = muted_label("")
-        self.hint_text.setWordWrap(True)
-        box.addWidget(self.hint_text)
         self.feedback = QLabel()
         self.feedback.setWordWrap(True)
         box.addWidget(self.feedback)
@@ -189,18 +185,15 @@ class StatementPage(QWidget):
 
         buttons = QHBoxLayout()
         self.skip_button = action_button("Skip")
-        self.hint_button = action_button("Hint")
         self.reveal_button = action_button("Show answer")
         self.save_button = action_button("☆  Save")
         self.primary_button = action_button("Check answer", primary=True)
         self.skip_button.clicked.connect(self.next_item)
-        self.hint_button.clicked.connect(self.show_hint)
         self.reveal_button.clicked.connect(self.reveal_answer)
         self.save_button.clicked.connect(self.toggle_saved)
         self.primary_button.clicked.connect(self._primary_action)
         for button in (
             self.skip_button,
-            self.hint_button,
             self.reveal_button,
             self.save_button,
         ):
@@ -255,12 +248,10 @@ class StatementPage(QWidget):
         self._attempted = False
         self._solved = False
         self._finished = False
-        self._hints_used = 0
         self._started = time.monotonic()
         self._controls_enabled(True)
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Check answer"))
-        self.hint_text.clear()
         self.feedback.clear()
         set_state(self.feedback, None)
         self._reset_views()
@@ -286,7 +277,6 @@ class StatementPage(QWidget):
             )
             self.interactive.show()
 
-        self.hint_button.setEnabled(bool(activity.hints))
         # The unit name never appears here: for typed recall and single-best it
         # is the answer, and for the other formats it would group items.
         self.context.setText(_safe_context(activity))
@@ -324,7 +314,6 @@ class StatementPage(QWidget):
             self.answer,
             self.interactive,
             self.skip_button,
-            self.hint_button,
             self.reveal_button,
             self.save_button,
         ):
@@ -343,7 +332,6 @@ class StatementPage(QWidget):
         self.question_text.show()
         self.body_text.clear()
         self.body_text.hide()
-        self.hint_text.clear()
         self.feedback.clear()
         self.number_label.clear()
         self.accuracy_label.clear()
@@ -467,21 +455,6 @@ class StatementPage(QWidget):
         self.index += 1
         self._load_current()
 
-    def show_hint(self):
-        if self.current is None or not self.current.hints:
-            return
-        self._hints_used = min(self._hints_used + 1, len(self.current.hints))
-        hint = self.current.hints[self._hints_used - 1]
-        self.hint_text.setText(
-            tr(
-                "Hint {number} of {total}: {hint}",
-                number=self._hints_used,
-                total=len(self.current.hints),
-                hint=hint,
-            )
-        )
-        if self._hints_used >= len(self.current.hints):
-            self.hint_button.setEnabled(False)
 
     def toggle_saved(self):
         if self.current is None or not getattr(self.source, "saves_units", True):

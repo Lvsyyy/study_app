@@ -120,7 +120,6 @@ class QuestionRepository:
         topic_name,
         question_text,
         answer,
-        hint=None,
         question_image=None,
         difficulty=1,
         question_type="text",
@@ -131,14 +130,13 @@ class QuestionRepository:
 
         cursor = self.db.execute(
             """INSERT INTO questions
-               (topic_id, question_text, answer, hint, question_image,
+               (topic_id, question_text, answer, question_image,
                 difficulty, question_type, alt_answers, answer_template)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 topic_id,
                 question_text,
                 answer,
-                hint,
                 question_image,
                 difficulty,
                 question_type,
@@ -155,7 +153,6 @@ class QuestionRepository:
         topic_name,
         question_text,
         answer,
-        hint=None,
         question_image=None,
         difficulty=1,
         question_type="text",
@@ -168,7 +165,6 @@ class QuestionRepository:
                 topic_name,
                 question_text,
                 answer,
-                hint,
                 question_image,
                 difficulty,
                 question_type,

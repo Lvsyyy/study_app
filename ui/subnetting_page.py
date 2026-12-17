@@ -321,16 +321,14 @@ class SubnettingPage(QWidget):
 
         buttons = QHBoxLayout()
         self.skip_button = action_button("Skip")
-        self.hint_button = action_button("Hint")
         self.reveal_button = action_button("Show answer")
         self.save_button = action_button("☆  Save")
         self.primary_button = action_button("Check answer", primary=True)
         self.skip_button.clicked.connect(self.new_exercise)
-        self.hint_button.clicked.connect(self.show_hint)
         self.reveal_button.clicked.connect(self.reveal_answer)
         self.save_button.clicked.connect(self.toggle_saved)
         self.primary_button.clicked.connect(self._primary_action)
-        for button in (self.skip_button, self.hint_button, self.reveal_button, self.save_button):
+        for button in (self.skip_button, self.reveal_button, self.save_button):
             buttons.addWidget(button)
         buttons.addStretch()
         buttons.addWidget(self.primary_button)
@@ -362,13 +360,6 @@ class SubnettingPage(QWidget):
         self.info_table.clearContents()
         self.refresh_text()
 
-    def show_hint(self):
-        self.feedback.setText(
-            tr(
-                "Hint: Calculate the network address first from the IP address and "
-                "subnet mask. Each split increases the prefix by 1."
-            )
-        )
 
     @staticmethod
     def _binary_ip(value):
