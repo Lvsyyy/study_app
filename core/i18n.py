@@ -130,6 +130,9 @@ GERMAN = {
     "Hexadecimal → Decimal": "Hexadezimal → Dezimal",
     "Binary addition": "Binäre Addition",
     "Binary subtraction": "Binäre Subtraktion",
+    "Binary multiplication · writing method": "Binäre Multiplikation · Schreibmethode",
+    "Binary multiplication · left shift method": "Binäre Multiplikation · Links-Shift-Methode",
+    "Binary division · writing method": "Binäre Division · Schreibmethode",
     # CS_P electrical calculations
     "Elektrotechnik": "Elektrotechnik",
     "Berechnungen": "Berechnungen",

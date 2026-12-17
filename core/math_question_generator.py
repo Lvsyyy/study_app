@@ -31,6 +31,9 @@ MATH_QUESTION_TYPES = [
 ] + [
     ("binary_add", "Binary addition"),
     ("binary_subtract", "Binary subtraction"),
+    ("binary_multiply", "Binary multiplication · writing method"),
+    ("binary_multiply_shift", "Binary multiplication · left shift method"),
+    ("binary_divide", "Binary division · writing method"),
 ]
 # The electrical calculations belong to the CS_P subject, not to Math.
 ELECTRO_QUESTION_TYPES = [
@@ -806,6 +809,186 @@ def binary_arithmetic_table(a, b, operator):
     return table_data(headers, answer_rows, template_rows)
 
 
+def _binary_shifted_row(label, bits, shift, columns, blank_bits=False):
+    """Show a raw bit string at its left-shifted column position."""
+    cells = [" "] * columns
+    start = columns - shift - len(bits)
+    for index, bit in enumerate(bits):
+        cells[start + index] = "" if blank_bits else bit
+    return [label, *cells]
+
+
+def _binary_value_row(label, bits, width, blank_bits=False):
+    """Right-align a value and lock the columns it does not reach."""
+    columns = width + 1
+    bits = bits[-columns:]
+    cells = [" "] * (columns - len(bits))
+    cells.extend("" if blank_bits else bit for bit in bits)
+    return [label, *cells]
+
+
+def _binary_multiplication_table(a, b, method):
+    """Multiplication as written long multiplication or as left-shifted rows."""
+    product = int(a, 2) * int(b, 2)
+    columns = max(len(a) + len(b) - 1, product.bit_length())
+    width = columns - 1
+    product_bits = format(product, f"0{columns}b")
+
+    answer_rows = [
+        _binary_layout_row("", a, width),
+        _binary_layout_row("×", b, width),
+        _binary_separator(width),
+    ]
+    template_rows = [
+        _binary_layout_row("", a, width),
+        _binary_layout_row("×", b, width),
+        _binary_separator(width),
+    ]
+    if method == "write":
+        for index, shift in enumerate(range(len(b) - 1, -1, -1)):
+            bit = b[-1 - shift]
+            partial = (a if bit == "1" else "0" * len(a)) + "0" * shift
+            label = "" if index == 0 else "+"
+            answer_rows.append(_binary_value_row(label, partial, width))
+            template_rows.append(
+                _binary_value_row(label, partial, width, blank_bits=True)
+            )
+    else:
+        for shift in range(len(b) - 1, -1, -1):
+            if b[-1 - shift] == "1":
+                label = f"<<{shift}"
+                answer_rows.append(
+                    _binary_shifted_row(label, a, shift, columns)
+                )
+                template_rows.append(
+                    _binary_shifted_row(label, a, shift, columns, blank_bits=True)
+                )
+
+    answer_rows.extend([
+        _binary_separator(width),
+        _binary_layout_row("Ergebnis", product_bits, width),
+    ])
+    template_rows.extend([
+        _binary_separator(width),
+        _binary_layout_row("Ergebnis", "", width),
+    ])
+
+    headers = ["__binary_layout__", *[""] * (width + 2)]
+    return table_data(headers, answer_rows, template_rows)
+
+
+def binary_multiplication_table(a, b, method="write"):
+    """Return answer and template tables for one binary multiplication method."""
+    return _binary_multiplication_table(a, b, method)
+
+
+def _binary_division_steps(a, b, width):
+    """Run binary long division and return each two's-complement subtraction."""
+    divisor = int(b, 2)
+    remainder = 0
+    steps = []
+    for bit in a:
+        remainder = (remainder << 1) | int(bit)
+        if remainder >= divisor:
+            before = remainder
+            remainder -= divisor
+            steps.append((
+                format(before, f"0{width}b"),
+                format(remainder, f"0{width}b"),
+            ))
+    quotient = int(a, 2) // divisor
+    remainder = int(a, 2) % divisor
+    return (
+        format(quotient, f"0{width}b"),
+        format(remainder, f"0{width}b"),
+        steps,
+    )
+
+
+def binary_division_table(a, b):
+    """Division with two's-complement subtractions in a binary table."""
+    width = max(len(a), len(b))
+    bb = b.zfill(width)
+    mask = (1 << width) - 1
+    b1 = "".join("1" if bit == "0" else "0" for bit in bb)
+    b2 = format((int(b1, 2) + 1) & mask, f"0{width}b")
+    one = "0" * (width - 1) + "1"
+    quotient, remainder, steps = _binary_division_steps(a, b, width)
+
+    answer_rows = [
+        _binary_layout_row("", a, width),
+        _binary_layout_row(":", bb, width),
+        _binary_separator(width),
+        _binary_layout_row("B1", b1, width),
+        _binary_layout_row("+", one, width),
+        _binary_separator(width),
+        _binary_layout_row("B2", b2, width),
+        _binary_separator(width),
+    ]
+    template_rows = [
+        _binary_layout_row("", a, width),
+        _binary_layout_row(":", bb, width),
+        _binary_separator(width),
+        _binary_layout_row("B1", "", width),
+        _binary_layout_row("+", one, width),
+        _binary_separator(width),
+        _binary_layout_row("B2", "", width),
+        _binary_separator(width),
+    ]
+    for index, (before, after) in enumerate(steps, start=1):
+        answer_rows.extend([
+            _binary_layout_row(f"P{index}", before, width),
+            _binary_layout_row("+", b2, width),
+            _binary_separator(width),
+            _binary_layout_row(f"R{index}", after, width),
+            _binary_separator(width),
+        ])
+        template_rows.extend([
+            _binary_layout_row(f"P{index}", "", width),
+            _binary_layout_row("+", "", width),
+            _binary_separator(width),
+            _binary_layout_row(f"R{index}", "", width),
+            _binary_separator(width),
+        ])
+
+    answer_rows.extend([
+        _binary_layout_row("Quotient", quotient, width),
+        _binary_layout_row("Rest", remainder, width),
+    ])
+    template_rows.extend([
+        _binary_layout_row("Quotient", "", width),
+        _binary_layout_row("Rest", "", width),
+    ])
+
+    headers = ["__binary_layout__", *[""] * (width + 2)]
+    return table_data(headers, answer_rows, template_rows)
+
+
+def _binary_multiplication_operands(rng):
+    for _attempt in range(200):
+        first_width = rng.randint(4, 5)
+        second_width = rng.randint(2, 4)
+        first = rng.randint(1 << (first_width - 1), (1 << first_width) - 1)
+        second = rng.randint(1 << (second_width - 1), (1 << second_width) - 1)
+        if second.bit_count() >= 2:
+            return first, second
+    return 10, 12
+
+
+def _binary_division_operands(rng):
+    for _attempt in range(400):
+        width = rng.randint(4, 5)
+        first = rng.randint(1 << (width - 1), (1 << width) - 1)
+        second_width = rng.randint(2, max(2, width - 1))
+        second = rng.randint(1 << (second_width - 1), (1 << second_width) - 1)
+        if second < 2 or first <= second:
+            continue
+        quotient = first // second
+        if 1 <= quotient.bit_count() <= 3:
+            return first, second
+    return 10, 9
+
+
 class MathQuestionGenerator:
     """Creates and stores a fresh random Math question on demand."""
     def __init__(self, question_repository: QuestionRepository):
@@ -853,6 +1036,53 @@ class MathQuestionGenerator:
 
         if question_type in CIRCUIT_TYPES:
             return _circuit_question_for(question_type, random)
+
+        if question_type in {"binary_multiply", "binary_multiply_shift"}:
+            first, second = _binary_multiplication_operands(random)
+            a, b = format(first, "b"), format(second, "b")
+            method = "write" if question_type == "binary_multiply" else "shift"
+            answer, template = binary_multiplication_table(a, b, method)
+            method_text = (
+                "the writing method" if method == "write" else "the left shift method"
+            )
+            hint = (
+                "Write a partial product for each bit of the second number, then add the rows."
+                if method == "write"
+                else "Write the first number shifted left for each 1 bit of the second number, then add the rows."
+            )
+            return {
+                "subject_name": "Math",
+                "topic_name": "Binary Arithmetic",
+                "question_text": (
+                    f"Calculate in binary: {a}₂ × {b}₂. "
+                    f"Complete the table with {method_text}."
+                ),
+                "answer": answer,
+                "answer_template": template,
+                "hint": hint,
+                "difficulty": 2,
+            }
+
+        if question_type == "binary_divide":
+            first, second = _binary_division_operands(random)
+            a, b = format(first, "b"), format(second, "b")
+            answer, template = binary_division_table(a, b)
+            return {
+                "subject_name": "Math",
+                "topic_name": "Binary Arithmetic",
+                "question_text": (
+                    f"Calculate in binary: {a}₂ : {b}₂. "
+                    "Complete the table with the writing method."
+                ),
+                "answer": answer,
+                "answer_template": template,
+                "hint": (
+                    "Compare each part of the dividend with the divisor. If it fits, "
+                    "add the two's complement and write 1 in the quotient; otherwise "
+                    "write 0 and bring down the next bit."
+                ),
+                "difficulty": 2,
+            }
 
         if question_type not in {"binary_add", "binary_subtract"}:
             raise ValueError(f"Unknown math question type: {question_type}")
