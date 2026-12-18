@@ -1,5 +1,11 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from core.i18n import subject_name, tr
 from core.icons import icon
@@ -16,37 +22,59 @@ class Sidebar(QWidget):
         self.icon_pack = icon_pack
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 22, 14, 16)
-        layout.setSpacing(7)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
 
+        top = QWidget()
+        top_layout = QVBoxLayout(top)
+        top_layout.setContentsMargins(14, 22, 14, 4)
         self.brand = QLabel()
         self.brand.setProperty("role", "brand")
-        layout.addWidget(self.brand)
+        top_layout.addWidget(self.brand)
+        layout.addWidget(top)
+
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.scroll.viewport().setAutoFillBackground(False)
+
+        content = QWidget()
+        links = QVBoxLayout(content)
+        links.setContentsMargins(14, 4, 14, 8)
+        links.setSpacing(7)
 
         self.buttons = {}
         self._icon_buttons = {}
         for name in NAV_ITEMS:
             button = self._nav_button(lambda _=False, target=name: on_navigate(target))
-            layout.addWidget(button)
+            links.addWidget(button)
             self.buttons[name] = button
             self._icon_buttons[name] = (button, name)
 
         caption = QLabel(tr("SUBJECTS"))
         caption.setProperty("role", "caption")
-        layout.addWidget(caption)
+        links.addWidget(caption)
         self.subject_buttons = {}
         for subject in subjects:
             button = self._nav_button(lambda _=False, target=subject: on_navigate(target))
             # The button keeps the subject name as its target, only the label
             # is translated, so navigation never depends on the language.
             button.setText(subject_name(subject))
-            layout.addWidget(button)
+            links.addWidget(button)
             self.buttons[subject] = button
             self.subject_buttons[subject] = button
+        links.addStretch(1)
+        self.scroll.setWidget(content)
+        layout.addWidget(self.scroll, 1)
 
-        layout.addItem(QSpacerItem(10, 10, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding))
+        bottom = QWidget()
+        bottom_layout = QVBoxLayout(bottom)
+        bottom_layout.setContentsMargins(14, 8, 14, 16)
         settings = self._nav_button(on_settings, checkable=False)
-        layout.addWidget(settings)
+        bottom_layout.addWidget(settings)
+        layout.addWidget(bottom)
         self._icon_buttons["Settings"] = (settings, "Settings")
 
         self.set_icon_pack(icon_pack)
