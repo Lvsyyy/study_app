@@ -86,16 +86,8 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
         self.setCentralWidget(central)
 
-        stats = {row["name"]: row for row in self.statistics_repository.subject_stats()}
         self.subject_names = [
-            row["name"]
-            for row in self.question_repository.list_subjects()
-            if row["name"] == "Math"
-            or any(
-                stats.get(row["name"], {})[key]
-                for key in ("units", "vocab", "infos", "questions")
-                if key in stats.get(row["name"], {})
-            )
+            row["name"] for row in self.question_repository.list_subjects()
         ]
         self.sidebar = Sidebar(
             self.subject_names, settings.icon_pack, self.show_page, self.open_settings
