@@ -1,8 +1,8 @@
 import json
 import random
 
-from PySide6.QtCore import QMimeData, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QDrag
+from PySide6.QtCore import QMimeData, QRect, QSignalBlocker, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QDrag, QPalette
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QRadioButton,
+    QSizePolicy,
+    QStyledItemDelegate,
     QVBoxLayout,
     QWidget,
 )
@@ -36,6 +38,45 @@ def _decode_payload(raw):
     except (TypeError, json.JSONDecodeError):
         return {}
     return value if isinstance(value, dict) else {}
+
+
+class _CardCheckBox(QCheckBox):
+    """A checkbox card whose whole row toggles the option."""
+
+    def __init__(self, text, parent=None):
+        super().__init__(text, parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def hitButton(self, pos):  # noqa: N802 - Qt override
+        return self.rect().contains(pos)
+
+
+class _CardRadioButton(QRadioButton):
+    """A radio card whose whole row selects the option."""
+
+    def __init__(self, text, parent=None):
+        super().__init__(text, parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def hitButton(self, pos):  # noqa: N802 - Qt override
+        return self.rect().contains(pos)
+
+
+class _WrappedComboDelegate(QStyledItemDelegate):
+    """Wrap long definition rows in the matching dropdown popup."""
+
+    def __init__(self, width=480, parent=None):
+        super().__init__(parent)
+        self.width = width
+
+    def sizeHint(self, option, index):  # noqa: N802 - Qt override
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        rect = option.fontMetrics.boundingRect(
+            QRect(0, 0, max(200, self.width - 28), 10000),
+            int(Qt.TextFlag.TextWordWrap),
+            text,
+        )
+        return QSize(max(200, self.width), max(34, rect.height() + 18))
 
 
 class _SortCard(QLabel):
@@ -264,6 +305,18 @@ class InteractiveQuestion(QWidget):
                 selection-background-color: {p['raised']};
                 selection-color: {p['text']};
                 border: 1px solid {p['border']};
+                outline: 0;
+            }}
+            QComboBox QAbstractItemView::item {{
+                background: {p['panel']};
+                color: {p['text']};
+                padding: 7px 8px;
+                border: none;
+            }}
+            QComboBox QAbstractItemView::item:hover,
+            QComboBox QAbstractItemView::item:selected {{
+                background: {p['raised']};
+                color: {p['text']};
             }}
             QLabel {{ background: transparent; color: {p['text']}; }}
         """)
@@ -298,14 +351,14 @@ class InteractiveQuestion(QWidget):
         options = list(enumerate(self.data.get("options", [])))
         random.shuffle(options)
         for original_index, option in options:
-            control = QCheckBox(str(option))
+            control = _CardCheckBox(str(option))
             self.controls.append(control)
             self.multi_select_indices.append(original_index)
             self.body_layout.addWidget(control)
 
     def _load_single_best(self):
         for index, option in enumerate(self.data.get("options", [])):
-            control = QRadioButton(str(option))
+            control = _CardRadioButton(str(option))
             self.controls.append(control)
             self.multi_select_indices.append(index)
             self.body_layout.addWidget(control)
@@ -360,17 +413,49 @@ class InteractiveQuestion(QWidget):
             combo.currentIndexChanged.connect(self._refresh_match_options)
 
     def _definition_combo(self):
+        p = self._theme_palette
         combo = QComboBox()
-        combo.setMaximumWidth(440)
-        combo.setMinimumHeight(64)
+        combo.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
+        combo.setMinimumHeight(46)
         combo.setMaxVisibleItems(8)
+        combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        combo.setMinimumContentsLength(42)
         view = combo.view()
         view.setWordWrap(True)
-        view.setTextElideMode(Qt.TextElideMode.ElideNone)
-        view.setMinimumWidth(440)
+        view.setTextElideMode(Qt.TextElideMode.ElideRight)
+        view.setMinimumWidth(480)
+        view.setItemDelegate(_WrappedComboDelegate(480, view))
         combo.addItem(tr("Select a definition…"), None)
         for definition_id, definition in self.match_definitions:
             combo.addItem(definition, definition_id)
+        combo.currentIndexChanged.connect(
+            lambda _index, field=combo: field.setToolTip(field.currentText())
+        )
+        combo.setToolTip(combo.currentText())
+        # The private popup container sits outside the app stylesheet's normal
+        # item view, so give it the same dark surface explicitly.
+        popup = combo.view().window()
+        popup.setObjectName("ComboPopup")
+        popup.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        popup.setAutoFillBackground(True)
+        palette = popup.palette()
+        palette.setColor(QPalette.ColorRole.Window, QColor(p['panel']))
+        palette.setColor(QPalette.ColorRole.Base, QColor(p['panel']))
+        palette.setColor(QPalette.ColorRole.Text, QColor(p['text']))
+        palette.setColor(QPalette.ColorRole.WindowText, QColor(p['text']))
+        popup.setPalette(palette)
+        popup.setStyleSheet(
+            f"QWidget#ComboPopup {{ background: {p['panel']}; "
+            f"border: 1px solid {p['border']}; }}"
+        )
+        view.setStyleSheet(
+            f"QAbstractItemView {{ background: {p['panel']}; color: {p['text']}; "
+            f"border: none; outline: 0; }}"
+        )
         return combo
 
     def _refresh_match_options(self, *_):
@@ -404,6 +489,22 @@ class InteractiveQuestion(QWidget):
             control.setEnabled(not locked)
         for combo in self.match_options:
             combo.setEnabled(not locked)
+
+    def has_answer(self):
+        """True when the learner actually entered something to check."""
+        if self.kind == "multi_select":
+            return any(control.isChecked() for control in self.controls)
+        if self.kind == "single_best":
+            return any(control.isChecked() for control in self.controls)
+        if self.kind == "ordering":
+            return self.order_list is not None and self.order_list.count() > 0
+        if self.kind == "matching":
+            return any(
+                combo.currentData() is not None for combo in self.match_options
+            )
+        if self.kind == "table_sort":
+            return bool(self.table_sort and self.table_sort.completed)
+        return False
 
     def get_answer(self):
         if self.kind == "multi_select":

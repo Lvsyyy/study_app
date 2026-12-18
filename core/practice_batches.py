@@ -8,12 +8,13 @@ breaking the exam button.
 from __future__ import annotations
 
 EXAM_BATCHES: dict[str, dict] = {
-    # The Deutsch notes and the English word list are always exam material,
-    # and their content is simply replaced when the next test needs it. Naming
-    # topics here would go stale on every change, so the whole subject stays
-    # highlighted.
+    # The Deutsch notes, the English word list and CS_P are always exam
+    # material, and their content is simply replaced when the next test needs
+    # it. Naming topics here would go stale on every change, so the whole
+    # subject stays highlighted.
     "Deutsch": {"all_topics": True},
     "English": {"all_topics": True},
+    "CS_P": {"all_topics": True},
 }
 
 # WebUntis reports school subjects by their long or short name. Deutsch and

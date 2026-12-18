@@ -77,6 +77,7 @@ MAX_SINGLE_BEST_OPTIONS = 4
 MAX_COMPARISON_CARDS = 8
 MAX_TYPED_PER_UNIT = 3
 MAX_SINGLE_BEST_PER_UNIT = 3
+MAX_ROUND_ITEMS = 20
 
 
 @lru_cache(maxsize=8192)
@@ -882,5 +883,5 @@ def build_round(
         position = rng.randint(0, len(round_items)) if round_items else 0
         round_items.insert(min(position, len(round_items)), activity)
 
-    return round_items
+    return round_items[:MAX_ROUND_ITEMS]
 

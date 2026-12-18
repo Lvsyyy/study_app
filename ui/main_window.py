@@ -5,10 +5,11 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QStackedWidget,
+    QVBoxLayout,
     QWidget,
 )
 
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from core.math_question_generator import (
     ELECTRO_MIX,
     ELECTRO_QUESTION_TYPES,
@@ -65,6 +66,8 @@ class MainWindow(QMainWindow):
         self.info_repository = InfoRepository(self.db)
         self.session = SessionTracker(SessionRepository(self.db), self)
         self._return_page = "Home"
+        self._practice_return_page = "SubjectMenu"
+        self._practice_return_subject = None
         self._active_subject = None
         self._update_prompted = set()
         self.update_worker = None
@@ -83,23 +86,45 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
         self.setCentralWidget(central)
 
-        self.subject_names = [row["name"] for row in self.question_repository.list_subjects()]
+        stats = {row["name"]: row for row in self.statistics_repository.subject_stats()}
+        self.subject_names = [
+            row["name"]
+            for row in self.question_repository.list_subjects()
+            if row["name"] == "Math"
+            or any(
+                stats.get(row["name"], {})[key]
+                for key in ("units", "vocab", "infos", "questions")
+                if key in stats.get(row["name"], {})
+            )
+        ]
         self.sidebar = Sidebar(
             self.subject_names, settings.icon_pack, self.show_page, self.open_settings
         )
-        self.stack = QStackedWidget()
-        layout.addWidget(self.sidebar)
-        layout.addWidget(self.stack, 1)
-
-        # A floating resume pill over the page area: it follows the user onto
-        # every tab and returns to the round they left, at the same item.
+        # The resume pill sits in its own top strip, above the page stack, so
+        # it can never cover a Back button or toolbar control on any page.
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(0)
+        self.continue_bar = QWidget()
+        self.continue_bar.setFixedHeight(48)
+        bar_layout = QHBoxLayout(self.continue_bar)
+        bar_layout.setContentsMargins(26, 7, 26, 0)
+        bar_layout.addStretch()
         self._practice_page = None
         self._practice_subject = None
-        self.continue_button = QPushButton(self.stack)
+        self.continue_button = QPushButton()
         self.continue_button.setProperty("primary", True)
         self.continue_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.continue_button.clicked.connect(self.resume_practice)
+        bar_layout.addWidget(self.continue_button)
         self.continue_button.hide()
+        self.continue_bar.hide()
+        self.stack = QStackedWidget()
+        right_layout.addWidget(self.continue_bar)
+        right_layout.addWidget(self.stack, 1)
+        layout.addWidget(self.sidebar)
+        layout.addWidget(right, 1)
 
         self.dashboard = Dashboard(
             self.statistics_repository, self.attempt_repository, settings.theme
@@ -146,11 +171,11 @@ class MainWindow(QMainWindow):
         self.subject_menu_page.exercise_requested.connect(self.start_subject_practice)
         self.subject_menu_page.exam_practice_requested.connect(self.start_exam_practice)
         self.subject_menu_page.vocab_requested.connect(self.start_vocab_practice)
-        self.subnetting_page.back_requested.connect(lambda: self.show_page("SubjectMenu"))
+        self.subnetting_page.back_requested.connect(self._back_from_practice)
         self.saved_page.unit_practice_requested.connect(self.practice_saved_units)
         self.saved_page.question_practice_requested.connect(self.practice_saved_questions)
-        self.question_page.back_requested.connect(lambda: self.show_page(self._return_page))
-        self.statement_page.back_requested.connect(lambda: self.show_page(self._return_page))
+        self.question_page.back_requested.connect(self._back_from_practice)
+        self.statement_page.back_requested.connect(self._back_from_practice)
         self.question_page.answered.connect(lambda _correct: self.session.record_question())
         self.statement_page.answered.connect(lambda _correct: self.session.record_question())
         self.question_page.state_changed.connect(self._update_continue)
@@ -187,8 +212,6 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if hasattr(self, "continue_button"):
-            self._position_continue()
 
     def resume_practice(self):
         """Return to the practice page the user left, at the same item."""
@@ -200,6 +223,16 @@ class MainWindow(QMainWindow):
         self.sidebar.set_active(self._practice_subject)
         self._update_continue()
 
+    def _back_from_practice(self):
+        """Return to the page the round started from, not the last sidebar tab."""
+        target = self._practice_return_page
+        if target == "SubjectMenu" and self._practice_return_subject:
+            self.show_subject_menu(self._practice_return_subject)
+        elif target == "MathMenu":
+            self.show_math_menu()
+        else:
+            self.show_page(target)
+
     def _update_continue(self):
         """Show the resume pill on every page except the one it resumes."""
         page = self._practice_page
@@ -209,23 +242,15 @@ class MainWindow(QMainWindow):
             or self.stack.currentWidget() is page
         ):
             self.continue_button.hide()
+            self.continue_bar.hide()
             return
         detail = page.resume_detail()
         self.continue_button.setText(
             tr("Continue · {detail}", detail=detail) if detail else tr("Continue")
         )
         self.continue_button.setToolTip(tr("Back to the question you were on"))
-        self._position_continue()
+        self.continue_bar.show()
         self.continue_button.show()
-        self.continue_button.raise_()
-
-    def _position_continue(self):
-        hint = self.continue_button.sizeHint()
-        width = hint.width() + 32
-        height = max(hint.height(), 34)
-        self.continue_button.setGeometry(
-            max(self.stack.width() - width - 26, 0), 20, width, height
-        )
 
     def _offer_update(self, commit):
         """Prompt once per new commit; "Later" silences that commit."""
@@ -337,8 +362,11 @@ class MainWindow(QMainWindow):
         activities = rebuild()
         if not activities:
             return
+        display_subject = subject_name(subject)
         heading = label or (
-            f"{subject} · {unit}" if unit else f"{subject} · {tr('Vocabulary')}"
+            f"{display_subject} · {unit}"
+            if unit
+            else f"{display_subject} · {tr('Vocabulary')}"
         )
         self.statement_page.set_round(
             heading, activities, rebuild=rebuild, source=self.vocab_practice
@@ -361,6 +389,8 @@ class MainWindow(QMainWindow):
     def _enter_practice(self, subject, return_page="SubjectMenu", page=None):
         """Show the practice page (or a dedicated exercise page) for a subject."""
         self._return_page = return_page
+        self._practice_return_page = return_page
+        self._practice_return_subject = subject if return_page == "SubjectMenu" else None
         target = page or self.question_page
         self.stack.setCurrentWidget(target)
         self.sidebar.set_active(subject)
@@ -400,12 +430,14 @@ class MainWindow(QMainWindow):
         )
         if label:
             heading = label
-        elif subtopic:
-            heading = f"{subject} · {subtopic}"
-        elif topic:
-            heading = f"{subject} · {topic}"
+        elif subtopic and subject:
+            heading = f"{subject_name(subject)} · {subtopic}"
+        elif topic and subject:
+            heading = f"{subject_name(subject)} · {topic}"
+        elif subject:
+            heading = f"{subject_name(subject)} · {tr('Mixed practice')}"
         else:
-            heading = f"{subject} · {tr('Mixed practice')}"
+            heading = tr("Practice")
         self.statement_page.set_round(
             heading,
             activities,
@@ -431,10 +463,9 @@ class MainWindow(QMainWindow):
 
         # The language subject has no statements; its exam batch is the whole
         # word list, so the exam round is a vocabulary round.
+        exam_label = f"{subject_name(subject_or_code)} · {tr('Exam practice')}"
         if code == "English" and self.vocab_repository.units():
-            self.start_vocab_practice(
-                code, label=f"{subject_or_code} · {tr('Exam practice')}"
-            )
+            self.start_vocab_practice(code, label=exam_label)
             return
 
         # An exam covers the parts of the batch, not the whole subject.
@@ -445,9 +476,7 @@ class MainWindow(QMainWindow):
             )
             if subtopics:
                 self.start_statement_practice(
-                    code,
-                    subtopics=subtopics,
-                    label=f"{subject_or_code} · {tr('Exam practice')}",
+                    code, subtopics=subtopics, label=exam_label
                 )
                 return
 
@@ -456,9 +485,7 @@ class MainWindow(QMainWindow):
             for row in self.statement_repository.list_subjects()
         )
         if has_units:
-            self.start_statement_practice(
-                code, label=f"{subject_or_code} · {tr('Exam practice')}"
-            )
+            self.start_statement_practice(code, label=exam_label)
             return
 
         # Subjects without statements fall back to their remaining exercises.
@@ -467,9 +494,7 @@ class MainWindow(QMainWindow):
 
         queue = rebuild()
         if queue:
-            self.question_page.set_queue(
-                f"{subject_or_code} · {tr('Exam practice')}", queue, rebuild=rebuild
-            )
+            self.question_page.set_queue(exam_label, queue, rebuild=rebuild)
             self._enter_practice(code)
             return
 
@@ -495,7 +520,7 @@ class MainWindow(QMainWindow):
 
     def start_math_practice(self, question_type):
         self.question_page.set_generator(
-            tr("Math"),
+            subject_name("Math"),
             lambda: self.math_question_generator.generate_question_id(question_type),
         )
         self._enter_practice("Math", return_page="MathMenu")
@@ -503,7 +528,7 @@ class MainWindow(QMainWindow):
     def start_generator_practice(self, subject, question_type):
         """Run one generated question type straight from the subject menu."""
         self.question_page.set_generator(
-            f"{subject} · {tr('Berechnungen')}",
+            f"{subject_name(subject)} · {tr('Berechnungen')}",
             lambda: self.math_question_generator.generate_question_id(question_type),
         )
         self._enter_practice(subject, return_page="SubjectMenu")
@@ -511,6 +536,8 @@ class MainWindow(QMainWindow):
     def practice_saved_units(self, ids):
         self.start_statement_practice(None, units=ids, label=tr("Saved units"))
         self._return_page = "Saved"
+        self._practice_return_page = "Saved"
+        self._practice_return_subject = None
 
     def practice_saved_questions(self, ids):
         self.question_page.set_queue(tr("Saved exercises"), ids)

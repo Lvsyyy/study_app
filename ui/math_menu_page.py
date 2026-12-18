@@ -1,5 +1,12 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QGridLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QScrollArea,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from core.i18n import tr
 from core.math_question_generator import MATH_QUESTION_TYPES
@@ -16,9 +23,12 @@ class MathMenuPage(QWidget):
         root.setContentsMargins(34, 30, 34, 30)
         root.setSpacing(18)
 
+        header = QHBoxLayout()
         back = action_button("←  Back")
         back.clicked.connect(self.back_requested)
-        root.addWidget(back, 0)
+        header.addWidget(back)
+        header.addStretch()
+        root.addLayout(header)
         root.addWidget(title_label(tr("Math")))
         root.addWidget(muted_label(tr("Choose which type of question to practise.")))
 

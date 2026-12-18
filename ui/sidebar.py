@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout, QWidget
 
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from core.icons import icon
 
 NAV_ITEMS = ("Home", "Subjects", "Statistics", "Information", "Saved")
@@ -39,7 +39,7 @@ class Sidebar(QWidget):
             button = self._nav_button(lambda _=False, target=subject: on_navigate(target))
             # The button keeps the subject name as its target, only the label
             # is translated, so navigation never depends on the language.
-            button.setText(tr(subject))
+            button.setText(subject_name(subject))
             layout.addWidget(button)
             self.buttons[subject] = button
             self.subject_buttons[subject] = button
@@ -66,7 +66,7 @@ class Sidebar(QWidget):
         for key, (button, label) in self._icon_buttons.items():
             button.setText(f"{icon(key, pack)}   {tr(label)}")
         for subject, button in self.subject_buttons.items():
-            button.setText(tr(subject))
+            button.setText(subject_name(subject))
 
     def set_active(self, name):
         for key, button in self.buttons.items():

@@ -2,7 +2,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QGridLayout, QVBoxLayout, QWidget
 
 from core.formatting import format_percent
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from ui.widgets import (
     action_button,
     card,
@@ -39,7 +39,15 @@ class SubjectsPage(QWidget):
         self.refresh()
 
     def refresh(self):
-        subjects = self.statistics.subject_stats()
+        subjects = [
+            subject
+            for subject in self.statistics.subject_stats()
+            if subject["name"] == "Math"
+            or subject["units"]
+            or subject["vocab"]
+            or subject["infos"]
+            or subject["questions"]
+        ]
         signature = tuple(
             (
                 subject["name"],
@@ -64,7 +72,7 @@ class SubjectsPage(QWidget):
     def _subject_card(self, subject):
         """One subject card; the grid decides where it sits."""
         frame, box = card()
-        box.addWidget(section_title(subject["name"]))
+        box.addWidget(section_title(subject_name(subject["name"])))
         attempts, correct = subject["attempts"], subject["correct"]
         accuracy = 100.0 * correct / attempts if attempts else None
         words = subject["vocab"] if "vocab" in subject.keys() else 0

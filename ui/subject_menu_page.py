@@ -5,9 +5,16 @@ picks from. A topic keeps a mixed button of its own. Exercises that are not
 statements (code, flowcharts, subnetting) stay in their own card.
 """
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QGridLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QScrollArea,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from ui.widgets import (
     action_button,
     card,
@@ -33,15 +40,17 @@ class SubjectMenuPage(QWidget):
         root.setContentsMargins(34, 30, 34, 30)
         root.setSpacing(18)
 
+        header = QHBoxLayout()
         back = action_button("←  Back")
         back.clicked.connect(self.back_requested)
-        root.addWidget(back, 0)
+        header.addWidget(back)
+        header.addStretch()
+        root.addLayout(header)
 
         self.title = title_label("Subject")
         root.addWidget(self.title)
-        root.addWidget(
-            muted_label("Pick a subtopic to practise, or mix a whole topic.")
-        )
+        self.intro = muted_label("Pick a subtopic to practise, or mix a whole topic.")
+        root.addWidget(self.intro)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -66,7 +75,19 @@ class SubjectMenuPage(QWidget):
         vocab_units=(),
         generator=None,
     ):
-        self.title.setText(subject)
+        self.title.setText(subject_name(subject))
+        if subject == "CS":
+            self.intro.setText(
+                tr("Computer systems: components, firmware and architecture.")
+            )
+        elif subject == "CS_P":
+            self.intro.setText(
+                tr("Computer systems practice: electrical basics, logic gates and circuits.")
+            )
+        else:
+            self.intro.setText(
+                tr("Pick a subtopic to practise, or mix a whole topic.")
+            )
         clear_layout(self.content)
         self.content.addStretch()
         # Statement mixing needs statements; a pure word-list subject would
@@ -126,7 +147,8 @@ class SubjectMenuPage(QWidget):
                     lambda _checked=False, name=subject, topic=exercise["topic"]:
                         self.exercise_requested.emit(name, topic)
                 )
-                grid.addWidget(button, index // 2, index % 2)
+                span = 2 if (len(exercises) % 2 == 1 and index == len(exercises) - 1) else 1
+                grid.addWidget(button, index // 2, index % 2, 1, span)
             for column in range(2):
                 grid.setColumnStretch(column, 1)
             box.addLayout(grid)
@@ -147,7 +169,6 @@ class SubjectMenuPage(QWidget):
             lambda _checked=False, name=subject:
                 self.topic_requested.emit(name, None)
         )
-        buttons.addWidget(mix, 0, 0)
         if exam_available:
             exam = action_button("Study for exam")
             exam.setMinimumHeight(44)
@@ -155,9 +176,13 @@ class SubjectMenuPage(QWidget):
                 lambda _checked=False, name=subject:
                     self.exam_practice_requested.emit(name)
             )
+            buttons.addWidget(mix, 0, 0)
             buttons.addWidget(exam, 0, 1)
-        buttons.setColumnStretch(0, 1)
-        buttons.setColumnStretch(1, 1)
+            buttons.setColumnStretch(0, 1)
+            buttons.setColumnStretch(1, 1)
+        else:
+            buttons.addWidget(mix, 0, 0, 1, 2)
+            buttons.setColumnStretch(0, 1)
         box.addLayout(buttons)
         self._insert(frame)
 
@@ -195,7 +220,8 @@ class SubjectMenuPage(QWidget):
                 lambda _checked=False, name=subject, question_type=key:
                     self.generator_requested.emit(name, question_type)
             )
-            grid.addWidget(button, index // 2, index % 2)
+            span = 2 if (len(types) % 2 == 1 and index == len(types) - 1) else 1
+            grid.addWidget(button, index // 2, index % 2, 1, span)
         for column in range(2):
             grid.setColumnStretch(column, 1)
         box.addLayout(grid)
@@ -219,7 +245,6 @@ class SubjectMenuPage(QWidget):
             lambda _checked=False, name=subject:
                 self.vocab_requested.emit(name, "")
         )
-        buttons.addWidget(mix, 0, 0)
         if exam_available:
             exam = action_button(tr("Study for exam"))
             exam.setMinimumHeight(44)
@@ -227,9 +252,13 @@ class SubjectMenuPage(QWidget):
                 lambda _checked=False, name=subject:
                     self.exam_practice_requested.emit(name)
             )
+            buttons.addWidget(mix, 0, 0)
             buttons.addWidget(exam, 0, 1)
-        buttons.setColumnStretch(0, 1)
-        buttons.setColumnStretch(1, 1)
+            buttons.setColumnStretch(0, 1)
+            buttons.setColumnStretch(1, 1)
+        else:
+            buttons.addWidget(mix, 0, 0, 1, 2)
+            buttons.setColumnStretch(0, 1)
         box.addLayout(buttons)
 
         grid = QGridLayout()
@@ -250,7 +279,8 @@ class SubjectMenuPage(QWidget):
                 lambda _checked=False, name=subject, selected=unit["unit"]:
                     self.vocab_requested.emit(name, selected)
             )
-            grid.addWidget(button, index // 2, index % 2)
+            span = 2 if (len(vocab_units) % 2 == 1 and index == len(vocab_units) - 1) else 1
+            grid.addWidget(button, index // 2, index % 2, 1, span)
         for column in range(2):
             grid.setColumnStretch(column, 1)
         box.addLayout(grid)
@@ -279,7 +309,8 @@ class SubjectMenuPage(QWidget):
                 lambda _checked=False, name=subject, selected=subtopic["name"]:
                     self.subtopic_requested.emit(name, selected)
             )
-            grid.addWidget(button, index // 2, index % 2)
+            span = 2 if (len(subtopics) % 2 == 1 and index == len(subtopics) - 1) else 1
+            grid.addWidget(button, index // 2, index % 2, 1, span)
 
         for column in range(2):
             grid.setColumnStretch(column, 1)

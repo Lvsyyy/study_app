@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
 )
 
 from core.answer_checker import is_correct
-from core.formatting import format_duration
 from core.i18n import tr
 from core.question_engine import (
     KIND_COMPARISON,
@@ -250,6 +249,9 @@ class StatementPage(QWidget):
         self._finished = False
         self._started = time.monotonic()
         self._controls_enabled(True)
+        self.skip_button.show()
+        self.reveal_button.show()
+        self.save_button.show()
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Check answer"))
         self.feedback.clear()
@@ -337,6 +339,9 @@ class StatementPage(QWidget):
         self.accuracy_label.clear()
         self._reset_views()
         self._controls_enabled(False)
+        self.skip_button.hide()
+        self.reveal_button.hide()
+        self.save_button.hide()
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
         if emit:
@@ -402,31 +407,40 @@ class StatementPage(QWidget):
         )
         self._round_answered += 1
         self._round_correct += int(correct)
+        self._update_progress()
         self.answered.emit(bool(correct))
         return elapsed
 
     def check_answer(self):
         if self.current is None or self._solved:
             return
-        entered = self._input_text()
-        if self.current.kind == KIND_TYPED_RECALL and not entered.strip():
-            self.feedback.setText(tr("Enter an answer first."))
-            set_state(self.feedback, None)
-            return
-        if not entered:
-            self.feedback.setText(tr("Choose an answer first."))
-            set_state(self.feedback, None)
-            return
+        if self.current.kind == KIND_TYPED_RECALL:
+            entered = self.answer.text()
+            if not entered.strip():
+                self.feedback.setText(tr("Enter an answer first."))
+                set_state(self.feedback, None)
+                return
+        else:
+            if not self.interactive.has_answer():
+                self.feedback.setText(tr("Choose an answer first."))
+                set_state(self.feedback, None)
+                return
+            entered = self.interactive.get_answer()
+            if not entered:
+                self.feedback.setText(tr("Choose an answer first."))
+                set_state(self.feedback, None)
+                return
 
         correct = self._is_correct()
         first = not self._attempted
-        elapsed = self._record_first_attempt(entered, correct)
+        self._record_first_attempt(entered, correct)
         if correct:
             self._solved = True
-            took = f" · {format_duration(round(elapsed))}" if first and elapsed is not None else ""
+            if self.current.kind == KIND_TYPED_RECALL and self.current.answer:
+                self.answer.setText(str(self.current.answer))
             self.feedback.setText(
-                tr("Correct ✓{took}", took=took) if first
-                else tr("Correct ✓ (first try counted)")
+                tr("Correct ✓ (first try counted)") if first
+                else tr("Correct ✓ (retry — not counted)")
             )
             set_state(self.feedback, "good")
             self._lock_controls()
@@ -442,6 +456,8 @@ class StatementPage(QWidget):
             return
         self._record_first_attempt(self._input_text(), False)
         self._solved = True
+        if self.current.kind == KIND_TYPED_RECALL and self.current.answer:
+            self.answer.setText(str(self.current.answer))
         if self.current.kind != KIND_TYPED_RECALL:
             self.interactive.reveal_solution()
         self.solution_panel.show_text(self.current.solution())

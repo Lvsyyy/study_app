@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.formatting import format_duration, format_percent
-from core.i18n import month_name, tr, weekday_long, weekday_short
+from core.i18n import month_name, subject_name, tr, weekday_long, weekday_short
 from core.practice_batches import exam_subject_code
 from core.theme_manager import ThemeManager
 from ui.widgets import card, clear_layout, muted_label, section_title, stat_card, title_label
@@ -341,7 +341,7 @@ class Dashboard(QWidget):
         )
         countdown = QLabel(countdown_text)
         countdown.setStyleSheet(f"color: {palette['muted']};")
-        subject = QLabel(exam["subject"])
+        subject = QLabel(subject_name(exam["subject"]))
         subject.setStyleSheet(f"color: {palette['text']}; font-weight: 600;")
         subject.setTextFormat(Qt.TextFormat.PlainText)
         subject.setWordWrap(True)
@@ -455,7 +455,10 @@ class Dashboard(QWidget):
         time_label = QLabel(start.strftime("%H:%M") + end_text)
         time_label.setFixedWidth(112)
         time_label.setStyleSheet(f"color: {palette['accent']}; font-weight: 700;")
-        subject_label = QLabel(entry.get("subject") or tr("Unspecified"))
+        raw_subject = entry.get("subject")
+        subject_label = QLabel(
+            subject_name(raw_subject) if raw_subject else tr("Unspecified")
+        )
         subject_label.setStyleSheet(f"color: {palette['text']}; font-weight: 600;")
         details = [
             value
@@ -484,7 +487,7 @@ class Dashboard(QWidget):
     def _show_exam(self, exam):
         start, end = _time_range(exam)
         details = [
-            exam["subject"],
+            subject_name(exam["subject"]),
             _day_title(start.date()),
             start.strftime("%H:%M") + (f"–{end:%H:%M}" if end else ""),
         ]
@@ -563,7 +566,9 @@ class Dashboard(QWidget):
                 for item in weak_points:
                     line = QHBoxLayout()
                     line.addWidget(
-                        QLabel(f"{item['subject_name']} · {item['topic_name']}")
+                        QLabel(
+                            f"{subject_name(item['subject_name'])} · {item['topic_name']}"
+                        )
                     )
                     line.addStretch()
                     line.addWidget(

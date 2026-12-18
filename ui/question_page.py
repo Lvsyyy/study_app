@@ -14,8 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.answer_checker import is_correct
-from core.formatting import format_duration
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from core.paths import resolve_question_image_path
 from ui.interactive_questions import InteractiveQuestion
 from ui.pap_editor import PapEditor
@@ -243,6 +242,9 @@ class QuestionPage(QWidget):
         self._revealed = False
         self._started = time.monotonic()
         self._controls_enabled(True)
+        self.skip_button.show()
+        self.reveal_button.show()
+        self.save_button.show()
         self.primary_button.setEnabled(True)
         self.primary_button.setText(tr("Check answer"))
         self.feedback.clear()
@@ -265,7 +267,7 @@ class QuestionPage(QWidget):
     def _update_progress(self, question):
         difficulty = question["difficulty"]
         self.topic.setText(
-            f"{question['subject_name']} / {question['topic_name']} · "
+            f"{subject_name(question['subject_name'])} / {question['topic_name']} · "
             f"{tr('difficulty')} {'●' * difficulty}{'○' * (5 - difficulty)}"
         )
         self.number_label.setText(
@@ -277,14 +279,22 @@ class QuestionPage(QWidget):
                 total=len(self.queue),
             )
         )
-        self.accuracy_label.setText(
-            tr(
-                "Topic accuracy: {accuracy}% over {attempts} attempts",
-                accuracy=question["topic_accuracy"],
-                attempts=question["topic_attempts"],
+        attempts = question["topic_attempts"]
+        if attempts:
+            key = (
+                "Topic accuracy: {accuracy}% over {attempts} attempt"
+                if attempts == 1
+                else "Topic accuracy: {accuracy}% over {attempts} attempts"
             )
-            if question["topic_attempts"] else tr("No attempts in this topic yet")
-        )
+            self.accuracy_label.setText(
+                tr(
+                    key,
+                    accuracy=question["topic_accuracy"],
+                    attempts=attempts,
+                )
+            )
+        else:
+            self.accuracy_label.setText(tr("No attempts in this topic yet"))
 
     def _update_saved(self, question):
         self._set_saved_button(bool(question["is_saved"]))
@@ -401,6 +411,10 @@ class QuestionPage(QWidget):
         self._reset_answer_views()
         self.answer.show()
         self._controls_enabled(False)
+        self.skip_button.hide()
+        self.reset_button.hide()
+        self.reveal_button.hide()
+        self.save_button.hide()
         self.primary_button.setEnabled(False)
         self.primary_button.setText(tr("Check answer"))
         if emit:
@@ -492,6 +506,9 @@ class QuestionPage(QWidget):
         self.attempts.record(self.current["id"], text, correct, elapsed)
         self._round_answered += 1
         self._round_correct += int(correct)
+        fresh = self.questions.get_question(self.current["id"])
+        if fresh is not None:
+            self._update_progress(fresh)
         self.answered.emit(bool(correct))
         return elapsed
 
@@ -537,6 +554,10 @@ class QuestionPage(QWidget):
         if self.mode == TABLE and self.table_answer.is_math_workspace():
             self._check_math_workspace()
             return
+        if self.mode == INTERACTIVE and not self.interactive_question.has_answer():
+            self.feedback.setText(tr("Choose an answer first."))
+            set_state(self.feedback, None)
+            return
         entered = self._input_text().strip()
         if not entered:
             self.feedback.setText(tr("Enter an answer first."))
@@ -546,13 +567,16 @@ class QuestionPage(QWidget):
         alternatives = self.questions.alternatives(self.current)
         correct = self._answer_is_correct(entered, alternatives)
         first = not self._attempted
-        elapsed = self._record_first_attempt(entered, correct)
+        self._record_first_attempt(entered, correct)
         if correct:
             self._solved = True
-            took = f" · {format_duration(round(elapsed))}" if first and elapsed is not None else ""
+            if self.mode == TEXT and self.answer.isVisible():
+                canonical = str(self.current["answer"] or "")
+                if canonical and not canonical.lstrip().startswith(("{", "[")):
+                    self.answer.setText(canonical)
             self.feedback.setText(
-                tr("Correct ✓{took}", took=took) if first
-                else tr("Correct ✓ (first try counted)")
+                tr("Correct ✓ (first try counted)") if first
+                else tr("Correct ✓ (retry — not counted)")
             )
             set_state(self.feedback, "good")
             self._lock_controls()

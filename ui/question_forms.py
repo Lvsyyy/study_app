@@ -848,7 +848,7 @@ class SolutionPanel(QFrame):
 
         self.content = QPlainTextEdit()
         self.content.setReadOnly(True)
-        self.content.setMinimumHeight(110)
+        self.content.setMinimumHeight(44)
         self.content.setMaximumHeight(300)
         self.content.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         layout.addWidget(self.content)
@@ -869,6 +869,8 @@ class SolutionPanel(QFrame):
     def reset(self):
         self.hide()
         self.content.clear()
+        self.content.setMinimumHeight(44)
+        self.content.setMaximumHeight(300)
         self._clear_tables()
         self.tables_container.hide()
         self.diagram.hide()
@@ -883,6 +885,9 @@ class SolutionPanel(QFrame):
         self.tables_container.hide()
         self.diagram.hide()
         self.content.setPlainText(text)
+        lines = max(1, str(text or "").count("\n") + 1)
+        height = min(300, max(44, 18 + lines * 24))
+        self.content.setFixedHeight(height)
         self.content.show()
         self.show()
 

@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from core.formatting import format_duration, format_percent
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from ui.widgets import (
     card,
     clear_layout,
@@ -108,15 +108,21 @@ class StatisticsPage(QWidget):
     def _subject_row(subject):
         accuracy = 100.0 * subject["correct"] / subject["attempts"]
         line = QHBoxLayout()
-        name = QLabel(subject["name"])
+        name = QLabel(subject_name(subject["name"]))
         name.setMinimumWidth(80)
         line.addWidget(name)
         line.addWidget(progress_bar(accuracy), 1)
+        attempts = subject["attempts"]
+        key = (
+            "{percent}  ({attempts} attempt)"
+            if attempts == 1
+            else "{percent}  ({attempts} attempts)"
+        )
         detail = muted_label(
             tr(
-                "{percent}  ({attempts} attempts)",
+                key,
                 percent=format_percent(accuracy),
-                attempts=subject["attempts"],
+                attempts=attempts,
             )
         )
         detail.setMinimumWidth(130)
@@ -126,14 +132,24 @@ class StatisticsPage(QWidget):
     @staticmethod
     def _weak_row(item):
         line = QHBoxLayout()
-        line.addWidget(QLabel(f"{item['subject_name']} · {item['topic_name']}"))
+        line.addWidget(
+            QLabel(
+                f"{subject_name(item['subject_name'])} · {item['topic_name']}"
+            )
+        )
         line.addStretch()
+        attempts = item["attempts"]
+        key = (
+            "{accuracy}%  ({attempts} attempt)"
+            if attempts == 1
+            else "{accuracy}%  ({attempts} attempts)"
+        )
         line.addWidget(
             muted_label(
                 tr(
-                    "{accuracy}%  ({attempts} attempts)",
+                    key,
                     accuracy=item["accuracy"],
-                    attempts=item["attempts"],
+                    attempts=attempts,
                 )
             )
         )

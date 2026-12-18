@@ -2,7 +2,7 @@
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from ui.widgets import (
     action_button,
     card,
@@ -143,7 +143,7 @@ class SavedPage(QWidget):
         box.addWidget(practice)
         for row in questions:
             text = QLabel(
-                f"{row['subject_name']} · {row['topic_name']}\n{row['question_text']}"
+                f"{subject_name(row['subject_name'])} · {row['topic_name']}\n{row['question_text']}"
             )
             text.setWordWrap(True)
             box.addWidget(text)

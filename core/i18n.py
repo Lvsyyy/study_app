@@ -168,7 +168,9 @@ GERMAN = {
         "Noch nicht genug Daten (mindestens 2 pro Thema)."
     ),
     "{percent}  ({attempts} attempts)": "{percent}  ({attempts} Versuche)",
+    "{percent}  ({attempts} attempt)": "{percent}  ({attempts} Versuch)",
     "{accuracy}%  ({attempts} attempts)": "{accuracy}%  ({attempts} Versuche)",
+    "{accuracy}%  ({attempts} attempt)": "{accuracy}%  ({attempts} Versuch)",
     "{days} d": "{days} T",
     "{streak} day": "{streak} Tag",
     "{streak} days": "{streak} Tage",
@@ -195,6 +197,8 @@ GERMAN = {
     ),
     "Contents": "Inhalt",
     "All topics": "Alle Themen",
+    "Loading all sections…": "Alle Abschnitte werden geladen…",
+    "{topics} topics · {sections} sections": "{topics} Themen · {sections} Abschnitte",
     "Pick a topic on the left": "Wähle links ein Thema",
     "Collapse contents": "Inhalt einklappen",
     "Expand contents": "Inhalt ausklappen",
@@ -308,6 +312,7 @@ GERMAN = {
     "Correct ✓{took}": "Richtig ✓{took}",
     "Subject": "Fach",
     "Correct ✓ (first try counted)": "Richtig ✓ (erster Versuch zählt)",
+    "Correct ✓ (retry — not counted)": "Richtig ✓ (Wiederholung — zählt nicht)",
     "Incorrect. {note}Try again or show the answer.": (
         "Falsch. {note}Versuche es erneut oder zeige die Lösung."
     ),
@@ -328,6 +333,9 @@ GERMAN = {
     "Question {number} of {total}": "Frage {number} von {total}",
     "Topic accuracy: {accuracy}% over {attempts} attempts": (
         "Themen-Trefferquote: {accuracy}% bei {attempts} Versuchen"
+    ),
+    "Topic accuracy: {accuracy}% over {attempts} attempt": (
+        "Themen-Trefferquote: {accuracy}% bei {attempts} Versuch"
     ),
     "No attempts in this topic yet": "Noch keine Versuche in diesem Thema",
     "difficulty": "Schwierigkeit",
@@ -420,6 +428,12 @@ GERMAN = {
     "Everything this subject carries, one round.": (
         "Alles, was dieses Fach enthält, in einer Runde."
     ),
+    "Computer systems: components, firmware and architecture.": (
+        "Computersysteme: Komponenten, Firmware und Architektur."
+    ),
+    "Computer systems practice: electrical basics, logic gates and circuits.": (
+        "Computersysteme Praxis: Elektrotechnik, Logikgatter und Schaltungen."
+    ),
     "Choose a topic from the sidebar to start practising.": (
         "Wähle ein Thema in der Seitenleiste, um zu üben."
     ),
@@ -509,6 +523,63 @@ GERMAN = {
     ),
 }
 
+# Readable display names for app subject codes and WebUntis subject names.
+# Navigation keys stay raw; only the shown label goes through this map.
+_SUBJECT_NAMES = {
+    "English": {
+        "NT": "Networking",
+        "BS": "Operating Systems/Networking",
+        "CS": "Computer Systems",
+        "CS_P": "Computer Systems Practice",
+        "AE": "Application Development",
+        "PuG": "Politics and Society",
+        "Math": "Mathematics",
+        "English": "English",
+        "Deutsch": "German",
+        "Ethik": "Ethics",
+        "Computersystem": "Computer Systems",
+        "Computersysteme": "Computer Systems",
+        "Computersystem Praxis": "Computer Systems Practice",
+        "Computersysteme Praxis": "Computer Systems Practice",
+        "Betriebssysteme": "Operating Systems",
+        "Betriebssysteme/Netzwerktechnik": "Operating Systems/Networking",
+        "Netzwerktechnik": "Networking",
+        "Politik und Gesellschaft": "Politics and Society",
+        "Mathematik": "Mathematics",
+        "Englisch": "English",
+        "Anwendungsentwicklung": "Application Development",
+    },
+    "Deutsch": {
+        "NT": "Netzwerktechnik",
+        "BS": "Betriebssysteme/Netzwerktechnik",
+        "CS": "Computersysteme",
+        "CS_P": "Computersysteme Praxis",
+        "AE": "Anwendungsentwicklung",
+        "PuG": "Politik und Gesellschaft",
+        "Math": "Mathematik",
+        "English": "Englisch",
+        "Deutsch": "Deutsch",
+        "Ethik": "Ethik",
+        "Computersystem": "Computersysteme",
+        "Computer Systems": "Computersysteme",
+        "Computer Systems Practice": "Computersysteme Praxis",
+        "Betriebssysteme": "Betriebssysteme",
+        "Operating Systems": "Betriebssysteme",
+        "Betriebssysteme/Netzwerktechnik": "Betriebssysteme/Netzwerktechnik",
+        "Operating Systems/Networking": "Betriebssysteme/Netzwerktechnik",
+        "Networking": "Netzwerktechnik",
+        "Netzwerktechnik": "Netzwerktechnik",
+        "Politics and Society": "Politik und Gesellschaft",
+        "Politik und Gesellschaft": "Politik und Gesellschaft",
+        "Application Development": "Anwendungsentwicklung",
+        "Anwendungsentwicklung": "Anwendungsentwicklung",
+        "Mathematics": "Mathematik",
+        "Mathematik": "Mathematik",
+        "Englisch": "Englisch",
+        "German": "Deutsch",
+    },
+}
+
 _current = DEFAULT_LANGUAGE
 
 
@@ -522,6 +593,20 @@ def tr(text: str, **values) -> str:
     """Translate UI text, formatting `{placeholders}` when values are given."""
     translated = GERMAN.get(text, text) if _current == "Deutsch" else text
     return translated.format(**values) if values else translated
+
+
+def subject_name(name: str) -> str:
+    """Show a subject code or WebUntis name in the active UI language."""
+    raw = str(name or "")
+    names = _SUBJECT_NAMES.get(_current, {})
+    if raw in names:
+        return names[raw]
+    from core.practice_batches import exam_subject_code
+
+    code = exam_subject_code(raw)
+    if code and code in names:
+        return names[code]
+    return raw
 
 
 def weekday_short(index: int) -> str:

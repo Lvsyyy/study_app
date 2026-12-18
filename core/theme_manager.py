@@ -77,7 +77,23 @@ class ThemeManager:
             QLineEdit, QComboBox, QPlainTextEdit, QSpinBox {{ background: {p['panel']}; border: 1px solid {p['border']}; border-radius: 8px; padding: 8px; }}
             QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QSpinBox:focus {{ border-color: {p['accent']}; }}
             QLineEdit:disabled {{ color: {p['muted']}; }}
-            QComboBox QAbstractItemView {{ background: {p['panel']}; selection-background-color: {p['raised']}; }}
+            QComboBox QAbstractItemView {{
+                background: {p['panel']};
+                color: {p['text']};
+                selection-background-color: {p['raised']};
+                selection-color: {p['text']};
+                border: 1px solid {p['border']};
+                outline: 0;
+            }}
+            QComboBox QAbstractItemView::item {{
+                background: {p['panel']};
+                color: {p['text']};
+                padding: 6px 8px;
+            }}
+            QWidget#ComboPopup {{
+                background: {p['panel']};
+                border: 1px solid {p['border']};
+            }}
             QTableWidget {{ background: {p['panel']}; alternate-background-color: {p['card']}; color: {p['text']}; gridline-color: {p['border']}; border: 1px solid {p['border']}; border-radius: 8px; selection-background-color: {p['raised']}; selection-color: {p['text']}; }}
             QTableWidget::item {{ background: {p['panel']}; color: {p['text']}; padding: 7px; border: none; }}
             QTableWidget::item:alternate {{ background: {p['card']}; }}

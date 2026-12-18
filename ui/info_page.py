@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.i18n import tr
+from core.i18n import subject_name, tr
 from core.practice_batches import exam_covers
 from core.settings_store import RAIL_WIDTH_DEFAULT, RAIL_WIDTH_MAX, RAIL_WIDTH_MIN
 from core.statement_rules import sequence_marks
@@ -453,6 +453,10 @@ class InfoPage(QWidget):
         self._save_timer.setSingleShot(True)
         self._save_timer.setInterval(400)
         self._save_timer.timeout.connect(self._persist_width)
+        self._all_timer = QTimer(self)
+        self._all_timer.setSingleShot(True)
+        self._all_timer.setInterval(40)
+        self._all_timer.timeout.connect(self._build_all_document)
 
         self._load()
         self._build_ui()
@@ -658,20 +662,31 @@ class InfoPage(QWidget):
         self._section_items = {}
 
         self._add_all_item()
-        for subject in self._subjects:
+        for subject in self._subjects_with_topics():
             self._add_subject_item(subject)
 
     def _add_all_item(self):
+        total_sections = sum(
+            len(rows) for rows in self._sections_by_topic.values()
+        )
         all_item = QTreeWidgetItem([tr("All topics")])
         all_item.setData(0, KIND_ROLE, ("all",))
-        all_item.setData(0, COUNT_ROLE, len(self._sections_by_topic))
+        all_item.setData(0, COUNT_ROLE, total_sections)
+        all_item.setToolTip(
+            0,
+            tr(
+                "{topics} topics · {sections} sections",
+                topics=len(self._sections_by_topic),
+                sections=total_sections,
+            ),
+        )
         self.tree.addTopLevelItem(all_item)
         self._all_item = all_item
 
     def _add_subject_item(self, subject):
         name = subject["name"]
         topics = self._topics_by_subject.get(name, [])
-        item = QTreeWidgetItem([name])
+        item = QTreeWidgetItem([subject_name(name)])
         item.setData(0, KIND_ROLE, ("subject", name))
         item.setData(0, COUNT_ROLE, subject["sections"] or None)
         self.tree.addTopLevelItem(item)
@@ -813,6 +828,7 @@ class InfoPage(QWidget):
 
     # -- document building --------------------------------------------------
     def _start_document(self):
+        self._all_timer.stop()
         self._update_prompt_buttons()
         clear_layout(self.column_layout)
         self._nav_previous = None
@@ -842,7 +858,7 @@ class InfoPage(QWidget):
         layout = QVBoxLayout(header)
         layout.setContentsMargins(0, 0, 0, 4)
         layout.setSpacing(5)
-        eyebrow = QLabel(subject.upper())
+        eyebrow = QLabel(subject_name(subject).upper())
         eyebrow.setProperty("role", "eyebrow")
         layout.addWidget(eyebrow)
         title = QLabel(topic)
@@ -928,7 +944,7 @@ class InfoPage(QWidget):
         self._remember_scroll()
         self._mode = ("overview",)
         self._start_document()
-        self._crumbs([("Information", None)])
+        self._crumbs([(tr("Information"), None)])
 
         intro = QWidget()
         layout = QVBoxLayout(intro)
@@ -947,7 +963,7 @@ class InfoPage(QWidget):
 
     def _add_overview_subject(self, subject):
         button = QPushButton(
-            f"{subject['name']}    ·    "
+            f"{subject_name(subject['name'])}    ·    "
             + tr("{count} sections", count=subject["sections"])
         )
         button.setProperty("link", True)
@@ -1021,15 +1037,15 @@ class InfoPage(QWidget):
         self._start_document()
         self._crumbs(
             [
-                ("Information", self._show_overview),
-                (subject, lambda: self._open_subject(subject)),
+                (tr("Information"), self._show_overview),
+                (subject_name(subject), lambda: self._open_subject(subject)),
             ]
         )
         box = QWidget()
         layout = QVBoxLayout(box)
         layout.setContentsMargins(0, 8, 0, 0)
         layout.setSpacing(6)
-        title = QLabel(topic or subject)
+        title = QLabel(topic or subject_name(subject))
         title.setProperty("role", "title")
         layout.addWidget(title)
         layout.addWidget(
@@ -1057,8 +1073,8 @@ class InfoPage(QWidget):
         self._start_document()
         self._crumbs(
             [
-                ("Information", self._show_overview),
-                (subject, lambda: self._open_subject(subject)),
+                (tr("Information"), self._show_overview),
+                (subject_name(subject), lambda: self._open_subject(subject)),
                 (topic, None),
             ]
         )
@@ -1103,14 +1119,22 @@ class InfoPage(QWidget):
         self._remember_scroll()
         self._mode = ("all",)
         self._start_document()
-        self._crumbs([("Information", self._show_overview), (tr("All topics"), None)])
+        self._crumbs([(tr("Information"), self._show_overview), (tr("All topics"), None)])
+        self.column_layout.addWidget(muted_label(tr("Loading all sections…")))
+        self.column_layout.addStretch(1)
+        self._all_timer.start()
+
+    def _build_all_document(self):
+        if self._mode != ("all",):
+            return
+        self._start_document()
+        self._crumbs([(tr("Information"), self._show_overview), (tr("All topics"), None)])
         self.column_layout.addWidget(
             muted_label(tr("Every subject and topic in one document"))
         )
-
         for subject in self._subjects_with_topics():
             self._add_all_subject(subject)
-        self._finish_document()
+        self._finish_document(scroll=self._scroll_memory.get(("all",), 0))
         self._reveal(self._all_item)
 
     def _add_all_subject(self, subject):
@@ -1118,7 +1142,7 @@ class InfoPage(QWidget):
         layout = QVBoxLayout(head)
         layout.setContentsMargins(0, 28, 0, 8)
         layout.setSpacing(4)
-        name = QLabel(subject["name"])
+        name = QLabel(subject_name(subject["name"]))
         name.setProperty("role", "subtitle")
         layout.addWidget(name)
         self.column_layout.addWidget(head)
@@ -1133,7 +1157,7 @@ class InfoPage(QWidget):
         item = self._topic_items[(subject, topic)]
         self._spy.append(
             {
-                "label": f"{subject} · {topic}",
+                "label": f"{subject_name(subject)} · {topic}",
                 "widget": heading,
                 "item": item,
                 "block": None,
@@ -1261,7 +1285,7 @@ class InfoPage(QWidget):
             block.set_active(True)
         self._active_block = block
         self._mark_active(entry["item"])
-        if self._crumb_leaf is not None:
+        if self._crumb_leaf is not None and (not self._mode or self._mode[0] != "all"):
             self._crumb_leaf.setText(entry["label"])
         self.counter.setText(f"{index + 1:02d} / {len(self._spy):02d}")
         self.strip.set_active(index)

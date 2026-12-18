@@ -28,11 +28,18 @@ def _as_number(text: str) -> float | None:
     return value if math.isfinite(value) else None
 
 
+def _space_hyphen(text: str) -> str:
+    """Normalize only spaces and hyphens, so 'ip paket' matches 'IP-Paket'."""
+    return " ".join(re.sub(r"[\s\-‐‑–—]+", " ", normalize(text)).split())
+
+
 def matches(entered: str, expected: str) -> bool:
     a, b = normalize(entered), normalize(expected)
     if not a or not b:
         return False
     if a == b:
+        return True
+    if _space_hyphen(a) == _space_hyphen(b):
         return True
     na, nb = _as_number(a), _as_number(b)
     return na is not None and nb is not None and math.isclose(na, nb, rel_tol=1e-9, abs_tol=1e-12)

@@ -1,9 +1,34 @@
-SCHEMA_VERSION = 33
+SCHEMA_VERSION = 34
 
-DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "Deutsch", "English", "BS", "PuG", "Ethik")
+DEFAULT_SUBJECTS = ("NT", "AE", "Math", "CS_P", "CS", "Deutsch", "English", "BS", "PuG")
 
 # Version 1 is the base schema. Migrations are applied in ascending order.
 MIGRATIONS = {
+    34: """
+    -- The empty Ethics subject was only a leftover default; remove it when
+    -- it carries no content or history. Keep a subject that has real data.
+    DELETE FROM subjects
+    WHERE name = 'Ethik'
+      AND NOT EXISTS (SELECT 1 FROM vocab v WHERE v.subject_id = subjects.id)
+      AND NOT EXISTS (
+          SELECT 1 FROM topics t
+          WHERE t.subject_id = subjects.id
+            AND (
+                EXISTS (
+                    SELECT 1 FROM infos i WHERE i.topic_id = t.id
+                )
+                OR EXISTS (
+                    SELECT 1 FROM questions q WHERE q.topic_id = t.id
+                )
+                OR EXISTS (
+                    SELECT 1 FROM units u
+                    JOIN subtopics st ON st.id = u.subtopic_id
+                    WHERE st.topic_id = t.id
+                )
+            )
+      );
+    """,
+
     33: """
     -- The hint button was removed, so its stored text and column go too.
     ALTER TABLE questions DROP COLUMN hint;

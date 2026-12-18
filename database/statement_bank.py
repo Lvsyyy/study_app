@@ -18,6 +18,7 @@ from core.question_engine import (
     ROLE_JUSTIFICATION,
     ROLE_MERKMAL,
     ROLE_PLAIN,
+    ROLE_TASK,
 )
 
 from .bs_statements import BS
@@ -361,12 +362,23 @@ AE = (
                         [
                             S("Ein Befehl wird vom Programm Zeile für Zeile abgearbeitet.",
                               role=ROLE_MERKMAL),
-                            S("Eine Schleife wiederholt mehrere Befehle, bis eine Bedingung erfüllt ist.",
+                            S("Ein Befehl wird in vielen Programmiersprachen mit einem Semikolon abgeschlossen.",
                               role=ROLE_MERKMAL),
                             S("Eine %%Anweisung%% ist eine einzelne ausführbare Handlung in einem Programm.",
                               role=ROLE_DEFINITION),
                             S("Eine Zuweisung ändert den Wert einer Variablen und ist eine Anweisung.",
                               role=ROLE_EXAMPLE),
+                        ],
+                    ),
+                    U(
+                        "Schleife",
+                        [
+                            S("Eine %%Schleife%% wiederholt mehrere Befehle, bis eine Bedingung erfüllt ist.",
+                              role=ROLE_DEFINITION),
+                            S("Die Wiederholung endet, sobald die Bedingung nicht mehr erfüllt ist.",
+                              role=ROLE_TASK),
+                            S("Die Anzahl der Wiederholungen lässt sich vor dem Start festlegen.",
+                              role=ROLE_TASK),
                         ],
                     ),
                     U(
@@ -405,7 +417,7 @@ AE = (
                         [
                             S("Die erste Generation besteht aus Maschinensprachen mit direktem Binärcode.",
                               role=ROLE_EXAMPLE),
-                            S("Die zweite Generation verwendet Assembler-Sprachen mit mnemonischen Kürzeln.",
+                            S("Die zweite Generation verwendet Assemblersprachen mit mnemonischen Kürzeln.",
                               role=ROLE_EXAMPLE),
                             S("Die dritte Generation umfasst prozedurale Sprachen wie C und Pascal.",
                               role=ROLE_EXAMPLE),
